@@ -881,6 +881,50 @@ fun setOtpValue() {
 
     }
 
+    fun initiateProfileCreation2(auth: String, name: String, username: String,avatarId: Int=1){
+
+        viewModelScope.launch {
+            _profileState.value = NetworkResult.Loading()
+            val step0Request = NewUserProfileRequest(step = 0, age = "AGE_3_TO_10")
+            val step0Response =   async { repository.makeNewProfile(auth, step0Request) }
+
+
+               val step0ResponseResult= step0Response.await()
+
+            if (step0ResponseResult is NetworkResult.Success) {
+                setProfileData(name,username,avatarId,)
+                _requestId.value = step0ResponseResult.data?.requestId
+                _profileState.value = step0ResponseResult
+            }
+            else if (step0ResponseResult is NetworkResult.Error) {
+                _profileState.value = step0ResponseResult
+            }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        }
+
+
+
+
+    }
+
+
+
+
+
+
     /**
      * Completes the profile creation using the stored OTP.
      * This function performs steps 1 (OTP verification) and 2 (finalizing profile).

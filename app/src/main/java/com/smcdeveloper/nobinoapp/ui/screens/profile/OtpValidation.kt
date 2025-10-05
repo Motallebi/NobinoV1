@@ -401,6 +401,7 @@ fun OtpValidationScreen(
                             profileViewModel.setOtpCode(DigitHelper.digitByLocateFaToEn(otp))
                             // Call completeProfileCreation to trigger OTP verification and final user creation
                             profileViewModel.completeProfileCreation(auth ="Bearer $USER_TOKEN" )
+
                             navController.popBackStack()
 
 
