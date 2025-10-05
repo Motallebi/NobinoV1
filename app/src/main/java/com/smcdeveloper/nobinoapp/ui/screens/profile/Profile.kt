@@ -4,6 +4,7 @@ package com.smcdeveloper.nobinoapp.ui.screens.profile
 import android.annotation.SuppressLint
 import android.util.Base64
 import android.util.Log
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 
 import androidx.compose.foundation.Image
@@ -30,8 +31,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Divider
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +49,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -287,7 +293,11 @@ fun ProfilePage(navController: NavHostController,
 @Composable
 fun ProfileSection(navController: NavHostController,viewModel: ProfileViewModel,loginViewModel: LoginViewModel) {
 
+
     var enableAddNewProfile = mutableStateOf(false)
+    var showDialog by remember { mutableStateOf(false) }
+    var isProfileActive by remember { mutableStateOf(false) }
+
 
 
     LaunchedEffect(Unit) {
@@ -307,10 +317,15 @@ fun ProfileSection(navController: NavHostController,viewModel: ProfileViewModel,
               is NetworkResult.Success ->
               {
                   profileData= profile.data!!
-                  Log.d("active", profileData.toString())
-                 Log.d("active", profileData[0].name.toString())
-                  Log.d("active", loginstate.value.toString())
-                  Log.d("active", USER_LOGIN_STATUS.toString())
+                  if(profileData.size<3)
+                      enableAddNewProfile.value=true
+
+                  Log.d("active_profile", profileData.toString())
+                 Log.d("active_profile", "name is ${profileData[0].image.toString()}")
+                  Log.d("active_profile", loginstate.value.toString())
+                  Log.d("active_profile", USER_LOGIN_STATUS.toString())
+
+
 
 
               }
@@ -355,57 +370,136 @@ fun ProfileSection(navController: NavHostController,viewModel: ProfileViewModel,
 
             if (USER_LOGIN_STATUS)
             {
+                if(showDialog)
+                    ShowActiveProfileDialog(
+                        onDismissRequest = {
+                            showDialog=false
 
-                if (profileData.size == 3) {
+                        },
+                        onActiveClick = {
+                            isProfileActive=it
+
+                        },
+                        onDeletClick = {
+
+                        }
 
 
-                    ProfileAvatar(name = "mainAccount", image = "")
+                    )
+
+
+                profileData.forEachIndexed { index, activeUserProfile ->
+
+
+
+
+                    ProfileAvatar(
+                        name = activeUserProfile.name.toString(),
+                        image = if (profileData[index].image.isNullOrBlank()) "default" else profileData[index].image.toString() ,
+                        isActiveProfile = activeUserProfile.isMain,
+                        onProfileClick = {
+                            showDialog=true
+
+
+
+                        }
+                    )
+
+
+
+
+
+                }
+
+
+
+
+                /********/
+
+               /* if (profileData.size == 3) {
+
+
+                    ProfileAvatar(
+                        name = "mainAccount",
+                        image = if (profileData[0].image.isNullOrBlank()) "default" else profileData[0].image.toString() ,
+                        isActiveProfile = isProfileActive,
+
+
+
+                    )
                     {
+
+
+
+                        showDialog=true
 
 
                     }
 
 
 
-                    ProfileAvatar(name = "18+ years", image = profileData[1].image)
-                    {
+                    ProfileAvatar(name = "18+ years",
+                        image =  if(profileData[2].image.isEmpty())"default" else profileData[2].image.toString(),
+                                isActiveProfile = isProfileActive,
+                    )
 
+
+                    {
+                        showDialog=true
 
                     }
 
                     Spacer(modifier = Modifier.width(16.dp))
 
 
-                    ProfileAvatar(name = "3-10 years", image = profileData[2].image)
-                    {}
-
-
-                } else if (profileData.size == 2) {
-                    enableAddNewProfile.value = true
-
-                    ProfileAvatar(name = "mainAccount", image = profileData[0].image ?: "test")
+                    ProfileAvatar(name = "3-10 years",
+                        image = profileData[2].image,
+                                isActiveProfile = isProfileActive,
+                    )
                     {
+                        showDialog=true
 
 
                     }
 
 
+                }
+                else if (profileData.size == 2) {
+                    enableAddNewProfile.value = true
 
-                    ProfileAvatar(name = "18+ years", image = profileData[1].image)
+                    ProfileAvatar(name = "mainAccount",
+                        image = profileData[0].image ?: "test",
+                        isActiveProfile = isProfileActive,
+                    )
                     {
+                        showDialog=true
 
+                    }
+
+
+
+                    ProfileAvatar(name = "18+ years",
+                        image = profileData[1].image,
+                        isActiveProfile = isProfileActive,
+                        )
+                    {
+                        showDialog=true
 
                     }
 
 
                 } else {
                     enableAddNewProfile.value = true
-                    ProfileAvatar(name = "mainAccount", image = "")
-                    {
+                    ProfileAvatar(name = "mainAccount",
+                        image ="default",
+                        isActiveProfile = isProfileActive,
 
+                        )
+                    {
+                        showDialog=true
 
                     }
-                }
+                }*/
 
         }
 
@@ -455,7 +549,7 @@ fun ProfileSection(navController: NavHostController,viewModel: ProfileViewModel,
 }
 
 @Composable
-fun ProfileAvatar(name: String,image:String?,onProfileClick:()->Unit) {
+fun ProfileAvatar2(name: String,image:String?,onProfileClick:()->Unit) {
 
 
 
@@ -544,6 +638,215 @@ fun ProfileAvatar(name: String,image:String?,onProfileClick:()->Unit) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ShowActiveProfileDialog(
+    onDismissRequest: () -> Unit,
+    onActiveClick:(Boolean)->Unit,
+    onDeletClick:()->Unit
+
+
+) {
+
+    Log.d("active_profile", "ShowActiveProfileDialog")
+
+    BasicAlertDialog(
+        onDismissRequest = {
+
+             onDismissRequest()
+
+
+        },
+
+    )
+    {
+        Box(
+            modifier = Modifier
+                .size(width = 300.dp, height = 200.dp)
+                .fillMaxWidth()
+                .background(Color.White)
+                .padding(16.dp)
+
+        )
+
+
+
+        {
+            Row(modifier = Modifier.fillMaxWidth(),
+
+
+                horizontalArrangement = Arrangement.SpaceAround)
+            {
+
+                Button(
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.Red,
+                        contentColor = Color.White
+                    ),
+                    onClick = {
+
+
+                        onDismissRequest()
+                        onActiveClick(true)
+
+
+                    },
+
+                    ) {
+                    Text("Active")
+
+
+                }
+
+                Button(
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.Red,
+                        contentColor = Color.White
+                    ),
+                    onClick = {
+                        onDismissRequest()
+
+
+                    }
+
+                ) {
+                    Text("Delete User")
+
+
+                }
+
+            }
+
+
+
+
+
+        }
+
+
+    }
+
+
+
+
+
+
+
+
+}
+
+
+
+@Composable
+fun ProfileAvatar(
+    name: String,
+    image:String,
+    isActiveProfile:Boolean=false,
+    onProfileClick:()->Unit,
+
+
+) {
+
+
+
+
+
+
+
+
+
+
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            modifier = Modifier
+                .size(80.dp)
+             .background(Color.Black, shape = CircleShape)
+                .clickable { onProfileClick() }
+            ,
+            contentAlignment = Alignment.Center
+
+        )
+
+        {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            // Placeholder for Avatar Image
+            if(image=="default")
+
+
+                Image(
+                    painter = painterResource(id = android.R.drawable.ic_menu_gallery),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize()
+                        .border(
+                            border = if(isActiveProfile) BorderStroke(3.dp, Color.Red) else BorderStroke(0.dp, Color.Transparent),
+                            shape = CircleShape
+
+
+                        ),
+                    contentScale = ContentScale.Crop
+
+
+
+                )
+            else{
+
+                SvgImage(image,isActiveProfile)
+                {
+
+                    onProfileClick()
+
+
+
+
+
+
+
+                }
+
+
+
+
+
+
+
+
+            }
+
+
+
+
+
+
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(name, fontSize = 12.sp)
+    }
+}
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -593,26 +896,44 @@ fun SvgImage(base64Svg: String
         .crossfade(true)
         .build()
 
-    AsyncImage(
-        model = imageRequest,
-        contentDescription = "SVG Image",
-        modifier = Modifier.clip(
-            RectangleShape
-        )
-            //.border(width = 5.dp, shape = RectangleShape, color = if(isSelected) Color.Red else Color.Gray)
-            .size(64.dp)
-            .clickable(onClick = onClick)
-
-        ,
-
-        clipToBounds = true,
-        contentScale = ContentScale.FillBounds,
+    Box(
+        Modifier.clip(CircleShape)
+            .border( if(isSelected) BorderStroke(2.dp, Color.Red) else BorderStroke(0.dp, Color.Blue), CircleShape)
 
 
-
-
-        imageLoader = imageLoader
     )
+    {
+
+        AsyncImage(
+            model = imageRequest,
+            contentDescription = "SVG Image",
+            modifier =
+
+                //.border(width = 5.dp, shape = RectangleShape, color = if(isSelected) Color.Red else Color.Gray)
+                Modifier.size(64.dp)
+                .border(
+                    if(isSelected) BorderStroke(2.dp, Color.Red) else BorderStroke(0.dp, Color.Blue),)
+
+                .clickable(onClick = onClick)
+
+            ,
+
+            // clipToBounds = true,
+            contentScale = ContentScale.FillBounds,
+
+
+
+
+            imageLoader = imageLoader
+        )
+
+
+    }
+
+
+
+
+
 }
 
 

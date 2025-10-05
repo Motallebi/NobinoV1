@@ -54,6 +54,7 @@ import com.smcdeveloper.nobinoapp.R
 import com.smcdeveloper.nobinoapp.data.model.avatar.Avatar
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.navigation.Screen
+import com.smcdeveloper.nobinoapp.ui.component.NobinoMainTitleHeader
 import com.smcdeveloper.nobinoapp.util.AES
 import com.smcdeveloper.nobinoapp.viewmodel.ProfileViewModel
 import kotlinx.coroutines.CoroutineStart
@@ -106,6 +107,7 @@ fun ProfilePictureSelectionPage(navController: NavHostController,
 
        .background(Color.Green)
     )
+
     {
        // Image(painterResource(R.drawable.insta_logo),"")
 
@@ -608,7 +610,7 @@ fun ShowContent(viewModel: ProfileViewModel,navController: NavHostController)
               Column(
                   modifier = Modifier
                       .fillMaxSize()
-                      .background(Color(0xFFF5F5F5))
+
                       .padding(16.dp),
                   verticalArrangement = Arrangement.spacedBy(24.dp),
                   horizontalAlignment = Alignment.CenterHorizontally
@@ -630,6 +632,8 @@ fun ShowContent(viewModel: ProfileViewModel,navController: NavHostController)
 
 
               {
+
+                  NobinoMainTitleHeader("",navController,modifier = Modifier.fillMaxWidth())
                   // Instruction Text
                   Text(
                       text = "لطفا تصویری برای پروفایل خود انتخاب کنید",
@@ -645,7 +649,7 @@ fun ShowContent(viewModel: ProfileViewModel,navController: NavHostController)
 
                   // Avatar Grid
                   Box(
-                      modifier = Modifier.fillMaxWidth()
+                      modifier = Modifier.fillMaxSize()
                           .background(Color.Black)
                       ,
                       contentAlignment = Alignment.Center
@@ -714,6 +718,54 @@ fun ShowContent(viewModel: ProfileViewModel,navController: NavHostController)
 
 
                           }
+
+
+
+
+                          Button(
+                              enabled = true,
+
+                              onClick = {
+
+                                  navController.navigate(
+                                      navController.navigate(
+                                          "${Screen.OtpValidation.route}/SubProfile?name=mas1g&username=avatar&avatarId=2")
+
+
+                                  )
+
+
+                              },
+                              colors = ButtonDefaults.outlinedButtonColors(
+                                  backgroundColor = if (true) Color.Red else Color.Red.copy(
+                                      alpha = 0.50f
+                                  )
+
+
+                              ),
+                              modifier = Modifier.fillMaxWidth().height(48.dp),
+                              shape = RoundedCornerShape(8.dp)
+                          )
+                          {
+                              Text(
+                                  text = "ثبت و ادامه",
+                                  style = TextStyle(
+                                      fontSize = 16.sp,
+                                      fontWeight = FontWeight.Bold,
+                                      color = Color.White
+                                  )
+                              )
+                          }
+
+
+
+
+
+
+
+
+
+
 
                           Button(modifier = Modifier.fillMaxWidth(),
                               onClick = {
