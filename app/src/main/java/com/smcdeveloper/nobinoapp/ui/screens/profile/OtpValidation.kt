@@ -121,7 +121,11 @@ fun OtpValidationScreen(
     LaunchedEffect(refNumber) {
         if(refNumber=="SubProfile")
         {
-            profileViewModel.initiateProfileCreation(auth = "Bearer $USER_TOKEN", name = name, username = username, avatarId = avatarId)
+            profileViewModel.initiateProfileCreation(
+                auth = "Bearer $USER_TOKEN",
+                name = name,
+                username = username,
+                avatarId = avatarId)
 
 
         }

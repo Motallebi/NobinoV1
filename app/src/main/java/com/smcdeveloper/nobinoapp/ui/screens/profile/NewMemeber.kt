@@ -18,6 +18,7 @@ import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -35,91 +36,133 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.smcdeveloper.nobinoapp.navigation.Screen
+import com.smcdeveloper.nobinoapp.ui.component.NobinoExpandableCard
+import com.smcdeveloper.nobinoapp.ui.component.NobinoExpandableCardWithList
 import com.smcdeveloper.nobinoapp.ui.component.NobinoMainTitleHeader
 import com.smcdeveloper.nobinoapp.ui.theme.ageSelectedButton
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
 
 
 @Composable
 fun NewMemberPage(navController: NavHostController) {
-    val ageGroupOptions = listOf("۳ تا ۱۰ سال", "۱۰ تا ۱۵ سال", "18 تا 15 سال", "۱۸ سال به بالا")
+    val ageGroupOptions = listOf(
+        "۳ تا ۱۰ سال",
+        "۱۰ تا ۱۵ سال",
+        "۱۵ تا ۱۸ سال",
+        "۱۸ سال به بالا")
     val selectedAgeGroup = remember { mutableStateOf(ageGroupOptions[1]) }
     val expanded = remember { mutableStateOf(false) }
     var activeButton by remember { mutableStateOf(false) }
     var userName by remember { mutableStateOf("") }
 
+
     Surface(
         modifier = Modifier.fillMaxSize()
-            .background(Color.Black),
+       .background(Color.Black),
         contentColor = Color.Black,
         color = Color.Black
 
 
-    ) {
+    )
+    {
 
 
-        Column(
+        Column (
             modifier = Modifier
+                .padding(16.dp)
                 .fillMaxSize()
-                // .background(Color(0xFFF5F5F5))
+               //  .background(Color(0xFFF5F5F5))
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+          //  contentAlignment = Alignment.TopCenter
+          //  verticalArrangement = Arrangement.spacedBy(24.dp),
+          //  horizontalAlignment = Alignment.CenterHorizontally
         )
 
 
         {
 
-
-            NobinoMainTitleHeader("newmember", navController, modifier = Modifier)
-
-
-
-
-
-
-
+                NobinoMainTitleHeader("ایجاد عضو جدد", navController, modifier = Modifier.fillMaxWidth())
+                Spacer(modifier = Modifier.height(32.dp))
+                Text(
+                    text = "لطفا بازه سنی خود را جهت تماشای فیلم انتخاب کنید",
+                    style = MaterialTheme.typography.nobinoMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
 
 
+                )
 
 
-            Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(24.dp))
 
-            // Instruction Text
+            Text(
+                text = "لطفا نام خود را اتنخاب کنید",
+                style = MaterialTheme.typography.nobinoMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+
+
+            )
 
             TextField(
-               userName,
+                value = userName,
                 onValueChange = {
                     userName=it
 
-                },
-
+                }
 
 
 
             )
 
 
-            Text(
-                text = "لطفا بازه سنی خود را جهت تماشای فیلم انتخاب کنید",
-                style = TextStyle(
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Normal,
-                    color = Color.Gray
-                ),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-            )
 
-            Spacer(modifier = Modifier.height(16.dp))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            // Instruction Text
+
+
+
+
+
+
+
+
+
+
+
 
 
             // Dropdown Menu
-            Box(modifier = Modifier.fillMaxWidth()
+            Box(modifier = Modifier.fillMaxSize()
+              //  .background(Color.Blue),
+               // contentAlignment = Alignment.TopCenter
+
+
 
 
 
@@ -131,12 +174,11 @@ fun NewMemberPage(navController: NavHostController) {
 
             {
 
-                Column() {
 
 
 
 
-                    CustomComboBoxRTL2(ageGroupOptions) {
+                    /*  CustomComboBoxRTL2(ageGroupOptions) {
 
                         activeButton = true
 
@@ -144,9 +186,87 @@ fun NewMemberPage(navController: NavHostController) {
                         selectedAgeGroup.value=it
 
 
+                    }*/
+
+                    //    Text("SELECT AGE")
+
+                    //  ShowAgeSelection()
+
+
+
+
+
+                    Box(Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+
+
+
+                    )
+                    {
+
+
+
+
+
+                        Button(
+                            enabled = activeButton,
+
+                            onClick = {
+
+                                navController.navigate(
+                                    Screen.NewMemberSelection.route
+
+
+
+                                )
+
+
+                            },
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                backgroundColor = if (activeButton) Color.Red else Color.Red.copy(
+                                    alpha = 0.50f
+                                )
+
+
+                            ),
+                            modifier = Modifier.fillMaxWidth().height(48.dp),
+                            shape = RoundedCornerShape(8.dp)
+                        )
+                        {
+                            Text(
+                                text = "ثبت و ادامه",
+                                style = TextStyle(
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
+                                )
+                            )
+                        }
+
+
+
+
+
+
                     }
 
-                  /*  SearchCombo()
+                Box()
+                {
+                    NobinoExpandableCardWithList(title = "به عنوان مثال: ۱۸ سال به بالا",
+                        data = ageGroupOptions,
+                        onItemClick = {
+                            activeButton = true
+                            selectedAgeGroup.value = it
+
+                        }
+                    )
+                }
+
+
+
+
+
+                    /*  SearchCombo()
                     {
                         activeButton = true
 
@@ -170,36 +290,7 @@ fun NewMemberPage(navController: NavHostController) {
                     Spacer(modifier = Modifier.height(16.dp))
 
                     // Submit Button
-                    Button(
-                        onClick = {
 
-                            navController.navigate(
-                                Screen.NewMemberSelection.route
-
-
-
-
-                            )
-
-
-                        },
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            backgroundColor = if (activeButton) Color.Red else Color.Red.copy(alpha = 0.50f)
-
-
-                        ),
-                        modifier = Modifier.fillMaxWidth().height(48.dp),
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Text(
-                            text = "ثبت و ادامه",
-                            style = TextStyle(
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
-                            )
-                        )
-                    }
 
 
 
@@ -290,7 +381,7 @@ fun NewMemberPage(navController: NavHostController) {
         }
 
 
-    }
+
 
 
 }
@@ -524,8 +615,9 @@ fun CustomComboBoxRTL2(
 
         Column(
             modifier = Modifier.fillMaxWidth()
+                .padding(8.dp)
               //  .background(Color.Gray)
-                .padding(horizontal = 8.dp)
+              //  .padding(horizontal = 8.dp)
 
 
 
@@ -535,13 +627,17 @@ fun CustomComboBoxRTL2(
             ExposedDropdownMenuBox(
                 expanded = expanded,
                 onExpandedChange = {expanded=!expanded},
-                modifier =Modifier.fillMaxWidth()
+                modifier =Modifier.fillMaxWidth(
+
+                )
+                //    .background(Color.Gray)
 
 
 
 
             )
             {
+               // HorizontalDivider(thickness = 1.dp, color = Color.Red )
 
                 TextField(selectedAge,
                     onValueChange = {
@@ -574,8 +670,17 @@ fun CustomComboBoxRTL2(
                     readOnly = true,
 
 
-                    shape = MaterialTheme.shapes.medium,
-                    modifier = Modifier.fillMaxWidth()
+                    shape = RoundedCornerShape(topEnd = 8.dp,topStart = 8.dp),
+                    colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        disabledIndicatorColor = Color.Transparent,
+                        errorIndicatorColor = Color.Transparent,
+
+
+
+                    ),
+                  //  modifier = Modifier.fillMaxWidth()
 
                     //singleLine = true,
                     //  expanded =true
@@ -594,6 +699,7 @@ fun CustomComboBoxRTL2(
                 )
 
 
+
                 ExposedDropdownMenu(
                     expanded=expanded,
                     onDismissRequest = { expanded=false}
@@ -604,16 +710,24 @@ fun CustomComboBoxRTL2(
 
                     ages.forEachIndexed { index, age ->
                         DropdownMenuItem(
+                            modifier = Modifier.fillMaxWidth()
+                                .background(Color.Red)
+                            ,
+
 
                             content = {
 
-                                androidx.compose.material3.Text(
+                               Text(
                                     //text = session .name.toString(),
                                     text = age,
                                     color = Color.Black,
                                     modifier = Modifier
+
                                         .weight(1f)
-                                        .padding(start = 8.dp),
+                                       // .padding(start = 8.dp)
+                                        .background(Color.Red)
+                                   ,
+
                                     textAlign = TextAlign.End
                                 )
                             },
@@ -632,7 +746,7 @@ fun CustomComboBoxRTL2(
 
                                 // session.id?.let { onSessionSelected(it) } // Send session ID to fetch episodes
                             },
-                            modifier = Modifier.fillMaxWidth()
+
                             //  .background(Color.Red)
                         )
                     }
@@ -695,7 +809,67 @@ fun CustomComboBoxRTL2(
 
 
 
+@Composable
+fun ShowAgeSelection()
+{
+    val ageGroupOptions = listOf(
+        "AGE1", "AGE2", "AGE3", "AGE4"
 
+    )
+    val selectedAgeGroup by remember { mutableStateOf(ageGroupOptions[0]) }
+    var expanded by remember { mutableStateOf(false) }
+
+
+
+
+
+
+
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = {
+
+
+
+        }
+
+    )
+    {
+
+        ageGroupOptions.forEachIndexed{index,age->
+            DropdownMenuItem(
+
+                onClick = {
+                    expanded = selectedAgeGroup[index].toString()==age
+
+
+
+                }
+
+            ) {
+                   Text(text = age)
+
+            }
+
+
+        }
+
+
+
+
+
+    }
+
+
+
+
+
+
+
+
+
+
+}
 
 
 

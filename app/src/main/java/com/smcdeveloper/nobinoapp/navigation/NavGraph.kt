@@ -353,7 +353,8 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
             backStackEntry->
 
             val refNumber = backStackEntry.arguments?.getString("refNumber") ?: ""
-            OtpValidationScreen(navController = navController,
+            OtpValidationScreen(
+                navController = navController,
                 refNumber = refNumber,
                 name= backStackEntry.arguments?.getString("name").toString(),
                 username= backStackEntry.arguments?.getString("username").toString(),

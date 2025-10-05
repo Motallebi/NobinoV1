@@ -15,7 +15,7 @@ data class ActiveUserProfile(
     @SerializedName("userId")
     val userId: String,
    @SerializedName("image")
-   val image: String,
+   val image: String="default",
 
     @SerializedName("avatarId")
     val avatarId: Int,

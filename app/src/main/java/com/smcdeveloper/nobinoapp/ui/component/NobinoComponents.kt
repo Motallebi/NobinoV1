@@ -1666,6 +1666,116 @@ fun NobinoMainTitleHeader(title:String,navController: NavHostController,modifier
 
 
 @Composable
+fun NobinoExpandableCardWithList(
+    title: String,
+    data: List<String>,
+    modifier: Modifier = Modifier,
+    initialExpandedState: Boolean = false,
+    onItemClick: (String) -> Unit
+) {
+    // Use rememberSaveable to survive configuration changes.
+    var isExpanded by rememberSaveable { mutableStateOf(initialExpandedState) }
+    val cardColor = MaterialTheme.colorScheme.ageSelectedButton // Use MaterialTheme.colorScheme
+    val textColor = contentColorFor(cardColor)  //use contentColorFor
+    var textTitle by remember { mutableStateOf(title) }
+
+
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .animateContentSize( // Add animateContentSize for smooth expansion/collapse
+                animationSpec = tween(
+                    durationMillis = 300,  // Set the duration of the animation
+                    easing = LinearEasing // Use a linear easing function
+                )
+            ),
+        shape = MaterialTheme.shapes.medium, // Use MaterialTheme.shapes
+        colors = CardDefaults.cardColors(containerColor = cardColor),
+    ) {
+        Column(
+            modifier = Modifier
+                .clickable { isExpanded = !isExpanded } // Make the entire card clickable
+                .padding(16.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceAround,
+                modifier = Modifier.fillMaxWidth()
+            )
+            {
+
+
+
+                Text(
+                    text = textTitle,
+                    style = MaterialTheme.typography.nobinoMedium, // Use MaterialTheme.typography
+                    color = textColor,
+                    modifier = Modifier.weight(1f) // Title takes up available space
+                )
+
+                IconButton(onClick = { isExpanded = !isExpanded }) {
+                    Icon(
+                        imageVector = Icons.Filled.ArrowDropDown,
+                        contentDescription = if (isExpanded) "Collapse" else "Expand",
+                        tint = textColor, //match the text color
+
+                        modifier = Modifier.graphicsLayer {
+                            // Calculate the rotation angle based on isExpanded
+                            rotationZ = if (isExpanded) 180f else 0f
+                            transformOrigin = TransformOrigin.Center // Ensure correct rotation
+                        }
+
+
+
+                    )
+                }
+
+
+
+
+            }
+            if (isExpanded) {
+                Spacer(modifier = Modifier.height(8.dp))
+                HorizontalDivider(
+
+                    modifier.padding(bottom = 10.dp)
+
+
+
+                )
+
+                data.forEach {
+
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.nobinoMedium, // Use MaterialTheme.typography
+                        color = textColor,
+                        textAlign = TextAlign.Justify,
+                        modifier = Modifier.clickable {
+
+                            onItemClick(it)
+                            textTitle=it
+                            isExpanded=!isExpanded
+
+
+
+                        }
+                            .padding(vertical = 16.dp)
+
+                    )
+                }
+
+
+
+            }
+        }
+    }
+}
+
+
+
+
+@Composable
 fun NobinoExpandableCard(
     title: String,
     description: String,
@@ -1753,9 +1863,6 @@ fun NobinoExpandableCard(
         }
     }
 }
-
-
-
 
 
 
