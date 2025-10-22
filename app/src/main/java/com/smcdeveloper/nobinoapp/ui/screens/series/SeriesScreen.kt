@@ -630,8 +630,19 @@ fun SectionListScreen(
             LazyColumn {
 
                // item{ Text("SLIDER") }
+                if(sliderState.data!=null ) {
 
-                item { CustomSlider(modifier = Modifier, sliderList = sliderState.data?.sliderData,navController=navController)  }
+                    if (sliderState.data!!.sliderData != null && sliderState.data!!.sliderData!!.isNotEmpty()) {
+                        item {
+                            CustomSlider(
+                                modifier = Modifier,
+                                sliderList = sliderState.data?.sliderData,
+                                navController = navController
+                            )
+
+                        }
+                    }
+                }
 
              //   item{  AnimatedImageSlider(sliderState.data!!.data)}
 

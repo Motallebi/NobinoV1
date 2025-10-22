@@ -195,7 +195,7 @@ interface ProfileApiInterface {
 
 
 
-    @POST("/api/profile/activate")
+    @PATCH("/api/profile/activate")
     suspend fun activeCurrentProfile(
        // @Header("Authorization") auth: String ="",
         @Body profileActivation: ProfileActivationRequest

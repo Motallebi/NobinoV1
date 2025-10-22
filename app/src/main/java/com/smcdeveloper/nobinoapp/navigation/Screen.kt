@@ -2,7 +2,7 @@ package com.smcdeveloper.nobinoapp.navigation
 
 import android.util.Log
 
-sealed class Screen (val route:String) {
+sealed class Screen(val route: String) {
 
     data object Splash : Screen("splash_screen")
     data object Search : Screen("search_screen")
@@ -19,18 +19,54 @@ sealed class Screen (val route:String) {
     data object Login : Screen("login_screen")
     data object SignUp : Screen("SignUp_screen")
     data object NewMember : Screen("new_member_screen")
+    {
+        fun withArgs(name: String,age: String): String {
+            return "new_member_screen?name=$name&age=$age"
+
+        }
+    }
+
     data object NewMemberSelection : Screen("new_member_selection_screen")
+    {
+        fun withNewMemberSelectionArgs(name: String,age: String): String {
+            return "new_member_selection_screen?name=$name&age=$age"
+
+        }
 
 
+    }
 
 
     data object BoxScreen : Screen("Box_screen")
     data object Home : Screen("Home_Screen")
+    {
+        fun withArgs(name: String, id: Int): String {
+            return "home_screen?name=$name&id=$id"
+        }
+
+    }
+
+
+
     data object Kids : Screen("Kids_Screen")
 
     data object Product : Screen("Product_Screen")
     data object ProductDetails : Screen("Product_Detail_Screen")
     data object OtpValidation : Screen("Otp_Validation_Screen")
+    {
+
+        fun withArgs(refNumber: String="",name: String="test1",username: String="test2",avatarId: Int=1): String {
+            return "Otp_Validation_Screen/$refNumber?name=$name&username=$username&avatarId=$avatarId"
+        }
+
+
+
+
+    }
+
+
+
+
     data object DemoScreen : Screen("Demo_Screen")
     data object VideoPlayerScreen : Screen("VideoPlayer_Screen")
 
@@ -42,9 +78,6 @@ sealed class Screen (val route:String) {
     data object SubscriptionConfirmation : Screen("subscription_confirmation_screen")
 
 
-
-
-
     data object PaymentHistory : Screen("payment_history_screen")
     data object PaymentResult : Screen("payment_result_screen")
 
@@ -54,12 +87,7 @@ sealed class Screen (val route:String) {
     data object Logout : Screen("logout")
 
 
-
-
-
-
-
-
+//home_screen?name={param1}&id={param2}
 
 
 
@@ -77,13 +105,11 @@ sealed class Screen (val route:String) {
         }
 
 
-
-
     }
 
 
     fun withArgs2(vararg args: Any): String {
-        val result= buildString {
+        val result = buildString {
             append(route)
             args.forEach {
                 append("/$it")
@@ -92,29 +118,11 @@ sealed class Screen (val route:String) {
 
         }
 
-        Log.d("args","arg param is ${result}")
+        Log.d("args", "arg param is ${result}")
         return result
 
 
-
-
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 }

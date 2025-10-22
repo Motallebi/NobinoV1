@@ -172,6 +172,7 @@ class ProfileViewModel @Inject constructor(
     private val _name = mutableStateOf("")
     private val _username = mutableStateOf("")
     private val _avatarId = mutableStateOf(1)
+    private val _age = mutableStateOf("")
 
 
      var _name1 = mutableStateOf("")
@@ -245,11 +246,13 @@ private val _validationStatus = MutableStateFlow<ValidationStatus>(ValidationSta
 
 
 
-    fun setProfileData(name: String, username: String,avatarId:Int) {
+    fun setProfileData(name: String, username: String,avatarId:Int,age: String) {
        Log.d("profile","set profile......")
         _name.value = name
         _username.value = username
         _avatarId.value=avatarId
+        _age.value=age
+
         Log.d("profile", "initialize State.... name is ${_name.value} username is ${_username.value}")
     }
 
@@ -517,6 +520,96 @@ private val _validationStatus = MutableStateFlow<ValidationStatus>(ValidationSta
         // Emit final successful result
         emit(step2Response)
     }.flowOn(Dispatchers.IO) // Run network calls on the IO dispatcher
+
+
+
+
+
+
+
+
+    fun activeProfileFlow(
+        auth: String,
+        //  otp: String,
+        name: String,
+        username: String
+    ): Flow<NetworkResult<ProfileResponse>> = flow {
+        // Emit initial loading state
+        emit(NetworkResult.Loading())
+
+        // Step 0: Create the initial profile (e.g., setting the age)
+        val step0Request = NewUserProfileRequest(
+            step = 0,
+            age = "AGE_3_TO_10"
+        )
+        val step0Response = repository.makeNewProfile(auth, step0Request)
+        if (step0Response is NetworkResult.Error) {
+            emit(NetworkResult.Error("Step 0 error: ${step0Response.message ?: "Unknown error"}"))
+            return@flow
+        }
+
+        // Step 1: Verify OTP using the requestId from step 0
+
+
+
+        val step1Request = NewUserProfileRequest(
+            step = 1,
+            requestId = (step0Response as NetworkResult.Success).data?.requestId,
+            otpCode = otpCode.value
+        )
+
+
+
+        val step1Response = repository.makeNewProfile(auth, step1Request)
+        if (step1Response is NetworkResult.Error) {
+            emit(NetworkResult.Error("Step 1 error: ${step1Response.message ?: "Unknown error"}"))
+            return@flow
+        }
+
+        // Step 2: Finalize the profile with additional details (name, username)
+        val step2Request = NewUserProfileRequest(
+            step = 2,
+            requestId = (step1Response as NetworkResult.Success).data?.requestId,
+            otpCode = "",
+            name = name,
+            username = username
+        )
+        val step2Response = repository.makeNewProfile(auth, step2Request)
+        if (step2Response is NetworkResult.Error) {
+            emit(NetworkResult.Error("Step 2 error: ${step2Response.message ?: "Unknown error"}"))
+            return@flow
+        }
+
+        // Emit final successful result
+        emit(step2Response)
+    }.flowOn(Dispatchers.IO) // Run network calls on the IO dispatcher
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -846,7 +939,7 @@ fun setOtpValue() {
      * Initiates profile creation by performing step 0.
      * This call sends the OTP to the user and saves the request ID.
      */
-    fun initiateProfileCreation(auth: String, name: String, username: String,avatarId: Int=1) {
+    fun initiateProfileCreation(auth: String, name: String, username: String,avatarId: Int=1,age:String="AGE_3_TO_10") {
 
         Log.d("profile","initialize State....")
         viewModelScope.launch {
@@ -860,11 +953,11 @@ fun setOtpValue() {
 
 
 
-            val step0Request = NewUserProfileRequest(step = 0, age = "AGE_3_TO_10")
+            val step0Request = NewUserProfileRequest(step = 0, age =age)
             val step0Response = repository.makeNewProfile(auth, step0Request)
             if (step0Response is NetworkResult.Success) {
 
-                setProfileData(name,username,avatarId,)
+                setProfileData(name,username,avatarId,age)
 
                 _requestId.value = step0Response.data?.requestId
                 // You might want to update state here to show that OTP has been sent.
@@ -881,7 +974,7 @@ fun setOtpValue() {
 
     }
 
-    fun initiateProfileCreation2(auth: String, name: String, username: String,avatarId: Int=1){
+    fun initiateProfileCreation2(auth: String, name: String, username: String,avatarId: Int=1,age:String="AGE_3_TO_10"){
 
         viewModelScope.launch {
             _profileState.value = NetworkResult.Loading()
@@ -892,7 +985,7 @@ fun setOtpValue() {
                val step0ResponseResult= step0Response.await()
 
             if (step0ResponseResult is NetworkResult.Success) {
-                setProfileData(name,username,avatarId,)
+                setProfileData(name,username,avatarId,age)
                 _requestId.value = step0ResponseResult.data?.requestId
                 _profileState.value = step0ResponseResult
             }
@@ -974,11 +1067,12 @@ fun setOtpValue() {
         otp: String,
         name: String,
         username: String,
-        avatarId: Int
+        avatarId: Int,
+        age:String="AGE_3_TO_10"
     ): Flow<NetworkResult<ProfileResponse>> = flow {
         // Step 0: Initiate Profile Creation (send OTP)
         emit(NetworkResult.Loading())  // Emit loading state
-        val step0Request = NewUserProfileRequest(step = 0, age = "AGE_3_TO_10")
+        val step0Request = NewUserProfileRequest(step = 0, age = age)
         val step0Response = repository.makeNewProfile(auth, step0Request)
         if (step0Response is NetworkResult.Error) {
             emit(NetworkResult.Error("Step 0 failed: ${step0Response.message}"))
@@ -993,7 +1087,7 @@ fun setOtpValue() {
             step = 1,
             requestId = requestId,
             otpCode = otp,
-            age = "AGE_3_TO_10"
+            age = age
 
         )
         val step1Response = repository.makeNewProfile(auth, step1Request)
@@ -1011,7 +1105,7 @@ fun setOtpValue() {
             name = name,
             username = username,
             avatar = avatarId,
-            age = "AGE_3_TO_10"
+            age = age
         )
         val step2Response = repository.makeNewProfile(auth, step2Request)
         // Final emission (either Success or Error) will have the type NetworkResult<ProfileResponse>
@@ -1024,7 +1118,7 @@ fun setOtpValue() {
 
         viewModelScope.launch {
             completeProfileCreationFlow(auth, otpCode.value, _name.value
-                , _username.value,_avatarId.value)
+                , _username.value,_avatarId.value,_age.value)
                 .collect { result ->
                     _profileState.value = result
                 }

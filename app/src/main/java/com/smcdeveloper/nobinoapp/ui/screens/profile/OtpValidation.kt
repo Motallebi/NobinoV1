@@ -59,6 +59,7 @@ fun OtpValidationScreen(
     name:String,
     username:String,
     avatarId:Int=1,
+    selectedAge:String="",
 
     profileViewModel: ProfileViewModel = hiltViewModel(),
     dataStoreViewModel: DataStoreViewModel= hiltViewModel(),
@@ -66,7 +67,9 @@ fun OtpValidationScreen(
 
 
 
-) {
+)
+
+{
 
 
 
@@ -125,7 +128,11 @@ fun OtpValidationScreen(
                 auth = "Bearer $USER_TOKEN",
                 name = name,
                 username = username,
-                avatarId = avatarId)
+                avatarId = avatarId,
+                age = selectedAge
+
+
+            )
 
 
         }

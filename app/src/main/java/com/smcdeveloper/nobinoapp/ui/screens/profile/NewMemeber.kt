@@ -48,16 +48,27 @@ import com.smcdeveloper.nobinoapp.ui.component.NobinoExpandableCardWithList
 import com.smcdeveloper.nobinoapp.ui.component.NobinoMainTitleHeader
 import com.smcdeveloper.nobinoapp.ui.theme.ageSelectedButton
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
+import com.smcdeveloper.nobinoapp.util.AgeSelection
+import com.smcdeveloper.nobinoapp.util.Constants.AGEF_10_15
+import com.smcdeveloper.nobinoapp.util.Constants.AGEF_15_18
+import com.smcdeveloper.nobinoapp.util.Constants.AGEF_3_10
+import com.smcdeveloper.nobinoapp.util.Constants.AGEF_ABOVE_18
 
 
 @Composable
 fun NewMemberPage(navController: NavHostController) {
     val ageGroupOptions = listOf(
-        "۳ تا ۱۰ سال",
-        "۱۰ تا ۱۵ سال",
-        "۱۵ تا ۱۸ سال",
-        "۱۸ سال به بالا")
-    val selectedAgeGroup = remember { mutableStateOf(ageGroupOptions[1]) }
+        AGEF_3_10, AGEF_10_15, AGEF_15_18, AGEF_ABOVE_18
+
+
+    )
+
+
+
+    val selectedAgeGroup = remember { mutableStateOf(ageGroupOptions[0]) }
+
+
+
     val expanded = remember { mutableStateOf(false) }
     var activeButton by remember { mutableStateOf(false) }
     var userName by remember { mutableStateOf("") }
@@ -214,11 +225,16 @@ fun NewMemberPage(navController: NavHostController) {
                             onClick = {
 
                                 navController.navigate(
-                                    Screen.NewMemberSelection.route
+                                   Screen.NewMemberSelection.withNewMemberSelectionArgs(
+                                        name = userName,
+                                        age = ageGroupSelectionToEnum(selectedAgeGroup.value).value)
+
+
+                                    )
 
 
 
-                                )
+
 
 
                             },
@@ -257,6 +273,7 @@ fun NewMemberPage(navController: NavHostController) {
                         onItemClick = {
                             activeButton = true
                             selectedAgeGroup.value = it
+
 
                         }
                     )
@@ -385,6 +402,35 @@ fun NewMemberPage(navController: NavHostController) {
 
 
 }
+
+
+fun ageGroupSelectionToEnum(ageGroup:String):AgeSelection
+
+{
+    return when(ageGroup) {
+
+        AGEF_3_10 -> AgeSelection.AGE_3_10
+
+        AGEF_10_15 -> AgeSelection.AGE_10_15
+
+
+        AGEF_15_18 -> AgeSelection.AGE_15_18
+
+
+        AGEF_ABOVE_18 -> AgeSelection.AGE_18_ABOVE
+
+        else -> AgeSelection.AGE_3_10
+    }
+
+}
+
+
+
+
+
+
+
+
 
 
 @Composable

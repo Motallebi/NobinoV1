@@ -94,7 +94,12 @@ object Constants {
 
     var USER_FIRST_NAME = "USER_FIRST_NAME"
     var USER_LAST_NAME = "USER_LAST_NAME"
-   const val IMAGE_BASE_URL= "https://vod.nobino.ir/vod/"
+    const val IMAGE_BASE_URL= "https://vod.nobino.ir/vod/"
+
+    const val AGEF_3_10="۳ تا ۱۰ سال"
+    const val AGEF_10_15="۱۰ تا ۱۵ سال"
+    const val AGEF_15_18="۱۵ تا ۱۸ سال"
+    const val AGEF_ABOVE_18="۱۸ سال به بالا"
 
 
 

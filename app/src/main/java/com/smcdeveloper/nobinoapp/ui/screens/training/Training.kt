@@ -96,6 +96,7 @@ fun SectionListScreen(
     // Log the state of sectionsResult and moviesByTagsResult
     Log.d("SectionListScreen", "sectionsResult: $sectionsResult")
     Log.d("SectionListScreen", "moviesByTagsResult: $moviesByTagsResult")
+    Log.d("SectionListScreen", "sliderResult: $sliderResult")
 
 
 
@@ -151,11 +152,20 @@ fun SectionListScreen(
 
 
                 //item{  AnimatedImageSlider(sliderResult.data!!.data) }
-                item{  CustomSlider(modifier = Modifier,sliderResult.data?.sliderData, navController = navController) }
+                if(sliderResult.data!=null) {
+                    if (sliderResult.data!!.sliderData != null && sliderResult.data!!.sliderData!!.isNotEmpty()) {
+                        Log.d("SectionListScreen", "slider data is not empty")
 
+                        item {
+                            CustomSlider(
+                                modifier = Modifier,
+                                sliderResult.data?.sliderData,
+                                navController = navController
+                            )
+                        }
 
-
-
+                    }
+                }
 
 
                 itemsIndexed (moviesBySection.entries.toList()) { index,entry ->
@@ -164,16 +174,17 @@ fun SectionListScreen(
                     Log.d("SectionListScreen", "Displaying section: $sectionTitle with ${movies.size} movies")
 
                     val taglist = ArrayList<String>()
+                    if (movies.isNotEmpty())
+                    {
 
-                    movies.get(index).tags?.forEach { tag->
+                        movies[index].tags?.forEach { tag ->
 
-                        taglist.add(tag?.id.toString())
+                            taglist.add(tag?.id.toString())
 
 
+                        }
 
                     }
-
-
 
 
 
@@ -212,7 +223,8 @@ fun SectionItemWithMovies(
 ) {
     Column(modifier = Modifier.padding(16.dp)) {
 
-        NobinoSectionSlider3(movies!!, navController = navController)
+       if(movies!!.isNotEmpty())
+        NobinoSectionSlider3(movies, navController = navController)
 
         // Section Title
      //   Text(text = sectionTitle, style = MaterialTheme.typography.titleSmall)

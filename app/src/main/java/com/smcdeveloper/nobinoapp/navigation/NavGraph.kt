@@ -6,6 +6,7 @@ import RegisterScreen
 import SubscriptionSelectionPage
 import android.util.Log
 import androidx.compose.runtime.Composable
+import androidx.navigation.NavArgument
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -38,6 +39,7 @@ import com.smcdeveloper.nobinoapp.ui.screens.series.SeriesDetailPage
 import com.smcdeveloper.nobinoapp.ui.screens.series.SeriesScreen
 import com.smcdeveloper.nobinoapp.ui.screens.splash.SplashScreen
 import com.smcdeveloper.nobinoapp.ui.screens.training.TrainingScreen
+import com.smcdeveloper.nobinoapp.util.AgeSelection
 import com.smcdeveloper.nobinoapp.viewmodel.LoginViewModel
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
@@ -311,7 +313,9 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
         composable(
           //  val otpRoute = "${Screen.OtpValidation.route}/{refNumber}?name={name}&username={username}&avatarId={avatarId}"
           //  route = Screen.OtpValidation.route +"/{refNumber}?name={name}?username={username}&avatarId={avatarId}",
-            route = "${Screen.OtpValidation.route}/{refNumber}?name={name}&username={username}&avatarId={avatarId}",
+
+            route = "${Screen.OtpValidation.route}/{refNumber}?name={name}&username={username}&avatarId={avatarId}&selectedAge={selectedAge}",
+
             arguments = listOf(
                 navArgument("refNumber")
             {
@@ -337,9 +341,14 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
                     type = NavType.IntType
                     defaultValue=1
 
+                },
+                navArgument("selectedAge")
+                {
+                    type = NavType.StringType
+                    defaultValue = ""
+                    nullable = true
+
                 }
-
-
 
 
 
@@ -353,13 +362,17 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
             backStackEntry->
 
             val refNumber = backStackEntry.arguments?.getString("refNumber") ?: ""
+            val name = backStackEntry.arguments?.getString("name") ?: ""
+            val selectedAge = backStackEntry.arguments?.getString("selectedAge") ?: ""
             OtpValidationScreen(
                 navController = navController,
                 refNumber = refNumber,
-                name= backStackEntry.arguments?.getString("name").toString(),
+                name= name,
                 username= backStackEntry.arguments?.getString("username").toString(),
                 avatarId =  backStackEntry.arguments?.getInt("avatarId") ?: 1,
-                loginViewModel = loginViewModel
+                loginViewModel = loginViewModel,
+
+                selectedAge = selectedAge
 
 
             )
@@ -568,9 +581,44 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
         }
 
 
-        composable(route=Screen.NewMemberSelection.route)
+        composable(route="${Screen.NewMemberSelection.route}?name={name}&age={age}",
+           arguments = listOf(
+               navArgument("name")
+               {
+                   type=NavType.StringType
+                   defaultValue=""
+
+
+               },
+
+               navArgument("age")
+               {
+                   type=NavType.StringType
+                   defaultValue=""
+
+
+               }
+
+
+
+           ))
+
+
+
         {
-            ProfilePictureSelectionPage(navController= navController)
+
+
+
+           val name = it.arguments?.getString("name")
+           val age = it.arguments?.getString("age")
+
+            ProfilePictureSelectionPage(
+                navController= navController,
+                name = name.toString(),
+                selectedAge = age.toString()
+
+
+            )
 
         }
 

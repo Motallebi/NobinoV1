@@ -77,6 +77,7 @@ object NetworkModule {
 
             if (chain.request().url.toString().startsWith(BASE_URL)) {
 
+
                 Log.d("net","user token $USER_TOKEN")
 
 
@@ -90,6 +91,8 @@ object NetworkModule {
 
                     request
                         .addHeader("Authorization","Bearer $USER_TOKEN")
+                      //  .addHeader("Profile-Id", "10001233")
+
                     Log.d("Network", "user token is: $USER_TOKEN userf profile is $USER_PROFILE_ID")
 
                 }
