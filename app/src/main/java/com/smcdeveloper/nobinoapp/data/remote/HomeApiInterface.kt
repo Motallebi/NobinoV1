@@ -89,6 +89,7 @@ interface HomeApiInterface {
 
 
     @GET("api/settings/customPage/sliders/{id}")
+
     suspend fun getSliderById(
         @Path("id") id:String
 

@@ -64,8 +64,11 @@ import kotlinx.coroutines.delay
 
 
 @Composable
-fun ProfilePictureSelectionPage(navController: NavHostController,
-                                viewModel: ProfileViewModel = hiltViewModel()
+fun ProfilePictureSelectionPage(
+    navController: NavHostController,
+    viewModel: ProfileViewModel = hiltViewModel(),
+    name: String = "",
+    selectedAge: String = "",
 
 
 
@@ -73,6 +76,11 @@ fun ProfilePictureSelectionPage(navController: NavHostController,
 
 
 {
+
+    Log.d("ProfilePictureSelectionPage", "ProfilePictureSelectionPage: $name $selectedAge")
+
+
+
     val avatarList = listOf(
         android.R.drawable.ic_menu_camera,
         android.R.drawable.ic_menu_gallery,
@@ -114,7 +122,14 @@ fun ProfilePictureSelectionPage(navController: NavHostController,
      //   DisplaySvgScreen()
       //  TestHeavyTaskScreen(base64Svg)
 
-       ShowContent(viewModel = viewModel , navController = navController)
+       ShowContent(
+           viewModel = viewModel ,
+           navController = navController,
+           name=name,
+           selectedAge=selectedAge,
+
+
+       )
      //   MakeNewUserProfile(viewModel,navController)
 
 
@@ -567,7 +582,13 @@ fun MakeNewUserProfile(viewModel: ProfileViewModel,navController: NavHostControl
 
 
 @Composable
-fun ShowContent(viewModel: ProfileViewModel,navController: NavHostController)
+fun ShowContent(
+    viewModel: ProfileViewModel,
+    navController: NavHostController,
+    name: String,
+    selectedAge: String,
+
+)
 {
 
     val avatarList = listOf(
@@ -726,10 +747,13 @@ fun ShowContent(viewModel: ProfileViewModel,navController: NavHostController)
                               enabled = true,
 
                               onClick = {
+                                  Log.d("subProfile","subProfile continue")
 
-                                  navController.navigate(
+                                (
                                       navController.navigate(
-                                          "${Screen.OtpValidation.route}/SubProfile?name=mas1g&username=avatar&avatarId=2")
+                                          "${Screen.OtpValidation.route}/SubProfile?name=$name&username=avatar&avatarId=2&selectedAge=$selectedAge")
+
+
 
 
                                   )
@@ -769,8 +793,10 @@ fun ShowContent(viewModel: ProfileViewModel,navController: NavHostController)
 
                           Button(modifier = Modifier.fillMaxWidth(),
                               onClick = {
+                                  Log.d("subProfile","subProfile")
 
                                   if (otp.isBlank()) {
+                                      Log.d("subProfile","subProfile OTP")
                                       // viewModel.initiateProfileCreation(auth ="Bearer $USER_TOKEN")
                                       // Navigate to the OTP validation screen so the user can enter the OTP
 
@@ -804,7 +830,7 @@ fun ShowContent(viewModel: ProfileViewModel,navController: NavHostController)
                                       style = TextStyle(
                                           fontSize = 16.sp,
                                           fontWeight = FontWeight.Bold,
-                                          color = Color.White
+                                          color = Color.Green
                                       )
                                   )
 

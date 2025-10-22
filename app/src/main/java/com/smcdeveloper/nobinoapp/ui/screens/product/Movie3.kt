@@ -2,6 +2,7 @@ package com.smcdeveloper.nobinoapp.ui.screens.product
 
 
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,17 +16,29 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.Text
+import androidx.compose.material.pullrefresh.pullRefresh
+import androidx.compose.material.pullrefresh.rememberPullRefreshState
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.pullToRefresh
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.motionEventSpy
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.ui.component.NobinoSpecialRow
 import com.smcdeveloper.nobinoapp.ui.screens.home.CustomSlider
@@ -33,10 +46,15 @@ import com.smcdeveloper.nobinoapp.ui.screens.home.NobinoSectionSlider
 import com.smcdeveloper.nobinoapp.ui.screens.home.NobinoSectionSlider1
 import com.smcdeveloper.nobinoapp.ui.screens.home.NobinoSectionSlider2
 import com.smcdeveloper.nobinoapp.ui.screens.home.NobinoSectionSlider3
+import com.smcdeveloper.nobinoapp.ui.screens.home.ShowError
+import com.smcdeveloper.nobinoapp.ui.screens.home.ShowLoading
+import com.smcdeveloper.nobinoapp.ui.screens.home.ShowSectionHeader
 import com.smcdeveloper.nobinoapp.ui.screens.home.SliderItemByTags
 import com.smcdeveloper.nobinoapp.ui.screens.movie.AnimatedImageSlider
 import com.smcdeveloper.nobinoapp.viewmodel.HomeViewModel
+import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterialApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, tags:List<Int>) {
     val sliderState by viewModel.slider2.collectAsState()
@@ -46,22 +64,112 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
     val relatedProductsState by viewModel.relatedProducts.collectAsState()
 
 
+    val refreshScope = rememberCoroutineScope()
+    var isRefreshing by remember { mutableStateOf(false) }
+    val onRefresh = {
+        isRefreshing = true
+        refreshScope.launch {
+            viewModel.fetchAllMovieData(tags)
+            viewModel.resetBackground()
+            isRefreshing=false
+
+        }
+    }
+  //  val refreshState = rememberPullToRefreshState()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     LaunchedEffect(Unit) {
         //viewModel.fetchAllDataforKids(tags)
         viewModel.fetchAllMovieData(tags)
+
+
+
         viewModel.resetBackground()
     }
 
 
     // GetSlider()
 
-      Box(
+     /* Box(
           modifier = Modifier
+              .pullToRefresh(
+                  isRefreshing=isRefreshing,
+                  state = refreshState,
+                  onRefresh = {
+                      Log.d("MovieScreenHome", "MovieScreenHome: $isRefreshing")
+                      isRefreshing=true
+                      refreshScope.launch {
+                          viewModel.fetchAllMovieData(tags)
+                          viewModel.resetBackground()
+                          isRefreshing=false
+
+                      }
+
+
+
+                  }
+
+
+
+              )
               .fillMaxSize(),
            //   .background(Color.White),
           contentAlignment = Alignment.Center
       )
+      {}
+*/
+
+      PullToRefreshBox(
+          isRefreshing = isRefreshing,
+         // state = refreshState,
+          onRefresh =
+          {
+              Log.d("MovieScreenHome", "MovieScreenHome: $isRefreshing")
+              isRefreshing = true
+              refreshScope.launch {
+                  Log.d("MovieScreenHome", "MovieScreenHome: $isRefreshing")
+                  viewModel.fetchAllMovieData(tags)
+                  viewModel.resetBackground()
+                  isRefreshing = false
+
+              }
+          },
+          modifier = Modifier.fillMaxSize(),
+         contentAlignment = Alignment.Center
+
+
+
+      )
+
+
+
+
+
+
+
+
+
+
 
       {
 
@@ -77,6 +185,20 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
           ) {
 
 
+              Log.d("TAG",
+                  "Slider State: ${sliderState.toString()} " +
+                          "Movie Data State: ${movieDataState.toString()} " +
+                          "Product State: ${productState.toString()} " +
+                          "Related Products State: ${relatedProductsState.toString()}"
+
+
+              )
+
+
+
+
+
+
               when {
                   // Show loading state if either slider or movies are still loading
                   sliderState is NetworkResult.Loading ||
@@ -86,16 +208,7 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
 
 
                       item {
-                          Box(
-                              modifier = Modifier
-                                  .fillMaxSize()
-                                  .padding(16.dp),
-                                //  .background(Color.Yellow),
-
-                              contentAlignment = Alignment.Center
-                          ) {
-                              CircularProgressIndicator(color = Color.Red)
-                          }
+                          ShowLoading()
                       }
                   }
 
@@ -106,14 +219,7 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
                           productState is NetworkResult.Error ||
                           relatedProductsState is NetworkResult.Error -> {
                       item {
-                          Box(
-                              modifier = Modifier
-                                  .fillMaxSize()
-                                  .padding(16.dp),
-                              contentAlignment = Alignment.Center
-                          ) {
-                              Text("Failed to load data. Please try again.", color = Color.Red)
-                          }
+                         ShowError()
                       }
                   }
 
@@ -129,8 +235,15 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
                       val movies = (movieDataState as NetworkResult.Success).data ?: emptyList()
 
                       val relatedProducts =
-                          (relatedProductsState as NetworkResult.Success).data?.movieInfo?.items
-                              ?: emptyList()
+
+                          if (relatedProductsState.message!="AGE" ) {
+                              (relatedProductsState as NetworkResult.Success).data?.movieInfo?.items
+
+                          }
+                      else{
+
+                          emptyList()
+                      }
 
                       // Show the slider only once
 
@@ -154,6 +267,11 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
                       movies.forEachIndexed { index, displayData ->
 
                           item {
+
+                            //  ShowSectionHeader(navController = navController)
+
+
+
                               Row(
                                   modifier = Modifier.fillMaxWidth(),
                                   //.background(Color.Red),
@@ -185,7 +303,7 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
                           }
 
 
-                          if (index == 3) {
+                          if (index == 3 && relatedProducts!!.isNotEmpty()) {
 
 
                               val size = relatedProducts.size
@@ -306,7 +424,38 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
 
 
 
+@Composable
+fun SwipeRefreshSection(viewModel: HomeViewModel)
+{
+    val refreshScope = rememberCoroutineScope()
+    var isRefreshing by remember { mutableStateOf(false) }
 
+    val refreshState = rememberPullRefreshState(refreshing = isRefreshing, onRefresh ={
+
+         isRefreshing=true
+         refreshScope.launch {
+            viewModel.fetchAllMovieData(tags)
+            viewModel.resetBackground()
+
+        }
+
+
+
+
+
+
+
+
+
+
+    })
+
+
+
+
+
+
+}
 
 
 

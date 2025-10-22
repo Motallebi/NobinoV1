@@ -46,6 +46,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -291,12 +292,17 @@ fun ProfilePage(navController: NavHostController,
 
 @SuppressLint("UnrememberedMutableState")
 @Composable
-fun ProfileSection(navController: NavHostController,viewModel: ProfileViewModel,loginViewModel: LoginViewModel) {
+fun ProfileSection(
+    navController: NavHostController,
+    viewModel: ProfileViewModel,
+    loginViewModel: LoginViewModel) {
 
 
     var enableAddNewProfile = mutableStateOf(false)
     var showDialog by remember { mutableStateOf(false) }
     var isProfileActive by remember { mutableStateOf(false) }
+    var selectedIndex by remember { mutableIntStateOf(-1) }
+    var selectedActiveIndex by remember { mutableIntStateOf(-1) }
 
 
 
@@ -372,6 +378,7 @@ fun ProfileSection(navController: NavHostController,viewModel: ProfileViewModel,
             {
                 if(showDialog)
                     ShowActiveProfileDialog(
+                        index = selectedIndex,
                         onDismissRequest = {
                             showDialog=false
 
@@ -379,8 +386,27 @@ fun ProfileSection(navController: NavHostController,viewModel: ProfileViewModel,
                         onActiveClick = {
                             isProfileActive=it
 
+
+
+
                         },
                         onDeletClick = {
+
+                        },
+
+                        onProfileClick = {
+
+
+
+                            Log.d("active_profile", "onProfileClick: $it")
+                            selectedActiveIndex=it
+                           // viewModel.
+
+
+
+
+
+
 
                         }
 
@@ -396,9 +422,12 @@ fun ProfileSection(navController: NavHostController,viewModel: ProfileViewModel,
                     ProfileAvatar(
                         name = activeUserProfile.name.toString(),
                         image = if (profileData[index].image.isNullOrBlank()) "default" else profileData[index].image.toString() ,
-                        isActiveProfile = activeUserProfile.isMain,
+                        isActiveProfile =index==selectedActiveIndex,
+                        //activeUserProfile.isMain,
                         onProfileClick = {
                             showDialog=true
+                            selectedIndex=index
+
 
 
 
@@ -641,9 +670,14 @@ fun ProfileAvatar2(name: String,image:String?,onProfileClick:()->Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShowActiveProfileDialog(
+    index:Int=0,
     onDismissRequest: () -> Unit,
     onActiveClick:(Boolean)->Unit,
-    onDeletClick:()->Unit
+
+    onProfileClick:(Int)->Unit,
+    onDeletClick:()->Unit,
+
+
 
 
 ) {
@@ -688,7 +722,8 @@ fun ShowActiveProfileDialog(
 
 
                         onDismissRequest()
-                        onActiveClick(true)
+                        onActiveClick(false)
+                        onProfileClick(index)
 
 
                     },

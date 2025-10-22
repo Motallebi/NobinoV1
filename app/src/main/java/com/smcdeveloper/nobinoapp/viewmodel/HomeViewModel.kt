@@ -477,6 +477,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
                     if (relatedProductsResponse != null) {
                         _relatedProducts.emit(relatedProductsResponse)
+
                     }
                 } else {
                     _product.emit(productResponse) // Pass error state
@@ -554,7 +555,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
 
                     val data =
-                        repository.fetchMovieDisplayDataForkids(
+                        repository.fetchMovieDisplayDataForKids(
                             tagIds) // Returns List<MovieDisplayData>
                     NetworkResult.Success(data) as NetworkResult<List<MovieDisplayData>?> // Explicitly match required type
 
@@ -567,13 +568,17 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                 // val delimiterResponse = delimiterFlow.await()
                 val productResponse = productFlow.await()
 
+                Log.d("ProductViewModel", "response "+productResponse.toString())
+                Log.d("ProductViewModel", "response "+productResponse.data?.bannerData)
+
+
                 _slider2.emit(sliderResponse)
 
                 _movieDisplayData2.emit(moviesResponse)
 
 
                 // If product is fetched successfully, fetch related products using productId
-                if (productResponse is NetworkResult.Success) {
+                if (productResponse is NetworkResult.Success && productResponse.data?.bannerData?.size!=0 ) {
                     _product.emit(productResponse)
 
                     val id = productResponse.data?.bannerData?.get(0)?.product?.id
@@ -584,8 +589,19 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                     if (relatedProductsResponse != null) {
                         _relatedProducts.emit(relatedProductsResponse)
                     }
-                } else {
-                    _product.emit(productResponse) // Pass error state
+                }
+                else if(productResponse.data?.bannerData?.size==0 )
+                {
+                    _product.emit(NetworkResult.Success(data = null,message = "AGE"))// Pass error state
+                    _relatedProducts.emit(NetworkResult.Success(data = null,message = "AGE"))
+
+
+                }
+
+
+                else {
+                    _product.emit(NetworkResult.Error("API_ERROR")) // Pass error state
+                    _relatedProducts.value=NetworkResult.Error("API_ERROR")
 
                 }
             }
@@ -594,6 +610,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                 Log.e("API_ERROR", "Error fetching data: ${e.message}")
 
                 _product.value= NetworkResult.Error("API_ERROR")
+
 
 
             }

@@ -97,6 +97,8 @@ fun SectionListScreen(
     // Log the state of sectionsResult and moviesByTagsResult
     Log.d("SectionListScreen", "sectionsResult: $sectionsResult")
     Log.d("SectionListScreen", "moviesByTagsResult: $moviesByTagsResult")
+    Log.d("SectionListScreen", "sliderResult: $sliderResult")
+    Log.d("SectionListScreen", "sectionTagsMap: $sectionTagsMap")
 
 
 
@@ -124,6 +126,9 @@ fun SectionListScreen(
 
 
     if (sectionsResult is NetworkResult.Success) {
+
+
+
         val sections = (sectionsResult as NetworkResult.Success).data.orEmpty()
         Log.d("SectionListScreen", "Sections fetched successfully: ${sections.size} sections")
 
@@ -183,22 +188,27 @@ fun SectionListScreen(
 
 
                 val sliderData = (sliderResult as? NetworkResult.Success)?.data?.sliderData
+                Log.d("slider", "slider data is $sliderData")
 
-                item {
+                if(sliderData!=null && sliderData.isNotEmpty()) {
+                    item {
 
 
-                    if (sliderData != null) {
-                       // Log.d("slider", "not null" + sliderState.data?.data.toString())
+                            // Log.d("slider", "not null" + sliderState.data?.data.toString())
 
-                        CustomSlider(modifier = Modifier,sliderData, navController = navController)
+                            CustomSlider(
+                                modifier = Modifier,
+                                sliderData,
+                                navController = navController
+                            )
 
-                       // AnimatedImageSlider(sliderData)
-                        Log.d("slider", "not null")
+                            // AnimatedImageSlider(sliderData)
+                            Log.d("slider", "not null")
+
+
+
                     }
-
-
                 }
-
 
 
 
