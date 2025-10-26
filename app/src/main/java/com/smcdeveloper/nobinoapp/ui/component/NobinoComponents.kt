@@ -87,6 +87,7 @@ import com.smcdeveloper.nobinoapp.data.model.prducts.Section
 import com.smcdeveloper.nobinoapp.data.model.sliders.Slider
 import com.smcdeveloper.nobinoapp.navigation.Screen
 import com.smcdeveloper.nobinoapp.ui.theme.ageSelectedButton
+import com.smcdeveloper.nobinoapp.ui.theme.font_bold
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoSmall
@@ -161,6 +162,7 @@ fun HtmlText(html: String, modifier: Modifier = Modifier, textColor: Color = Col
                 gravity=Gravity.START
                 textDirection= TEXT_DIRECTION_RTL
                 maxWidth=20
+                font_bold
 
 
 

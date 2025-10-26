@@ -280,6 +280,7 @@ fun SectionItemWithMoviesNewSlider(
         NobinoSectionSlider3(movies!!,navController)
 
 
+
     }
 }
 

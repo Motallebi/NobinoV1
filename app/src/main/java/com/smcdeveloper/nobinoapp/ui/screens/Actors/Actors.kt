@@ -41,6 +41,7 @@ import coil3.compose.rememberAsyncImagePainter
 import com.smcdeveloper.nobinoapp.R
 import com.smcdeveloper.nobinoapp.data.model.search.PersonInfo
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
+import com.smcdeveloper.nobinoapp.ui.component.HtmlText
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
 import com.smcdeveloper.nobinoapp.util.Constants.IMAGE_BASE_URL
@@ -358,12 +359,20 @@ fun ActorProfileCard(actor: PersonInfo) {
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // ✅ Biography Text
-                Text(
+            HtmlText(
+                html = actor.description,
+                textColor = Color.White,
+
+
+
+            )
+
+                /*Text(
                     text = actor.description,
                     color = Color.White,
                     fontSize = 14.sp,
                     textAlign = TextAlign.Justify
-                )
+                )*/
             }
 
 

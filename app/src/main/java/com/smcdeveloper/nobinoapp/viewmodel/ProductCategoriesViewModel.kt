@@ -54,7 +54,9 @@ class ProductCategoriesViewModel @Inject constructor(
                         _isLoading.value = true
                         _categories.value = repository.getProductCategories()
                     } catch (e: Exception) {
-                        _categories.value = NetworkResult.Error("Failed to load categories")
+                        _categories.value = NetworkResult.Error("Failed to load categories"
+
+                        )
                     } finally {
                         _isLoading.value = false
                     }
