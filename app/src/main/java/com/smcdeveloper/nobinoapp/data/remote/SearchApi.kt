@@ -25,6 +25,8 @@ interface SearchApi {
         @Query("countries") countries: String = "",
         @Query("name") name: String = ""
 
+
+
     ): Response<MovieResult>
 
     @GET("api/products")

@@ -82,6 +82,7 @@ import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.navigation.Screen
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoSmall
 import com.smcdeveloper.nobinoapp.ui.theme.roundedShape
 import com.smcdeveloper.nobinoapp.util.Constants.USER_LOGIN_STATUS
 import com.smcdeveloper.nobinoapp.util.Constants.USER_TOKEN
@@ -640,11 +641,12 @@ fun ProductDescriptionWithExtras(
 
         // Screenshots (LazyRow)
 
-            LazyRow(
+           /* LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(horizontal = 8.dp)
             )
             {
+                product.actors
                 items(product.images) { screenshot ->
                     AsyncImage(
                         model ="https://vod.nobino.ir/vod/${screenshot.src}",
@@ -655,7 +657,7 @@ fun ProductDescriptionWithExtras(
                         contentScale = ContentScale.Crop
                     )
                 }
-            }
+            }*/
 
 
         // Spacer
@@ -698,6 +700,18 @@ fun ProductDescriptionWithExtras(
                             color = Color.White
 
                         )
+                        Text(
+                            text = "بازیگر",
+                            style = MaterialTheme.typography.nobinoSmall,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            color = Color.White
+
+                        )
+
+
+
                     }
                 }
 
@@ -732,6 +746,18 @@ fun ProductDescriptionWithExtras(
                             color = Color.White
 
                         )
+
+                        Text(
+                            text = "کارگردان",
+                            style = MaterialTheme.typography.nobinoSmall,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            color = Color.White
+
+                        )
+
+
                     }
                 }
 

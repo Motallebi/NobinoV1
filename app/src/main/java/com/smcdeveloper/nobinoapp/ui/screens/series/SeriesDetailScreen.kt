@@ -61,6 +61,7 @@ import com.smcdeveloper.nobinoapp.ui.theme.roundedShape
 import com.smcdeveloper.nobinoapp.ui.theme.sliderdots
 import com.smcdeveloper.nobinoapp.util.Constants.DEFAULT_IMAGE_POSETR
 import com.smcdeveloper.nobinoapp.util.Constants.USER_LOGIN_STATUS
+import com.smcdeveloper.nobinoapp.util.ImageType
 import com.smcdeveloper.nobinoapp.viewmodel.LoginViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.ProductDetailsViewModel
 import kotlinx.coroutines.runBlocking
@@ -205,7 +206,12 @@ fun SeriesDetailPage(
     )
 
     { paddingValues ->
-        Box(modifier = Modifier.padding(paddingValues)) {
+        Box(modifier = Modifier.padding(paddingValues)
+            .padding(bottom = 20.dp)
+
+
+
+        ) {
             when (products) {
                 is NetworkResult.Loading -> {
                     Log.d("ProductDetailPage", "Loading product details...")
@@ -227,6 +233,18 @@ fun SeriesDetailPage(
                     Log.d("ProductDetailPage", products.data?.data.toString())
                     Log.d("ProductDetailPage","video link......"+ products.data?.data?.videoLink.toString())
 
+
+                    val productImage= products.data?.data?.images?.let {
+
+                        it.filter {image ->
+                            image.imageType== ImageType.BANNER_MOBILE.name
+
+                        }[0].src
+
+
+                    }
+
+
                   /*  episodes.data?.movieInfo?.items?.forEach {movie->
 
                         Log.d("ProductDetailPage", "Product details add episode. ${movie?.id}" )
@@ -244,10 +262,12 @@ fun SeriesDetailPage(
 
 
 
+
+
                         ShowSeriesProductDetailWithTabs(
                             productTitle = productData.name,
                             productEnglishTitle = productData.translatedName,
-                            productImage = productData.images.firstOrNull()?.src.orEmpty(),
+                            productImage = productImage ?:DEFAULT_IMAGE_POSETR,
                             productDescription = productData.longDescription,
                             productApproval = 200,
                             videoUrl = productData.videoLink,
@@ -715,7 +735,7 @@ fun ProductDescription(
 
 
 
-        LazyRow(
+       /* LazyRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(horizontal = 8.dp)
         )
@@ -730,7 +750,7 @@ fun ProductDescription(
                     contentScale = ContentScale.Crop
                 )
             }
-        }
+        }*/
 
 
         // Spacer
@@ -764,7 +784,7 @@ fun ProductDescription(
                         contentScale = ContentScale.Crop
                     )
                     Spacer(modifier = Modifier.height(4.dp))
-                    androidx.compose.material3.Text(
+                   Text(
                         text = actor.name,
                         style = MaterialTheme.typography.nobinoMedium,
                         textAlign = TextAlign.Center,
@@ -773,6 +793,23 @@ fun ProductDescription(
                         color = Color.White
 
                     )
+
+                    Text(
+                        text = "بازیگر",
+                        style = MaterialTheme.typography.nobinoMedium,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = Color.White
+
+                    )
+
+
+
+
+
+
+
                 }
             }
 
@@ -798,7 +835,7 @@ fun ProductDescription(
                         contentScale = ContentScale.Crop
                     )
                     Spacer(modifier = Modifier.height(4.dp))
-                    androidx.compose.material3.Text(
+                   Text(
                         text = director.name,
                         style = MaterialTheme.typography.nobinoMedium,
                         textAlign = TextAlign.Center,
@@ -807,6 +844,23 @@ fun ProductDescription(
                         color = Color.White
 
                     )
+
+                  Text(
+                        text = "کارگردان",
+                        style = MaterialTheme.typography.nobinoMedium,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = Color.White
+
+                    )
+
+
+
+
+
+
+
                 }
             }
 
