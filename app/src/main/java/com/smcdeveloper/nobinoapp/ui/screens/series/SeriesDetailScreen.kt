@@ -1,32 +1,62 @@
 package com.smcdeveloper.nobinoapp.ui.screens.series
 
-import android.text.method.LinkMovementMethod
+
 import android.util.Log
-import android.widget.TextView
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.*
-import androidx.compose.material3.Button
-
-
+import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.material.DropdownMenu
+import androidx.compose.material.DropdownMenuItem
+import androidx.compose.material.Icon
+import androidx.compose.material.Scaffold
+import androidx.compose.material.Tab
+import androidx.compose.material.TabRow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.*
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -39,9 +69,8 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.net.toUri
-import androidx.core.text.HtmlCompat
+import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.constraintlayout.compose.ConstraintSet
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.navOptions
@@ -53,20 +82,24 @@ import com.smcdeveloper.nobinoapp.data.model.prducts.ProductModel
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.navigation.Screen
 import com.smcdeveloper.nobinoapp.ui.component.HtmlText
-import com.smcdeveloper.nobinoapp.ui.theme.ageSelectedButton
+import com.smcdeveloper.nobinoapp.ui.screens.product.MovieInfoItem
+import com.smcdeveloper.nobinoapp.ui.theme.iconColor
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoSmall
+import com.smcdeveloper.nobinoapp.ui.theme.primaryDark
 import com.smcdeveloper.nobinoapp.ui.theme.productDescription
 import com.smcdeveloper.nobinoapp.ui.theme.roundedShape
 import com.smcdeveloper.nobinoapp.ui.theme.sliderdots
 import com.smcdeveloper.nobinoapp.util.Constants.DEFAULT_IMAGE_POSETR
 import com.smcdeveloper.nobinoapp.util.Constants.USER_LOGIN_STATUS
+import com.smcdeveloper.nobinoapp.util.DigitHelper
 import com.smcdeveloper.nobinoapp.util.ImageType
 import com.smcdeveloper.nobinoapp.viewmodel.LoginViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.ProductDetailsViewModel
-import kotlinx.coroutines.runBlocking
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
+
 @Composable
 fun SeriesDetailPage(
     navController: NavHostController,
@@ -393,7 +426,11 @@ fun ShowSeriesProductDetailWithTabs(
                         unselectedContentColor = Color.White,
                         selected = selectedTabIndex == index,
                         onClick = { onTabSelected(index) },
-                        text = { Text(text = title) }
+                        text = { Text(
+                            text = title,
+                            style = MaterialTheme.typography.nobinoMedium
+
+                        ) }
                     )
                 }
             }
@@ -484,76 +521,280 @@ fun SeriesProductBanner(
 
     isVideoAvailable=true
 
+//ConstrainLayout
+
+
+
+    val constarins = ConstraintSet {
+
+        val (
+            mainContent,
+            fab, productTitle,
+            productEnglishTitle,
+            playerButton,
+            tags,
+            imdbRating,
+
+
+        ) = createRefsFor(
+            "banner",
+            "fab",
+            "productTitle",
+            "productEnglishTitle",
+            "playerButton",
+            "tags",
+            "imdbRating"
+        )
+
+
+
+        constrain(mainContent)
+        {
+            //top.linkTo(parent.top, margin = 20.dp)
+            // bottom.linkTo(parent.bottom)
+            start.linkTo(parent.start)
+            end.linkTo(parent.end)
+            //   top.linkTo(parent.top, margin = 20.dp)
+
+
+            //  width= androidx.constraintlayout.compose.Dimension.value(100.dp)
+            // bottom.linkTo(parent.bottom)
+
+
+        }
+
+        constrain(tags)
+        {
+            top.linkTo(productEnglishTitle.bottom, margin = 20.dp)
+            // bottom.linkTo(parent.bottom)
+            start.linkTo(mainContent.start, margin = 20.dp)
+            // end.linkTo(parent.end)
+
+
+            //  width= androidx.constraintlayout.compose.Dimension.value(100.dp)
+            // bottom.linkTo(parent.bottom)
+
+
+        }
+
+
+        constrain(imdbRating)
+        {
+
+
+            top.linkTo(productTitle.top)
+            // end.linkTo(parent.end)
+
+            // bottom.linkTo(productTitle.top)
+            start.linkTo(productTitle.end,margin = 40.dp)
+
+
+            // Constrain the end of the Text to the end of the parent
+            //bottom.linkTo(productTitle.start)
+        }
 
 
 
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(400.dp)
-    ) {
+
+
+
+
+
+
+
+
+
+
+
+        constrain(productEnglishTitle)
+        {
+            top.linkTo(productTitle.bottom)
+            // bottom.linkTo(parent.bottom)
+            start.linkTo(productTitle.start)
+            // end.linkTo(parent.end)
+
+
+            //  width= androidx.constraintlayout.compose.Dimension.value(100.dp)
+            // bottom.linkTo(parent.bottom)
+
+
+        }
+
+
+
+
+
+
+
+
+
+
+
+        constrain(fab)
+        {
+
+            // bottom.linkTo(mainContent.bottom)
+            top.linkTo(mainContent.top, margin = 60.dp)
+            start.linkTo(parent.start)
+            end.linkTo(parent.end)
+
+
+
+            //  end.linkTo(playerButton.start)
+
+
+        }
+
+
+        constrain(productTitle)
+        {
+            top.linkTo(parent.top)
+            bottom.linkTo(parent.bottom)
+            start.linkTo(parent.start, margin = 20.dp)
+
+
+        }
+
+
+
+
+
+
+        constrain(playerButton)
+        {
+            // bottom.linkTo(tags.bottom)
+            top.linkTo(tags.bottom, margin = 25.dp)
+
+            // end.linkTo(mainContent.end)
+            start.linkTo(mainContent.start, margin = 20.dp)
+            bottom.linkTo(mainContent.bottom,margin = 20.dp)
+
+            //   end.linkTo(minContent.end)
+            // end.linkTo(parent.end)
+
+
+        }
+
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    ConstraintLayout(
+        modifier = Modifier.fillMaxSize()
+        //  .background(Color.Gray)
+        ,
+
+        constraintSet = constarins
+
+
+    )
+
+
+    {
+
+
         AsyncImage(
             model = "https://vod.nobino.ir/vod/$productImage",
             contentDescription = productTitle,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
+            modifier = Modifier.fillMaxSize()
+                .layoutId("banner"),
+            contentScale = ContentScale.FillBounds
         )
 
-        Column(
+
+
+        FloatingActionButtons(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.Bottom
-        ) {
-            FloatingActionButtons(navController,viewModel,productId,bookmark,isUserLogedIn)
+                .layoutId("fab"),
+            navController,
+            viewModel,
+            productId,
+            bookmark, isUserLogedIn
+        )
 
 
 
-            Text(
-                text = "$productTitle ($productEnglishTitle)",
-                color = Color.White,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
+        Text(
+
+            text = productTitle,
+            color = Color.White,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                //  .padding(top = 20.dp)
+                .layoutId("productTitle"),
+
+
             )
+        Text(
+
+            text = productEnglishTitle,
+            color = Color.White,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .padding(top = 10.dp)
+                .layoutId("productEnglishTitle")
+        )
+
+
+        //  Text("SAmple.. ${episode?.name}")
+        //  episode?.id.toString()
+
+        //   Log.d("episode","video Link ${episode.toString()}")
+
+
+        val productTag = tags.filter {
+            !it.invisible
+
+
+        }
+
+
+        if (productTag.isNotEmpty())
+            if (productTag.size >= 2)
+                com.smcdeveloper.nobinoapp.ui.screens.product.CategoryChipsRow(
+                    modifier = Modifier.layoutId("tags"),
+                    productTag[0].name,
+                    productTag[1].name,
+                    onTag1Click = {
+
+                        navController.navigate(Screen.DemoScreen.route + "/?tags=${productTag[0].id}?categoryName=${productTag[0].name}?categoryId=${categoryID}?sourceRequest=${"OUT"}")
+
+
+                    },
+                    onTag2Click = {
+
+                        navController.navigate(
+                            Screen.DemoScreen.route + "/?tags=${productTag[1].id}?categoryName=${productTag[1].name}?categoryId=${categoryID}?sourceRequest=${"OUT"}"
+                        )
+                    }
+                )
 
 
 
 
 
-          //  Text("SAmple.. ${episode?.name}")
-            //  episode?.id.toString()
-
-       //   Log.d("episode","video Link ${episode.toString()}")
-
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            val productTag = tags.filter {
-                !it.invisible
-
-
-            }
-
-
-            if (productTag.isNotEmpty())
-                if (productTag.size >= 2)
-                    com.smcdeveloper.nobinoapp.ui.screens.product.CategoryChipsRow(
-                        productTag[0].name,
-                        productTag[1].name,
-                        onTag1Click = {
-
-                            navController.navigate(Screen.DemoScreen.route + "/?tags=${productTag[0].id}?categoryName=${productTag[0].name}?categoryId=${categoryID}?sourceRequest=${"OUT"}")
-
-
-                        },
-                        onTag2Click = {
-
-                            navController.navigate(
-                                Screen.DemoScreen.route + "/?tags=${productTag[1].id}?categoryName=${productTag[1].name}?categoryId=${categoryID}?sourceRequest=${"OUT"}"
-                            )
-                        }
-                    )
 
 
 
@@ -564,18 +805,14 @@ fun SeriesProductBanner(
 
 
 
+        Button(
+            modifier = Modifier.layoutId("playerButton"),
+            onClick = {
+                if (isUserLogin) {
+                    // viewModel.getSeriesFirstEpisode(12702,0)
 
 
-
-
-
-            Button (
-                onClick = {
-                    if (isUserLogin) {
-                       // viewModel.getSeriesFirstEpisode(12702,0)
-
-
-                       /* if (episode != null) {
+                    /* if (episode != null) {
                             episode.id?.let {
 
                                 Log.d("ProductBanner","episode.. $it")
@@ -589,133 +826,95 @@ fun SeriesProductBanner(
 
 
 
-                            when(firstEpisode)
-                            {
-                                is NetworkResult.Success->
+                    when (firstEpisode) {
+                        is NetworkResult.Success -> {
 
-                                {
-
-                                    val episodeDetails = (firstEpisode as NetworkResult.Success).data
+                            val episodeDetails = (firstEpisode as NetworkResult.Success).data
 
 
-                                    Log.d("ProductBanner", "Success"+firstEpisode.data.toString())
-                                  val link  = episodeDetails?.data?.videoLink
-                                    Log.d("ProductBanner", "Success"+link)
+                            Log.d("ProductBanner", "Success" + firstEpisode.data.toString())
+                            val link = episodeDetails?.data?.videoLink
+                            Log.d("ProductBanner", "Success" + link)
 
 
-                                    if(link!=null)
-                                    {
-                                        val encodedUrl = URLEncoder.encode(link, StandardCharsets.UTF_8.toString())
-                                        Log.d("ProductBanner", "Navigating to video player with URL: $encodedUrl")
-                                        //navController.navigate(Screen.VideoPlayerScreen.withArgs(encodedUrl))
-                                        navController.navigate(Screen.VideoPlayerScreen.withArgs(
-                                            //link.toString(),
-                                            encodedUrl,
+                            if (link != null) {
+                                val encodedUrl =
+                                    URLEncoder.encode(link, StandardCharsets.UTF_8.toString())
+                                Log.d(
+                                    "ProductBanner",
+                                    "Navigating to video player with URL: $encodedUrl"
+                                )
+                                //navController.navigate(Screen.VideoPlayerScreen.withArgs(encodedUrl))
+                                navController.navigate(
+                                    Screen.VideoPlayerScreen.withArgs(
+                                        //link.toString(),
+                                        encodedUrl,
 
-                                            firstEpisode.data?.data?.id.toString()
-
-
-                                        )
-
-
-                                        )
+                                        firstEpisode.data?.data?.id.toString()
 
 
-                                    }
+                                    )
 
 
-
-
-
-
-
-
-
-
-
-                                }
-                                else->
-                                {
-
-                                    Log.d("ProductBanner", "Failed")
-
-
-                                }
-
+                                )
 
 
                             }
 
 
+                        }
 
+                        else -> {
 
-
+                            Log.d("ProductBanner", "Failed")
 
 
                         }
 
 
-                    else
-                    {
+                    }
 
 
+                } else {
 
 
                     navController.navigate(Screen.SignUp.route)
 
 
-
                 }
 
 
+            },
+            // enabled = isVideoAvailable && isUserLogin,
+            colors = ButtonDefaults.buttonColors(
+                contentColor = if ((isVideoAvailable && isUserLogin)) Color.Red else Color.Gray,
+                containerColor = Color.Red
 
 
+            ),
+            shape = MaterialTheme.roundedShape.exlarge
+        )
 
 
+        {
+            Icon(
+                painterResource(R.drawable.play1), "",
+                modifier = Modifier.size(32.dp),
+                tint = Color.White
 
 
-
-
-
-
-
-
-
-
-
-
-                },
-               // enabled = isVideoAvailable && isUserLogin,
-                colors = ButtonDefaults.buttonColors(
-                    contentColor = if ((isVideoAvailable && isUserLogin) ) Color.Red else Color.Gray,
-                    containerColor = Color.Red
-
-
-                ),
-                shape = MaterialTheme.roundedShape.exlarge
             )
 
 
-
-            {
-               Icon(
-                    painterResource(R.drawable.play1), "",
-                    modifier = Modifier.size(32.dp),
-                    tint = Color.White
-
-
-                )
-
-
-                Text(
-                    text = if (isVideoAvailable && isUserLogin) stringResource(R.string.PlayFirstEpisode) else stringResource(
-                        R.string.LoginFirst
-                    ),
-                    style = MaterialTheme.typography.nobinoLarge
-                )
-            }
+            Text(
+                text = if (isVideoAvailable && isUserLogin) stringResource(R.string.PlayFirstEpisode) else stringResource(
+                    R.string.LoginFirst
+                ),
+                style = MaterialTheme.typography.nobinoLarge
+            )
         }
     }
+
 }
 
 
@@ -734,23 +933,51 @@ fun ProductDescription(
         HtmlText(description, textColor = Color.White)
 
 
+      /*MovieInfoRow(
 
-       /* LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(horizontal = 8.dp)
-        )
-        {
-            items(product.images) { screenshot ->
-                AsyncImage(
-                    model ="https://vod.nobino.ir/vod/${screenshot.src}",
-                    contentDescription = "Screenshot",
-                    modifier = Modifier
-                        .size(120.dp)
-                        .clip(RoundedCornerShape(8.dp)),
-                    contentScale = ContentScale.Crop
-                )
-            }
-        }*/
+
+          year = product.productionYear.toString(),
+          time = DigitHelper.formatMsToString   (((product.videos[0].duration)!! * 1000L) ),
+          rating = product.imdbRating.toString(),
+          country = product.countries[0].name
+
+
+
+
+
+
+      )*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        /* LazyRow(
+             horizontalArrangement = Arrangement.spacedBy(8.dp),
+             contentPadding = PaddingValues(horizontal = 8.dp)
+         )
+         {
+             items(product.images) { screenshot ->
+                 AsyncImage(
+                     model ="https://vod.nobino.ir/vod/${screenshot.src}",
+                     contentDescription = "Screenshot",
+                     modifier = Modifier
+                         .size(120.dp)
+                         .clip(RoundedCornerShape(8.dp)),
+                     contentScale = ContentScale.Crop
+                 )
+             }
+         }*/
 
 
         // Spacer
@@ -1039,6 +1266,7 @@ fun RelatedSeriesItem(
         {
 
             androidx.compose.material3.Text(
+                color = Color.White,
                 text = movie.name ?: "Untitled",
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
@@ -1974,7 +2202,7 @@ fun SessionDropdownMenu(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.sliderdots, shape = RoundedCornerShape(8.dp))
-                .padding(8.dp)
+                .padding( 4.dp)
                 .clickable {
 
                     navController.navigate(Screen.ProductDetails.withArgs(episode.id.toString()))
@@ -1989,6 +2217,7 @@ fun SessionDropdownMenu(
         {
 
             Row(modifier = Modifier.fillMaxSize()
+                .padding(top = 10.dp, start = 4.dp)
              //   .background(Color.Green),
                // verticalAlignment = Alignment.CenterVertically
 
@@ -1999,10 +2228,12 @@ fun SessionDropdownMenu(
                 Box(
                     modifier = Modifier
 
-                        .height(140.dp)
+                        .height(101.dp)
 
-                        .width(120.dp)
-                      //  .background(Color.Yellow)
+                        .width(76.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                      // .background(Color.Red)
+                       // .padding(20.dp)
 
 
 
@@ -2014,19 +2245,24 @@ fun SessionDropdownMenu(
 
                         model = if(episode.images?.get(0)?.src!!.isNotEmpty()) "https://vod.nobino.ir/vod/${episode.images.get(0)?.src}" else DEFAULT_IMAGE_POSETR,
                         contentDescription = episode.name,
-                        contentScale = ContentScale.Crop,
+                        contentScale = ContentScale.FillHeight,
                         modifier = Modifier
                             // .size(64.dp,100.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(4.dp)),
+                        clipToBounds = true
+
+
                     )
 
                 }
 
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(16.dp))
 
                 Column (modifier =
                 Modifier
-                  //  .background(Color.Red)
+                   // .background(Color.Red)
+                    .fillMaxSize()
+                 //   .padding(10.dp)
 
                 ) {
 
@@ -2329,7 +2565,8 @@ fun SessionDropdownMenu(
                         )
                         Text(
                             text = if (selectedSession.isEmpty()) "انتخاب فصل" else selectedSession,
-                            color = Color.White
+                            color = Color.White,
+                            style = MaterialTheme.typography.nobinoMedium
                         )
                     }
                 }
@@ -2381,6 +2618,83 @@ fun SessionDropdownMenu(
     }
 
 
+@Composable
+fun MovieInfoItem(icon: ImageVector?, text: String, showSpacer: Boolean = true) {
+    Row(
+        modifier = Modifier
+            .padding(start = 5.dp),
+        // .background(Color.Blue)
+        // .fillMaxHeight(),
+        //  .width(70.dp),
+
+
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+
+        )
+
+    {
+        icon?.let {
+            androidx.compose.material3.Icon(
+                imageVector = it,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.padding(5.dp)
+            )
+        }
+
+        Text(
+            text = text,
+            style = MaterialTheme.typography.nobinoSmall,
+            modifier = Modifier.padding(5.dp)
+
+        )
+        if (showSpacer) {
+            Spacer(
+                modifier = Modifier
+                    .height(50.dp)
+                    .background(Color.White)
+                    .width(1.dp)
+                    .padding(horizontal = 8.dp)
+            )
+        }
+
+
+    }
+}
+
+
+
+@Composable
+fun MovieInfoRow(
+    year: String,
+    country: String,
+    rating: String,
+    time: String
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(50.dp)
+            // .padding(horizontal = 8.dp)
+            .background(color = primaryDark, shape = RoundedCornerShape(8.dp))
+            .border(1.dp, Color.Black, shape = RoundedCornerShape(8.dp))
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        // horizontalArrangement = Arrangement.SpaceEvenly
+    )
+    {
+
+        MovieInfoItem(null, DigitHelper.digitByLocate(time))  // Duration
+        MovieInfoItem(Icons.Default.ThumbUp, DigitHelper.digitByLocate("$rating%"))  // Rating
+        MovieInfoItem(Icons.Default.Public, country)  // Country
+        MovieInfoItem(Icons.Default.DateRange, DigitHelper.digitByLocate(year), false)  // Year
+
+
+    }
+
+
+}
 
 
 

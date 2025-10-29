@@ -13,6 +13,7 @@ import com.smcdeveloper.nobinoapp.data.model.search.Genre
 import com.smcdeveloper.nobinoapp.data.model.search.Person
 import com.smcdeveloper.nobinoapp.data.model.search.PersonInfo
 import com.smcdeveloper.nobinoapp.data.model.sliders.Slider
+import com.smcdeveloper.nobinoapp.data.model.sliders.SliderMain
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Header
@@ -86,6 +87,12 @@ interface HomeApiInterface {
 
     @GET("api/settings/mainPage/sliders")
     suspend fun getSlider(): Response<Slider>
+
+    @GET("api/settings/mainPage/sliders")
+    suspend fun getMainSlider(): Response<SliderMain>
+
+
+
 
 
     @GET("api/settings/customPage/sliders/{id}")
@@ -189,6 +196,18 @@ interface HomeApiInterface {
 
 
     ):Response<SpecialBanner>
+
+
+    @GET("api/settings/mainPage/specials")
+    suspend fun getSpecialBanner(
+
+
+
+    ):Response<SpecialBanner>
+
+
+
+
 
 
 

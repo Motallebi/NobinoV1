@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,13 +20,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.Tab
+import androidx.compose.material.TabRow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Public
@@ -36,13 +36,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material.Tab
-import androidx.compose.material.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -60,14 +57,18 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.constraintlayout.compose.ConstraintSet
 import androidx.core.text.HtmlCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
@@ -77,16 +78,20 @@ import com.smcdeveloper.nobinoapp.R
 import com.smcdeveloper.nobinoapp.data.model.prducts.BookMarKRequest
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
 import com.smcdeveloper.nobinoapp.data.model.prducts.ProductModel
-import com.smcdeveloper.nobinoapp.data.model.prducts.ProductTag
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.navigation.Screen
+import com.smcdeveloper.nobinoapp.ui.component.NobinoGradientCardWithImdb
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoSmall
+import com.smcdeveloper.nobinoapp.ui.theme.primaryDark
+import com.smcdeveloper.nobinoapp.ui.theme.productDescription
 import com.smcdeveloper.nobinoapp.ui.theme.roundedShape
+import com.smcdeveloper.nobinoapp.util.Constants.DEFAULT_IMAGE_POSETR
 import com.smcdeveloper.nobinoapp.util.Constants.USER_LOGIN_STATUS
 import com.smcdeveloper.nobinoapp.util.Constants.USER_TOKEN
 import com.smcdeveloper.nobinoapp.util.DigitHelper
+import com.smcdeveloper.nobinoapp.util.ImageType
 import com.smcdeveloper.nobinoapp.viewmodel.LoginViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.ProductDetailsViewModel
 import java.net.URLEncoder
@@ -99,24 +104,17 @@ fun ProductDetailPage(
     productDetailsViewModel: ProductDetailsViewModel = hiltViewModel(),
     productId: Int,
     loginViewModel: LoginViewModel
-)
-{
+) {
 
     val systemUiController = rememberSystemUiController()
     SideEffect {
-        systemUiController.setStatusBarColor(Color.Transparent
+        systemUiController.setStatusBarColor(
+            Color.Transparent
 
         )
 
 
-
-
-
-
-
     }
-
-
 
 
     var selectedTabIndex by remember { mutableStateOf(0) }
@@ -138,28 +136,24 @@ fun ProductDetailPage(
     LaunchedEffect(selectedTabIndex) {
         if (selectedTabIndex == 1) {
             val tag = products.data?.data?.tags?.get(1)?.id
-            val tagList =products.data?.data?.tags
-          val newTagString =  tagList?.filter {
-                it.id !="32dcb9a6-0b99-42c1-a2a0-f2dd20dbc7fa"
-
-
+            val tagList = products.data?.data?.tags
+            val newTagString = tagList?.filter {
+                it.id != "32dcb9a6-0b99-42c1-a2a0-f2dd20dbc7fa"
 
 
             }
 
-            val newTagString1 =  tagList?.filter {
-                it.id !="32dcb9a6-0b99-42c1-a2a0-f2dd20dbc7fa"
-
+            val newTagString1 = tagList?.filter {
+                it.id != "32dcb9a6-0b99-42c1-a2a0-f2dd20dbc7fa"
 
 
             }?.map {
                 it.id
 
-            }?.subList(0,2)
+            }?.subList(0, 2)
 
 
-
-           val tagsForApi:List<String> = listOf(newTagString!![0].id,newTagString[1].id)
+            val tagsForApi: List<String> = listOf(newTagString!![0].id, newTagString[1].id)
 
 
 
@@ -172,49 +166,37 @@ fun ProductDetailPage(
             Log.d("ProductDetailPage", "Fetching related movies for tag: $tag")
             Log.d("ProductDetailPage", "Fetching related movies for taglist: $newTagString1")
 
-            productDetailsViewModel.getRelatedMovies(tags =newTagString1!! )
-
-
-
-
+            productDetailsViewModel.getRelatedMovies(tags = newTagString1!!)
 
 
         }
     }
 
 
+    /*  val context = LocalContext.current
+      SideEffect {
+          (context as? Activity)?.let {
+              WindowCompat.setDecorFitsSystemWindows(it.window, false)
+          }
+      }*/
 
 
 
 
-
-
-  /*  val context = LocalContext.current
-    SideEffect {
-        (context as? Activity)?.let {
-            WindowCompat.setDecorFitsSystemWindows(it.window, false)
-        }
-    }*/
 
 
     Scaffold(
 
 
-
-
-
-
-
     ) {
 
 
-        LazyColumn(
+        LazyColumn(modifier = Modifier.padding(bottom = 20.dp)
 
 
+        )
 
-
-
-        ) {
+        {
 
             item {
 
@@ -234,10 +216,6 @@ fun ProductDetailPage(
                         is NetworkResult.Error -> {
 
 
-
-
-
-
                             Box(
                                 modifier = Modifier.fillMaxSize(),
                                 contentAlignment = Alignment.Center
@@ -245,19 +223,25 @@ fun ProductDetailPage(
                                 Text(text = "Error: ${(products as NetworkResult.Error).message}")
 
 
-
-
-
                             }
                         }
 
                         is NetworkResult.Success -> {
-                            val productData = (products as NetworkResult.Success<ProductModel>).data?.data
+
+                            val productData =
+                                (products as NetworkResult.Success<ProductModel>).data?.data
+                            val productImage = productData?.images?.let {
+                                it.filter { name ->
+                                    name.imageType == ImageType.BANNER_MOBILE.name
+                                }[0].src
+
+
+                            }
                             productData?.let { product ->
                                 ShowOtherProductDetailWithTabs(
                                     productTitle = product.name,
                                     productEnglishTitle = product.translatedName,
-                                    productImage = product.images.firstOrNull()?.src.orEmpty(),
+                                    productImage = productImage ?: DEFAULT_IMAGE_POSETR,
                                     productDescription = product.longDescription,
                                     productApproval = 200,
                                     videoUrl = product.videoLink,
@@ -269,12 +253,8 @@ fun ProductDetailPage(
                                     productId = productId,
                                     viewModel = productDetailsViewModel,
                                     bookmark = bookmarked,
-                                    tags =  product.tags,
-                                    isUserLogedIn=isUserLogedIn.value
-
-
-
-
+                                    tags = product.tags,
+                                    isUserLogedIn = isUserLogedIn.value
 
 
                                 )
@@ -284,86 +264,16 @@ fun ProductDetailPage(
                 }
 
 
-
-
             }
-
-
-
-
 
 
         }
 
 
-
-
-
     }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -381,25 +291,27 @@ fun ShowOtherProductDetailWithTabs(
     relatedMovies: NetworkResult<MovieResult>,
     product: ProductModel.MovieInfo,
     viewModel: ProductDetailsViewModel,
-    productId:Int,
+    productId: Int,
     bookmark: Boolean,
     tags: List<ProductModel.MovieInfo.Tag>,
-    isUserLogedIn:Boolean
+    isUserLogedIn: Boolean
 
 
-)
-{
+) {
     val scrollState = rememberScrollState() // Remember scroll state
 
     Column(
 
-      //  modifier = Modifier.verticalScroll(scrollState)
+         modifier = Modifier.fillMaxSize()
+         //.background(Color.Blue)
 
 
+    )
 
-    ) {
 
+    {
 
+        ///Product Banner
 
         ProductBanner(
             productImage = productImage,
@@ -408,112 +320,174 @@ fun ShowOtherProductDetailWithTabs(
             productApproval = productApproval,
             videoUrl = videoUrl,
             navController = navController,
-            viewModel =viewModel,
+            viewModel = viewModel,
             productId = productId,
             bookmark = bookmark,
-            tags =tags,
-            isUserLogedIn=isUserLogedIn,
+            tags = tags,
+            isUserLogedIn = isUserLogedIn,
             category = product.category,
-            categoryID = 1
-
-
-
-
+            categoryID = 1,
+            imdbRating = product.imdbRating.toString()
 
 
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+
+
+        /* val constarins = ConstraintSet{
+
+             val minContent = createRefFor("minContent")
+             constrain(minContent)
+             {
+                 top.linkTo(parent.top)
+                // bottom.linkTo(parent.bottom)
 
 
 
-      /*  if (videoUrl.isNullOrEmpty()) {
-            Text(
-                text = "Video is not available for this product.",
-                color = Color.Red,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(16.dp)
-            )
-        }*/
+             }
+
+
+
+             val playerButton = createRefFor("playerButton")
+             constrain(playerButton)
+             {
+                // bottom.linkTo(minContent.bottom)
+                 start.linkTo(minContent.start)
+                 end.linkTo(minContent.end)
+                 // end.linkTo(parent.end)
+
+
+
+             }
 
 
 
 
 
 
+
+         }
+
+
+
+         ConstraintLayout(
+             constraintSet = constarins
+             ,
+             modifier = Modifier.fillMaxSize()
+
+
+         )
+         {
+             Box(
+                 modifier = Modifier.height(600.dp)
+                     .fillMaxWidth()
+                     .background(Color.Red)
+                     .layoutId("minContent")
+
+             )
+             {
+                 Text(
+                     text = "Sample",
+                     Modifier.layoutId("playerButton")
+
+
+
+                 )
+
+
+
+             }
+
+
+
+
+
+         }*/
+
+
+        //  Spacer(modifier = Modifier.height(16.dp))
+
+
+        /*  if (videoUrl.isNullOrEmpty()) {
+              Text(
+                  text = "Video is not available for this product.",
+                  color = Color.Red,
+                  fontWeight = FontWeight.Bold,
+                  modifier = Modifier.padding(16.dp)
+              )
+          }*/
+        val tabTitles =
+            listOf(stringResource(R.string.Description), stringResource(R.string.RelatedMovies))
+
+        TabRow(
+            selectedTabIndex = selectedTabIndex,
+            backgroundColor = primaryDark,
+            contentColor = Color.Red,
+
+
+        )
+
+        {
+
+
+
+
+
+
+
+
+                tabTitles.forEachIndexed { index, title ->
+                   Tab (
+                        selected = selectedTabIndex == index,
+                        onClick = { onTabSelected(index) },
+                        text = {
+                            Text(
+                                text = title,
+                                style = MaterialTheme.typography.nobinoMedium,
+                                color = if (selectedTabIndex == index) Color.Red else Color.White
+
+                            )
+
+
+                        },
+                     //   selectedContentColor = Color.Red,
+                      //  unselectedContentColor = Color.White
+
+
+                    )
+                }
+
+
+
+
+
+
+
+
+            }
 
         // Tabs
-        val tabTitles = listOf(stringResource(R.string.Description), stringResource(R.string.RelatedMovies))
-        TabRow(
+
+       /* TabRow(
             selectedTabIndex = selectedTabIndex,
             backgroundColor = Color.Black,
             contentColor = Color.Red,
             //backgroundColor = Color.Transparent,
 
 
-
-           // divider = {},
-
-
-
-
-
-
-
-
-
-
-
-
-
+            // divider = {},
 
 
         )
 
 
-
-
-
-        {
-            tabTitles.forEachIndexed { index, title ->
-                Tab(
-                    selected = selectedTabIndex == index,
-                    onClick = { onTabSelected(index) },
-                    text = {
-                        Text(text = title,
-                            style = MaterialTheme.typography.nobinoMedium
-
-                            )
-
-
-                           },
-                    selectedContentColor = Color.Red,
-                    unselectedContentColor = Color.White
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                )
-            }
-        }
+        {}*/
 
         // Tab Content
         when (selectedTabIndex) {
             2 -> ProductDescription(description = productDescription)
-            1 -> RelatedTab(relatedMovies = relatedMovies,productId,navController=navController)
-            0 -> ProductDescriptionWithExtras( product = product,navController=navController)
-
-
+            1 -> RelatedTab(relatedMovies = relatedMovies, productId, navController = navController)
+            0 -> ProductDescriptionWithExtras(product = product, navController = navController)
 
 
         }
@@ -522,58 +496,63 @@ fun ShowOtherProductDetailWithTabs(
 
 @Composable
 fun ProductDescription(description: String) {
-    Column(modifier = Modifier.padding(16.dp)) {
-
-            Text(
-                text = "Description",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
+    Column(
+        modifier =
+            Modifier.padding(5.dp)
+                .background(Color.LightGray)
 
 
-            Text(
-                text = description,
-                style = MaterialTheme.typography.nobinoMedium,
-                textAlign = TextAlign.Start
-            )
-        }
+    ) {
+
+        Text(
+            text = "Description",
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+
+
+        Text(
+            text = description,
+            style = MaterialTheme.typography.nobinoMedium,
+            textAlign = TextAlign.Start
+        )
     }
-
-
+}
 
 
 @Composable
 fun ProductDescriptionWithExtras(
-    product:ProductModel.MovieInfo,
+    product: ProductModel.MovieInfo,
 
     navController: NavHostController
-   // description: String,
-   // List of (Label, IconResId)
+    // description: String,
+    // List of (Label, IconResId)
     //screenshots: List<String>, // List of screenshot URLs
-   // circularImages: List<Pair<String, String>> // List of (Actor Name, Image URL)
+    // circularImages: List<Pair<String, String>> // List of (Actor Name, Image URL)
 ) {
-    Column (
+    Column(
         modifier = Modifier
             .padding(16.dp)
             .fillMaxWidth()
     ) {
         // Description Text
-       /* item {
-            Text(
-                text = product.longDescription,
-                style = MaterialTheme.typography.body1,
-                textAlign = TextAlign.Start
-            )
-        }*/
+        /* item {
+             Text(
+                 text = product.longDescription,
+                 style = MaterialTheme.typography.body1,
+                 textAlign = TextAlign.Start
+             )
+         }*/
 
 
 
-            HtmlText(product.longDescription,
-                textColor = Color.White
+        HtmlText(
+            product.longDescription,
+            textColor = Color.White
 
 
-            )
+        )
 
 
 
@@ -581,217 +560,179 @@ fun ProductDescriptionWithExtras(
 
 
 
-            MovieInfoRow(
+        MovieInfoRow(
 
 
-                year = product.productionYear.toString(),
-                time = "1:24:30",
-                rating = product.imdbRating.toString(),
-                country = product.countries[0].name
+            year = product.productionYear.toString(),
+            time = DigitHelper.formatMsToString   (((product.videos[0].duration)!! * 1000L) ),
+            rating = product.imdbRating.toString(),
+            country = product.countries[0].name
 
 
-                )
+        )
 
-
-
-
-
-
-
-
-
-
-
-        }
-
-
-
-
-
-
-
-
-
-        // Spacer
-       Spacer(modifier = Modifier.height(16.dp))
-
-        // Row with icons and labels
-
-           /* Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                product.actors.forEach { actor ->
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = actor.name,
-                            style = MaterialTheme.typography.nobinoMedium,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                }
-            }*/
-
-
-        // Spacer
-       Spacer(modifier = Modifier.height(16.dp))
-
-        // Screenshots (LazyRow)
-
-           /* LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(horizontal = 8.dp)
-            )
-            {
-                product.actors
-                items(product.images) { screenshot ->
-                    AsyncImage(
-                        model ="https://vod.nobino.ir/vod/${screenshot.src}",
-                        contentDescription = "Screenshot",
-                        modifier = Modifier
-                            .size(120.dp)
-                            .clip(RoundedCornerShape(8.dp)),
-                        contentScale = ContentScale.Crop
-                    )
-                }
-            }*/
-
-
-        // Spacer
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Circular Images with Labels (LazyRow or LazyGrid)
-
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                contentPadding = PaddingValues(horizontal = 8.dp)
-            )
-            {
-                items(product.actors) { actor ->
-
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        AsyncImage(
-                            model = "https://vod.nobino.ir/vod/${actor.imagePath}",
-                            contentDescription = actor.name,
-                            modifier = Modifier
-                                .size(80.dp)
-                                .clip(CircleShape)
-                                .background(Color.LightGray)
-                                .clickable {
-
-                                  navController.navigate(Screen.Actors.withArgs(actor.id))
-
-                                   // navController.navigate(Screen.Actors.route)
-
-
-                                },
-                            contentScale = ContentScale.Crop
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = actor.name,
-                            style = MaterialTheme.typography.nobinoMedium,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            color = Color.White
-
-                        )
-                        Text(
-                            text = "بازیگر",
-                            style = MaterialTheme.typography.nobinoSmall,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            color = Color.White
-
-                        )
-
-
-
-                    }
-                }
-
-
-                items(product.directors) { director ->
-
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        AsyncImage(
-                            model = "https://vod.nobino.ir/vod/${director.imagePath}",
-                            contentDescription = director.name,
-                            modifier = Modifier
-                                .size(80.dp)
-                                .clip(CircleShape)
-                                .background(Color.LightGray)
-                                .clickable {
-
-                                    navController.navigate(Screen.Actors.withArgs(director.id))
-
-                                    // navController.navigate(Screen.Actors.route)
-
-
-                                },
-                            contentScale = ContentScale.Crop
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = director.name,
-                            style = MaterialTheme.typography.nobinoMedium,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            color = Color.White
-
-                        )
-
-                        Text(
-                            text = "کارگردان",
-                            style = MaterialTheme.typography.nobinoSmall,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            color = Color.White
-
-                        )
-
-
-                    }
-                }
-
-
-
-            }
 
     }
 
 
+    // Spacer
+    Spacer(modifier = Modifier.height(16.dp))
+
+    // Row with icons and labels
+
+    /* Row(
+         modifier = Modifier.fillMaxWidth(),
+         horizontalArrangement = Arrangement.SpaceEvenly,
+         verticalAlignment = Alignment.CenterVertically
+     ) {
+         product.actors.forEach { actor ->
+             Column(horizontalAlignment = Alignment.CenterHorizontally) {
+
+                 Spacer(modifier = Modifier.height(4.dp))
+                 Text(
+                     text = actor.name,
+                     style = MaterialTheme.typography.nobinoMedium,
+                     textAlign = TextAlign.Center
+                 )
+             }
+         }
+     }*/
 
 
+    // Spacer
+    Spacer(modifier = Modifier.height(16.dp))
+
+    // Screenshots (LazyRow)
+
+    /* LazyRow(
+         horizontalArrangement = Arrangement.spacedBy(8.dp),
+         contentPadding = PaddingValues(horizontal = 8.dp)
+     )
+     {
+         product.actors
+         items(product.images) { screenshot ->
+             AsyncImage(
+                 model ="https://vod.nobino.ir/vod/${screenshot.src}",
+                 contentDescription = "Screenshot",
+                 modifier = Modifier
+                     .size(120.dp)
+                     .clip(RoundedCornerShape(8.dp)),
+                 contentScale = ContentScale.Crop
+             )
+         }
+     }*/
 
 
+    // Spacer
+    Spacer(modifier = Modifier.height(16.dp))
+
+    // Circular Images with Labels (LazyRow or LazyGrid)
+
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(horizontal = 8.dp)
+    )
+    {
+        items(product.actors) { actor ->
+
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                AsyncImage(
+                    model = "https://vod.nobino.ir/vod/${actor.imagePath}",
+                    contentDescription = actor.name,
+                    modifier = Modifier
+                        .size(80.dp)
+                        .clip(CircleShape)
+                        .background(Color.LightGray)
+                        .clickable {
+
+                            navController.navigate(Screen.Actors.withArgs(actor.id))
+
+                            // navController.navigate(Screen.Actors.route)
 
 
+                        },
+                    contentScale = ContentScale.Crop
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = actor.name,
+                    style = MaterialTheme.typography.nobinoMedium,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = Color.White
+
+                )
+                Text(
+                    text = "بازیگر",
+                    style = MaterialTheme.typography.nobinoSmall,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = Color.White
+
+                )
 
 
+            }
+        }
 
 
+        items(product.directors) { director ->
+
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                AsyncImage(
+                    model = "https://vod.nobino.ir/vod/${director.imagePath}",
+                    contentDescription = director.name,
+                    modifier = Modifier
+                        .size(80.dp)
+                        .clip(CircleShape)
+                        .background(Color.LightGray)
+                        .clickable {
+
+                            navController.navigate(Screen.Actors.withArgs(director.id))
+
+                            // navController.navigate(Screen.Actors.route)
 
 
+                        },
+                    contentScale = ContentScale.Crop
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = director.name,
+                    style = MaterialTheme.typography.nobinoMedium,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = Color.White
+
+                )
+
+                Text(
+                    text = "کارگردان",
+                    style = MaterialTheme.typography.nobinoSmall,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = Color.White
+
+                )
 
 
+            }
+        }
 
 
+    }
 
-
-
+}
 
 
 @Composable
-fun RelatedTab(relatedMovies: NetworkResult<MovieResult>,productId: Int,isSeries:Boolean=false,
-                navController:NavHostController
+fun RelatedTab(
+    relatedMovies: NetworkResult<MovieResult>, productId: Int, isSeries: Boolean = false,
+    navController: NavHostController
 ) {
     when (relatedMovies) {
         is NetworkResult.Loading -> {
@@ -799,14 +740,16 @@ fun RelatedTab(relatedMovies: NetworkResult<MovieResult>,productId: Int,isSeries
                 CircularProgressIndicator()
             }
         }
+
         is NetworkResult.Error -> {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(text = "Error: ${relatedMovies.message}")
             }
         }
+
         is NetworkResult.Success -> {
             val movies = relatedMovies.data?.movieInfo?.items?.filter {
-                it?.id!=productId
+                it?.id != productId
 
             }
             if (movies!!.isEmpty()) {
@@ -815,73 +758,66 @@ fun RelatedTab(relatedMovies: NetworkResult<MovieResult>,productId: Int,isSeries
                 }
             } else {
 
-        Column() {
+                Column() {
 
 
-            Row()
-            {
+                    Row()
+                    {
 
-                LazyRow(modifier = Modifier.padding(vertical = 30.dp)) {
+                        LazyRow(modifier = Modifier.padding(vertical = 30.dp)) {
 
-                    items(movies) { movie ->
-
-
-                        if (movie != null) {
-                            RelatedMovieItem(movie,
-                                onItemClick = {
-                                    navController.navigate(
-                                        Screen.ProductDetails.withArgs(
-
-                                            movie.id.toString()
-                                        )
-                                    )
+                            items(movies) { movie ->
 
 
-                                })
+                                if (movie != null) {
+                                    RelatedMovieItem(
+                                        movie,
+                                        onItemClick = {
+                                            navController.navigate(
+                                                Screen.ProductDetails.withArgs(
+
+                                                    movie.id.toString()
+                                                )
+                                            )
+
+
+                                        })
+                                }
+
+                            }
+
+                        }
+
                     }
+
+                    /* Row()
+                     {
+
+                         LazyRow {
+
+                             items(movies) { movie ->
+                                 RelatedMovieItem(movie)
+                             }
+
+                         }
+
+
+
+                     }
+         */
+
 
                 }
 
-                }
 
-            }
-
-           /* Row()
-            {
-
-                LazyRow {
-
-                    items(movies) { movie ->
-                        RelatedMovieItem(movie)
-                    }
-
-                }
-
-
-
-            }
-*/
-
-
-
-
-
-
-        }
-
-
-
-
-
-
-               /* LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
-                    contentPadding = PaddingValues(8.dp)
-                ) {
-                    items(movies) { movie ->
-                        RelatedMovieItem(movie)
-                    }
-                }*/
+                /* LazyVerticalGrid(
+                     columns = GridCells.Fixed(2),
+                     contentPadding = PaddingValues(8.dp)
+                 ) {
+                     items(movies) { movie ->
+                         RelatedMovieItem(movie)
+                     }
+                 }*/
             }
         }
     }
@@ -890,23 +826,18 @@ fun RelatedTab(relatedMovies: NetworkResult<MovieResult>,productId: Int,isSeries
 @Composable
 fun RelatedMovieItem(
     movie: MovieResult.DataMovie.Item,
-    onItemClick: () -> Unit={},
+    onItemClick: () -> Unit = {},
 
 
-
-)
-
-{
+    ) {
     Column(
         modifier = Modifier
             .padding(8.dp)
             //.background(Color.DarkGray, RoundedCornerShape(16.dp))
-            .size(96.dp,140.dp)
+            .size(96.dp, 140.dp)
             .clip(RoundedCornerShape(8.dp)),
         horizontalAlignment = Alignment.CenterHorizontally
     )
-
-
 
 
     {
@@ -915,9 +846,9 @@ fun RelatedMovieItem(
         AsyncImage(
             model = "https://vod.nobino.ir/vod/${movie.images?.get(1)?.src}",
             contentDescription = movie.name,
-            contentScale = ContentScale.FillBounds ,
+            contentScale = ContentScale.FillBounds,
             modifier = Modifier
-                .size(96.dp,120.dp)
+                .size(96.dp, 120.dp)
                 .clip(RoundedCornerShape(8.dp))
 
 
@@ -925,15 +856,15 @@ fun RelatedMovieItem(
 
 
 
-        Box(modifier = Modifier.fillMaxSize()
-            .clickable {
-                onItemClick()
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clickable {
+                    onItemClick()
 
-            }
-            ,
-           //.background(Color.Green),
+                },
+            //.background(Color.Green),
             contentAlignment = Alignment.BottomCenter
-
 
 
         )
@@ -949,8 +880,6 @@ fun RelatedMovieItem(
             )
 
 
-
-
         }
 
 
@@ -960,8 +889,6 @@ fun RelatedMovieItem(
 
 
         Spacer(modifier = Modifier.height(8.dp))
-
-
 
 
     }
@@ -1005,65 +932,52 @@ fun HtmlText(html: String, modifier: Modifier = Modifier, textColor: Color = Col
 }
 
 
-
-
-
-
-
-
-
 @Composable
 fun MovieInfoRow(
     year: String,
     country: String,
     rating: String,
     time: String
-)
-
-{
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(50.dp)
-           // .padding(horizontal = 8.dp)
-            .background(Color.Black, shape = RoundedCornerShape(8.dp))
+            // .padding(horizontal = 8.dp)
+            .background(color = primaryDark, shape = RoundedCornerShape(8.dp))
             .border(1.dp, Color.Black, shape = RoundedCornerShape(8.dp))
             .padding(horizontal = 8.dp, vertical = 4.dp),
-             verticalAlignment = Alignment.CenterVertically,
-       // horizontalArrangement = Arrangement.SpaceEvenly
+        verticalAlignment = Alignment.CenterVertically,
+        // horizontalArrangement = Arrangement.SpaceEvenly
     )
     {
 
         MovieInfoItem(null, DigitHelper.digitByLocate(time))  // Duration
         MovieInfoItem(Icons.Default.ThumbUp, DigitHelper.digitByLocate("$rating%"))  // Rating
         MovieInfoItem(Icons.Default.Public, country)  // Country
-        MovieInfoItem(Icons.Default.DateRange, DigitHelper.digitByLocate(year),false)  // Year
-
+        MovieInfoItem(Icons.Default.DateRange, DigitHelper.digitByLocate(year), false)  // Year
 
 
     }
 
 
-
 }
 
 
-
-
-
 @Composable
-fun MovieInfoItem(icon: ImageVector?, text: String,showSpacer:Boolean=true) {
+fun MovieInfoItem(icon: ImageVector?, text: String, showSpacer: Boolean = true) {
     Row(
-        modifier = Modifier.padding(start = 5.dp)
-            //.background(Color.Blue)
-            .fillMaxHeight()
-            .width(70.dp),
+        modifier = Modifier
+            .padding(start = 5.dp),
+           // .background(Color.Blue)
+           // .fillMaxHeight(),
+          //  .width(70.dp),
 
 
-              verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
 
-    )
+        )
 
     {
         icon?.let {
@@ -1071,17 +985,20 @@ fun MovieInfoItem(icon: ImageVector?, text: String,showSpacer:Boolean=true) {
                 imageVector = it,
                 contentDescription = null,
                 tint = Color.White,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.padding(5.dp)
             )
         }
 
         Text(
             text = text,
-            style = MaterialTheme.typography.nobinoMedium
+            style = MaterialTheme.typography.nobinoSmall,
+            modifier = Modifier.padding(5.dp)
+
         )
-        if(showSpacer) {
+        if (showSpacer) {
             Spacer(
-                modifier = Modifier.height(50.dp)
+                modifier = Modifier
+                    .height(50.dp)
                     .background(Color.White)
                     .width(1.dp)
                     .padding(horizontal = 8.dp)
@@ -1093,11 +1010,10 @@ fun MovieInfoItem(icon: ImageVector?, text: String,showSpacer:Boolean=true) {
 }
 
 
-
-
 @Composable
-fun CategoryChip(text: String="",
-                 onTagClick: () -> Unit
+fun CategoryChip(
+    text: String = "",
+    onTagClick: () -> Unit
 
 
 ) {
@@ -1120,16 +1036,17 @@ fun CategoryChip(text: String="",
 }
 
 
-
 @Composable
-fun CategoryChipsRow(title1:String="",
-                     title2:String="",
-                     onTag1Click: () -> Unit,
-                     onTag2Click: () -> Unit
+fun CategoryChipsRow(
+    modifier: Modifier,
+    title1: String = "",
+    title2: String = "",
+    onTag1Click: () -> Unit,
+    onTag2Click: () -> Unit
 
 ) {
     Row(
-        modifier = Modifier.padding(8.dp),
+        modifier = modifier.padding(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         CategoryChip(title1)
@@ -1145,8 +1062,6 @@ fun CategoryChipsRow(title1:String="",
 }
 
 
-
-
 @Composable
 fun ProductBanner(
     productImage: String,
@@ -1156,192 +1071,86 @@ fun ProductBanner(
     videoUrl: String?,
     navController: NavHostController,
     viewModel: ProductDetailsViewModel,
-  //  episode: MovieResult.DataMovie.Item
-    productId:Int,
+    //  episode: MovieResult.DataMovie.Item
+    productId: Int,
     bookmark: Boolean,
     tags: List<ProductModel.MovieInfo.Tag>,
-    isUserLogedIn:Boolean,
-    category:String,
-    categoryID:Int
+    isUserLogedIn: Boolean,
+    category: String,
+    categoryID: Int,
+    imdbRating: String=""
 
 
 
-
-)
-
-{
-    val isVideoAvailable = !videoUrl.isNullOrEmpty()
-    val isUserLogin =USER_LOGIN_STATUS
-
-    Log.d("banner","Bookmarked is $bookmark")
+) {
 
 
+    val constarins = ConstraintSet {
 
-    Box(
-        modifier = Modifier
-            .wrapContentSize()
-            //.height(500.dp)
-    )
+        val (
+            mainContent,
+            fab, productTitle,
+            productEnglishTitle,
+            playerButton,
+            tags,
+            imdbRating,
 
-    {
 
-        AsyncImage(
-            model = "https://vod.nobino.ir/vod/$productImage",
-            contentDescription = productTitle,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
-        )
-
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp)
-                .padding(top = 50.dp),
-            verticalArrangement = Arrangement.Top
+        ) = createRefsFor(
+            "banner",
+            "fab",
+            "productTitle",
+            "productEnglishTitle",
+            "playerButton",
+            "tags",
+            "imdbRating"
         )
 
 
+
+        constrain(mainContent)
+        {
+            //top.linkTo(parent.top, margin = 20.dp)
+            // bottom.linkTo(parent.bottom)
+            start.linkTo(parent.start)
+            end.linkTo(parent.end)
+         //   top.linkTo(parent.top, margin = 20.dp)
+
+
+            //  width= androidx.constraintlayout.compose.Dimension.value(100.dp)
+            // bottom.linkTo(parent.bottom)
+
+
+        }
+
+        constrain(tags)
+        {
+            top.linkTo(productEnglishTitle.bottom, margin = 20.dp)
+            // bottom.linkTo(parent.bottom)
+            start.linkTo(mainContent.start, margin = 20.dp)
+            // end.linkTo(parent.end)
+
+
+            //  width= androidx.constraintlayout.compose.Dimension.value(100.dp)
+            // bottom.linkTo(parent.bottom)
+
+
+        }
+
+
+        constrain(imdbRating)
         {
 
-            FloatingActionButtons(navController, viewModel, productId, bookmark, isUserLogedIn)
 
+            top.linkTo(productTitle.top)
+           // end.linkTo(parent.end)
 
+           // bottom.linkTo(productTitle.top)
+            start.linkTo(productTitle.end,margin = 40.dp)
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            Text(
-                text = productTitle,
-                color = Color.White,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 20.dp)
-
-            )
-
-            Text(
-                text = productEnglishTitle,
-                color = Color.White,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 10.dp)
-            )
-
-
-            val productTag = tags.filter {
-                !it.invisible
-
-
-            }
-
-
-
-
-            if (productTag.isNotEmpty())
-                if (productTag.size >= 2)
-                    CategoryChipsRow(
-                        productTag[0].name,
-                        productTag[1].name,
-                        onTag1Click = {
-
-                            navController.navigate(Screen.DemoScreen.route + "/?tags=${productTag[0].id}?categoryName=${productTag[0].name}?categoryId=${categoryID}?sourceRequest=${"OUT"}")
-
-
-                        },
-                        onTag2Click = {
-
-                            navController.navigate(
-                                Screen.DemoScreen.route + "/?tags=${productTag[1].id}?categoryName=${productTag[1].name}?categoryId=${categoryID}?sourceRequest=${"OUT"}"
-                            )
-                        }
-                    )
-
-
-            // CategoryChipsRow(productTag[0].name,"")
-
-
-            // Text("SAmple.. ${episode.name}")
-
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Button(
-                //  modifier = Modifier.width(150.dp),
-                onClick = {
-                    if ((isVideoAvailable && isUserLogin) || isUserLogedIn) {
-
-                        val encodedUrl =
-                            URLEncoder.encode(videoUrl, StandardCharsets.UTF_8.toString())
-                        Log.d("ProductBanner", "Navigating to video player with URL: $encodedUrl")
-
-                        navController.navigate(
-                            Screen.VideoPlayerScreen.withArgs(
-                                encodedUrl,
-                                productId.toString()
-
-
-                            )
-                        )
-
-                        // navController.navigate(Screen.VideoPlayerScreen.route+"/$encodedUrl+/$productId")
-                    } else {
-
-
-                        navController.navigate(Screen.SignUp.route)
-
-
-                    }
-
-
-                },
-                // enabled = isVideoAvailable && isUserLogin,
-                colors = ButtonDefaults.buttonColors(
-
-
-                    contentColor = if ((isVideoAvailable && isUserLogin) || isUserLogedIn) Color.Red else Color.Gray,
-                    containerColor = Color.Red
-
-
-                ),
-                shape = MaterialTheme.roundedShape.exlarge
-
-
-            )
-            {
-                Icon(
-                    painterResource(R.drawable.play1), "",
-                    modifier = Modifier.size(32.dp),
-                    tint = Color.White
-
-
-                )
-
-                Text(
-                    text = if ((isVideoAvailable && isUserLogin) || isUserLogedIn) stringResource(R.string.PlayMovie) else stringResource(
-                        R.string.LoginFirst
-                    ),
-                    style = MaterialTheme.typography.nobinoLarge
-                )
-            }
+            // Constrain the end of the Text to the end of the parent
+            //bottom.linkTo(productTitle.start)
         }
 
 
@@ -1352,31 +1161,328 @@ fun ProductBanner(
 
 
 
+
+
+
+
+
+
+        constrain(productEnglishTitle)
+        {
+            top.linkTo(productTitle.bottom)
+            // bottom.linkTo(parent.bottom)
+            start.linkTo(productTitle.start)
+            // end.linkTo(parent.end)
+
+
+            //  width= androidx.constraintlayout.compose.Dimension.value(100.dp)
+            // bottom.linkTo(parent.bottom)
+
+
+        }
+
+
+
+
+
+
+
+
+
+
+
+        constrain(fab)
+        {
+
+            // bottom.linkTo(mainContent.bottom)
+            top.linkTo(mainContent.top, margin = 60.dp)
+            start.linkTo(parent.start)
+            end.linkTo(parent.end)
+
+
+
+            //  end.linkTo(playerButton.start)
+
+
+        }
+
+
+        constrain(productTitle)
+        {
+            top.linkTo(parent.top)
+            bottom.linkTo(parent.bottom)
+            start.linkTo(parent.start, margin = 20.dp)
+
+
+        }
+
+
+
+
+
+
+        constrain(playerButton)
+        {
+            // bottom.linkTo(tags.bottom)
+            top.linkTo(tags.bottom, margin = 25.dp)
+
+            // end.linkTo(mainContent.end)
+            start.linkTo(mainContent.start, margin = 20.dp)
+            bottom.linkTo(mainContent.bottom,margin = 20.dp)
+
+            //   end.linkTo(minContent.end)
+            // end.linkTo(parent.end)
+
+
+        }
+
+
     }
 
 
+    val isVideoAvailable = !videoUrl.isNullOrEmpty()
+    val isUserLogin = USER_LOGIN_STATUS
+
+    Log.d("banner", "Bookmarked is $bookmark")
+
+
+
+
+
+    ConstraintLayout(
+        modifier = Modifier.fillMaxSize()
+       //  .background(Color.Gray)
+        ,
+
+        constraintSet = constarins
+
+
+    )
+    {
 
 
 
 
 
 
+
+
+
+        AsyncImage(
+            model = "https://vod.nobino.ir/vod/$productImage",
+            contentDescription = productTitle,
+            modifier =
+                Modifier
+
+                    .fillMaxSize()
+                    .layoutId("banner"),
+            contentScale = ContentScale.FillBounds
+        )
+        FloatingActionButtons(
+            modifier = Modifier
+                .layoutId("fab")
+                //.background(Color.Cyan)
+            //  .fillMaxWidth(0.5f)
+            ,
+            navController, viewModel,
+            productId,
+            bookmark,
+            isUserLogedIn
+        )
+
+       if(imdbRating!="0.0" && imdbRating!="null") {
+
+           NobinoGradientCardWithImdb(
+               modifier = Modifier.layoutId("imdbRating"),
+
+               text = imdbRating
+           )
+       }
+      /*
+        Text(
+            "hi there....",
+            style = MaterialTheme.typography.nobinoMedium,
+            modifier = Modifier
+                .layoutId("rating")
+              //  .size(height = 120.dp,width = 160.dp)
+                .background(Color.Yellow)
+        )*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        Text(
+
+            text = productTitle,
+            color = Color.White,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+              //  .padding(top = 20.dp)
+                .layoutId("productTitle")
+
+            ,
+
+
+            )
+
+        Text(
+
+            text = productEnglishTitle,
+            color = Color.White,
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .padding(top = 10.dp)
+                .layoutId("productEnglishTitle")
+        )
+
+
+        val productTag = tags.filter {
+            !it.invisible
+
+
+        }
+
+
+
+
+        if (productTag.isNotEmpty())
+            if (productTag.size >= 2)
+                CategoryChipsRow(
+                    modifier = Modifier.layoutId("tags"),
+                    productTag[0].name,
+                    productTag[1].name,
+                    onTag1Click = {
+
+                        navController.navigate(Screen.DemoScreen.route + "/?tags=${productTag[0].id}?categoryName=${productTag[0].name}?categoryId=${categoryID}?sourceRequest=${"OUT"}")
+
+
+                    },
+                    onTag2Click = {
+
+                        navController.navigate(
+                            Screen.DemoScreen.route + "/?tags=${productTag[1].id}?categoryName=${productTag[1].name}?categoryId=${categoryID}?sourceRequest=${"OUT"}"
+                        )
+                    }
+                )
+
+
+        // CategoryChipsRow(productTag[0].name,"")
+
+
+        // Text("SAmple.. ${episode.name}")
+
+
+        //   Spacer(modifier = Modifier.height(100.dp))
+
+        Button(
+            modifier = Modifier.layoutId("playerButton"),
+            //  modifier = Modifier.width(150.dp),
+            onClick = {
+                if ((isVideoAvailable && isUserLogin) || isUserLogedIn) {
+
+                    val encodedUrl =
+                        URLEncoder.encode(videoUrl, StandardCharsets.UTF_8.toString())
+                    Log.d("ProductBanner", "Navigating to video player with URL: $encodedUrl")
+
+                    navController.navigate(
+                        Screen.VideoPlayerScreen.withArgs(
+                            encodedUrl,
+                            productId.toString()
+
+
+                        )
+                    )
+
+                    // navController.navigate(Screen.VideoPlayerScreen.route+"/$encodedUrl+/$productId")
+                } else {
+
+
+                    navController.navigate(Screen.SignUp.route)
+
+
+                }
+
+
+            },
+            // enabled = isVideoAvailable && isUserLogin,
+            colors = ButtonDefaults.buttonColors(
+
+
+                contentColor = if ((isVideoAvailable && isUserLogin) || isUserLogedIn) Color.Red else Color.Gray,
+                containerColor = Color.Red
+
+
+            ),
+            shape = MaterialTheme.roundedShape.exlarge
+
+
+        )
+        {
+            Icon(
+                painterResource(R.drawable.play1), "",
+                modifier = Modifier.size(32.dp),
+                tint = Color.White
+
+
+            )
+
+            Text(
+                text = if ((isVideoAvailable && isUserLogin) || isUserLogedIn) stringResource(R.string.PlayMovie) else stringResource(
+                    R.string.LoginFirst
+                ),
+                style = MaterialTheme.typography.nobinoLarge
+            )
+        }
+    }
 
 
 }
 
 
-
 @Composable
-fun FloatingActionButtons(navController: NavHostController,viewModel: ProductDetailsViewModel,productId: Int,bookmark:Boolean,isUserLogedIn: Boolean) {
+fun FloatingActionButtons(
+    modifier: Modifier,
+    navController: NavHostController,
+    viewModel: ProductDetailsViewModel,
+    productId: Int,
+    bookmark: Boolean,
+    isUserLogedIn: Boolean
+) {
 
 
+    // val bookmarkState = remember {  mutableStateOf(false)}
+    val bookmarkStat by viewModel.isBookmarked.collectAsState()
 
-
-   // val bookmarkState = remember {  mutableStateOf(false)}
-   val bookmarkStat by viewModel.isBookmarked.collectAsState()
-
-    Log.d("bookmark ","bookmark state $bookmarkStat")
+    Log.d("bookmark ", "bookmark state $bookmarkStat")
 
 
 
@@ -1392,35 +1498,28 @@ fun FloatingActionButtons(navController: NavHostController,viewModel: ProductDet
 
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     )
 
     {
-        Row {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(32.dp)
+        ) {
             TransparentBookmarkIconButton(
-                isBookmark =bookmarkStat,
+                isBookmark = bookmarkStat,
                 icon =
-                if(bookmarkStat) {
+                    if (bookmarkStat) {
 
-                    painterResource(R.drawable.bookmark)
-
-
+                        painterResource(R.drawable.bookmark)
 
 
-
-                }
-
-                else
-                   painterResource(R.drawable.bookmark)
-
-                ,
+                    } else
+                        painterResource(R.drawable.bookmark),
                 contentDescription = "Bookmark",
                 onClick = {
-
-
 
 
                     Log.d("stat", "Bookmark:${bookmark}")
@@ -1443,9 +1542,7 @@ fun FloatingActionButtons(navController: NavHostController,viewModel: ProductDet
 
 
                         )
-                    }
-
-                    else {
+                    } else {
                         if (isUserLogedIn) {
 
                             viewModel.saveBookMark(
@@ -1464,16 +1561,9 @@ fun FloatingActionButtons(navController: NavHostController,viewModel: ProductDet
                             )
 
 
-                        }
-
-                        else{
+                        } else {
 
                             navController.navigate(Screen.SignUp.route)
-
-
-
-
-
 
 
                         }
@@ -1485,12 +1575,8 @@ fun FloatingActionButtons(navController: NavHostController,viewModel: ProductDet
                     /* Handle bookmark action */
 
 
-
-
-
                 }
             )
-
 
 
             // Share button
@@ -1507,35 +1593,26 @@ fun FloatingActionButtons(navController: NavHostController,viewModel: ProductDet
         }
 
 
-
-
         // Back button
         TransparentIconButton(
-            icon = painterResource(R.drawable.arrow_left),
+            icon = painterResource(R.drawable.left),
             contentDescription = "Back",
             onClick = { navController.navigateUp() },
 
-        )
+            )
 
 
     }
 }
 
 
-
-
-
-
-
 @Composable
 fun TransparentBookmarkIconButton(
-    icon:Painter ,
+    icon: Painter,
     contentDescription: String,
     onClick: () -> Unit,
-    isBookmark:Boolean =false
-)
-
-{
+    isBookmark: Boolean = false
+) {
     var isSelected by remember { mutableStateOf(false) }
 
 
@@ -1560,8 +1637,6 @@ fun TransparentBookmarkIconButton(
         Icon(
 
 
-
-
             painter = icon,
             contentDescription = contentDescription,
             tint = if (isBookmark) Color.Red else Color.White, // ✅ Change icon color when selected
@@ -1573,12 +1648,11 @@ fun TransparentBookmarkIconButton(
 
 @Composable
 fun TransparentIconButton(
-    icon:Painter ,
+    icon: Painter,
     contentDescription: String,
     onClick: () -> Unit,
 
-)
-{
+    ) {
     var isSelected by remember { mutableStateOf(false) }
 
 
@@ -1598,12 +1672,23 @@ fun TransparentIconButton(
         Icon(
 
 
-
-
             painter = icon,
             contentDescription = contentDescription,
             tint = if (isSelected) Color.Red else Color.White, // ✅ Change icon color when selected
             modifier = Modifier.size(24.dp)
         )
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun show() {
+    Text("-------")
+    NobinoGradientCardWithImdb(
+        modifier = Modifier,
+        text = "99999"
+
+
+    )
+
 }

@@ -54,6 +54,7 @@ import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.ui.component.NobinoSpecialRowBySection2
 import com.smcdeveloper.nobinoapp.ui.screens.home.CustomSlider
 import com.smcdeveloper.nobinoapp.ui.screens.home.NobinoSectionSlider3
+import com.smcdeveloper.nobinoapp.ui.screens.home.SliderByMoveTag
 import com.smcdeveloper.nobinoapp.ui.screens.series.SliderItemByTags
 
 
@@ -200,13 +201,22 @@ fun SectionListScreen(
 
                         )
 
-
-                    SectionItemWithMovies(
+                   //Slider With Animation
+                   /* SectionItemWithMovies(
                         sectionTitle = sectionTitle,
                         movies = movies,
                         onMovieClick = onMovieClick,
                         navController = navController
-                    )
+                    )*/
+                    SliderByMoveTag(items = movies, navController = navController)
+
+
+
+
+
+
+
+
                 }
             }
         }

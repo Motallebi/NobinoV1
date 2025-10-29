@@ -5,7 +5,7 @@ import com.google.gson.annotations.SerializedName
 
 data class SliderMain(
     @SerializedName("data")
-    val `data`: List<Data?>?,
+    val `data`: List<MainSliderData?>?,
     @SerializedName("message")
     val message: String?,
     @SerializedName("status")
@@ -15,7 +15,7 @@ data class SliderMain(
     @SerializedName("timestamp")
     val timestamp: Long?
 ) {
-    data class Data(
+    data class MainSliderData(
         @SerializedName("id")
         val id: Int?,
         @SerializedName("imageHorizontalPath")

@@ -8,6 +8,7 @@ import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
 import com.smcdeveloper.nobinoapp.data.model.prducts.SpecialBanner
 import com.smcdeveloper.nobinoapp.data.model.search.Countries
 import com.smcdeveloper.nobinoapp.data.model.sliders.Slider
+import com.smcdeveloper.nobinoapp.data.model.sliders.SliderMain
 import com.smcdeveloper.nobinoapp.data.remote.BaseApiResponse2
 import com.smcdeveloper.nobinoapp.data.remote.HomeApiInterface
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
@@ -47,6 +48,14 @@ class HomeRepository @Inject constructor(private val api:HomeApiInterface):BaseA
 
 
         }
+
+
+
+
+
+
+
+
 
 
 
@@ -124,6 +133,29 @@ class HomeRepository @Inject constructor(private val api:HomeApiInterface):BaseA
 
 
         }
+
+    suspend fun getMainPageBanner():NetworkResult<SliderMain> =
+        safeApiCall {
+
+            api.getMainSlider()
+
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

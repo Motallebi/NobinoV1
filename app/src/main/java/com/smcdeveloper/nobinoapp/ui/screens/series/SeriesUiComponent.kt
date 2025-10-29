@@ -43,7 +43,13 @@ import com.smcdeveloper.nobinoapp.viewmodel.ProductDetailsViewModel
 
 
 @Composable
-fun FloatingActionButtons(navController: NavHostController, viewModel: ProductDetailsViewModel, productId: Int, bookmark:Boolean, isUserLogedIn: Boolean) {
+fun FloatingActionButtons(
+    modifier: Modifier,
+    navController: NavHostController,
+    viewModel: ProductDetailsViewModel,
+    productId: Int,
+    bookmark:Boolean,
+    isUserLogedIn: Boolean) {
 
 
 
@@ -67,14 +73,16 @@ fun FloatingActionButtons(navController: NavHostController, viewModel: ProductDe
 
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     )
 
     {
-        Row {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(32.dp)
+        ) {
             TransparentBookmarkIconButton(
                 isBookmark =bookmarkStat,
                 icon =

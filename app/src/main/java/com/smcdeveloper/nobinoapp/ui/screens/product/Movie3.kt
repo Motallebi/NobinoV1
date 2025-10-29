@@ -3,13 +3,19 @@ package com.smcdeveloper.nobinoapp.ui.screens.product
 
 
 import android.util.Log
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.magnifier
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,13 +27,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.ui.component.NobinoSpecialRow
 import com.smcdeveloper.nobinoapp.ui.screens.home.CustomSlider
 import com.smcdeveloper.nobinoapp.ui.screens.home.NobinoSectionSlider3
 import com.smcdeveloper.nobinoapp.ui.screens.home.ShowError
 import com.smcdeveloper.nobinoapp.ui.screens.home.ShowLoading
+import com.smcdeveloper.nobinoapp.ui.screens.home.SliderByMoveTag
+import com.smcdeveloper.nobinoapp.ui.screens.home.SliderItemByTags
+import com.smcdeveloper.nobinoapp.ui.screens.home.SpecialSlider
 import com.smcdeveloper.nobinoapp.viewmodel.HomeViewModel
 import kotlinx.coroutines.launch
 
@@ -39,6 +51,7 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
 
     val productState by viewModel.product.collectAsState()
     val relatedProductsState by viewModel.relatedProducts.collectAsState()
+    val bannerData by viewModel.bannerData.collectAsState()
 
 
     val refreshScope = rememberCoroutineScope()
@@ -78,6 +91,7 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
     LaunchedEffect(Unit) {
         //viewModel.fetchAllDataforKids(tags)
         viewModel.fetchAllMovieData(tags)
+        viewModel.fetchSpecialBannerData()
 
 
 
@@ -116,7 +130,7 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
       {}
 */
 
-      PullToRefreshBox(
+    /*  PullToRefreshBox(
           isRefreshing = isRefreshing,
          // state = refreshState,
           onRefresh =
@@ -136,7 +150,7 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
 
 
 
-      )
+      )*/
 
 
 
@@ -148,18 +162,22 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
 
 
 
-      {
+
 
 
           LazyColumn(
-             // modifier = Modifier.fillMaxSize(),
+              modifier = Modifier.fillMaxSize()
+                  .padding(vertical = 20.dp)
+                  //.background(Color.DarkGray)
+              ,
            //   verticalArrangement = Arrangement.Center,
             //  horizontalAlignment = Alignment.CenterHorizontally,
 
-              //.padding(horizontal = 30.dp),
+           //  padding(horizontal = 30.dp),
               //  contentPadding = PaddingValues(10.dp)
 
-          ) {
+          )
+          {
 
 
               Log.d("TAG",
@@ -181,6 +199,7 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
                   sliderState is NetworkResult.Loading ||
                           movieDataState is NetworkResult.Loading ||
                           productState is NetworkResult.Loading ||
+                          bannerData is NetworkResult.Loading ||
                           relatedProductsState is NetworkResult.Loading -> {
 
 
@@ -194,6 +213,7 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
                   sliderState is NetworkResult.Error ||
                           movieDataState is NetworkResult.Error ||
                           productState is NetworkResult.Error ||
+                          bannerData is NetworkResult.Error ||
                           relatedProductsState is NetworkResult.Error -> {
                       item {
                          ShowError()
@@ -204,10 +224,16 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
                   sliderState is NetworkResult.Success &&
                           movieDataState is NetworkResult.Success &&
                           productState is NetworkResult.Success &&
+                          bannerData is NetworkResult.Success &&
                           relatedProductsState is NetworkResult.Success -> {
 
 
-                      val sliderData = (sliderState as NetworkResult.Success).data?.sliderData
+                     val sliderData = (sliderState as NetworkResult.Success).data?.sliderData
+                      val productData = (bannerData as NetworkResult.Success).data?.data
+                      Log.d("ProductViewModel", "MovieScreenHome: $productData")
+
+
+
 
                       val movies = (movieDataState as NetworkResult.Success).data ?: emptyList()
 
@@ -222,26 +248,91 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
                           emptyList()
                       }
 
+
+
+
+
+
+
                       // Show the slider only once
+
+                     /*item {
+                         Log.d("ProductViewModel", "product size: ${productData?.size}")
+
+                         LazyRow() {
+                             items(productData!!.size)
+                             { index->
+
+                               //  Text(productData[index].id.toString())
+
+
+
+                             }
+
+
+
+
+                         }
+
+
+
+
+
+                     }
+*/
 
 
                       item {
-                          if (sliderData != null) {
+
+
+
+                          if (productState != null) {
 
                               // AnimatedImageSlider(sliderData)
                               CustomSlider(
                                   modifier = Modifier,
                                   sliderList = sliderData,
-                                  navController = navController,
-                                  isClickble = false
+                                 navController = navController,
+                                  isClickble = true
                               )
 
 
                           }
+
+                       /*   SpecialSlider(
+                              sliderList = productData,
+                              navController = navController,
+
+
+                          )*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
                       }
 
                       // Show movies after the slider
                       movies.forEachIndexed { index, displayData ->
+                          val data = displayData.movieItems
 
                           item {
 
@@ -250,9 +341,9 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
 
 
                               Row(
-                                  modifier = Modifier.fillMaxWidth(),
-                                  //.background(Color.Red),
-                                  //   .padding(horizontal = 5.dp),
+                                  modifier = Modifier.fillMaxWidth()
+                                   //   .background(Color.Red)
+                                     .padding(start = 5.dp),
                                   verticalAlignment = Alignment.CenterVertically,
                                   //   horizontalArrangement = Arrangement.Center
 
@@ -318,7 +409,28 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
 
 
 
-                                  NobinoSectionSlider3(displayData.movieItems, navController)
+                                //  NobinoSectionSlider3(displayData.movieItems, navController)
+
+
+
+
+
+
+
+
+
+
+
+                                  //SliderItemByTags(displayData.movieItems,navController)
+                                  SliderByMoveTag(items = data , navController = navController)
+
+
+
+
+
+
+
+
 
 
                                   /* itemsIndexed(
@@ -360,12 +472,14 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
                           // LazyRow for movie items
                           if (index != 3) {
                               item {
-                                  NobinoSectionSlider3(
+                                 /* NobinoSectionSlider3(
                                       movieList = displayData.movieItems,
                                       navController = navController,
 
 
-                                      )
+                                      )*/
+
+                                  SliderByMoveTag(items = data , navController = navController)
 
 
                               }
@@ -396,7 +510,7 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
               }
           }
 
-      }
+
 
 
 

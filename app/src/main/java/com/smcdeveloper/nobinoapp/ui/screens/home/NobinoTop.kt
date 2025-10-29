@@ -39,6 +39,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.get
 import com.smcdeveloper.nobinoapp.R
 import com.smcdeveloper.nobinoapp.navigation.Screen
+import com.smcdeveloper.nobinoapp.ui.theme.backgroundDark
+import com.smcdeveloper.nobinoapp.ui.theme.iconColor
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoExLarge
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
 import com.smcdeveloper.nobinoapp.ui.theme.primaryContainerLight
@@ -191,13 +193,19 @@ fun NobinoTop1(navController: NavHostController) {
 
 
         navigationIcon = { // ✅ Add an icon at the start
-            IconButton(onClick = { /* Handle icon click */ }) {
+            IconButton(onClick = {
+            /* Handle icon click */
+            },
+                modifier = Modifier.width(50.dp)
+
+                ) {
                 Image (
-                    painterResource(R.drawable.logo), // Replace with your desired icon
+                    painterResource(R.drawable.topbar_logo), // Replace with your desired icon
                     contentDescription = "Menu",
-                    Modifier.size(32.dp)
+                    Modifier.size(200.dp)
                     //tint = Color.White
                 )
+
             }
         },
 
@@ -210,12 +218,12 @@ fun NobinoTop1(navController: NavHostController) {
 
 
         actions = {
-            Spacer(modifier = Modifier.width(60.dp)) // ✅ Add spacing to avoid overlap
+            Spacer(modifier = Modifier.width(80.dp)) // ✅ Add spacing to avoid overlap
 
 
             LazyRow (
-                modifier = Modifier.fillMaxWidth(),
-                   // .background(Color.Green),
+                modifier = Modifier.fillMaxWidth()
+                    .background(backgroundDark),
 
 
 
@@ -226,12 +234,12 @@ fun NobinoTop1(navController: NavHostController) {
             )
 
             {
-                val tabs = listOf("نوبینو", "فیلم", "سریال", "آموزش", "کودک")
+                val tabs = listOf("فیلم", "سریال", "آموزش", "کودک")
                  items(tabs.size)
                  {
                      index->
 
-                     val style = MaterialTheme.typography.nobinoExLarge
+                     val style = MaterialTheme.typography.nobinoLarge
 
 
 
@@ -249,7 +257,7 @@ fun NobinoTop1(navController: NavHostController) {
 
                          onClick = {
                              val route = when (tabs[index]) {
-                                 "نوینو" -> Screen.Home.route
+
                                  "فیلم" -> Screen.Movies.route
                                  "سریال" -> Screen.Series.route
                                  "آموزش" -> Screen.Training.route
@@ -352,7 +360,7 @@ fun AppBarItem(label: String, isSelected: Boolean, style: TextStyle ,onClick: ()
 
         Text(
            text = label,
-           color = if (isSelected) primaryContainerLight else MaterialTheme.colorScheme.onBackground,
+           color = if (isSelected) Color.White else MaterialTheme.colorScheme.iconColor,
            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
            //style = if (isSelected) MaterialTheme.typography.nobinoLarge else MaterialTheme.typography.titleSmall
             style = style

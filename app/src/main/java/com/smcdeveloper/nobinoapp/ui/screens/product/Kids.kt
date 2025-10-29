@@ -36,6 +36,7 @@ import com.smcdeveloper.nobinoapp.ui.component.NobinoSpecialRowBySection2
 import com.smcdeveloper.nobinoapp.ui.component.NobinoSpecialRowBySectionForKids
 import com.smcdeveloper.nobinoapp.ui.screens.home.AnimatedImageSlider
 import com.smcdeveloper.nobinoapp.ui.screens.home.NobinoSectionSlider3
+import com.smcdeveloper.nobinoapp.ui.screens.home.SliderByMoveTag
 import com.smcdeveloper.nobinoapp.ui.screens.home.SliderItemByTags
 import com.smcdeveloper.nobinoapp.ui.theme.kidsPageColor
 import com.smcdeveloper.nobinoapp.util.Constants.IMAGE_BASE_URL
@@ -220,7 +221,13 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
                                 ) */
 
 
-                                NobinoSectionSlider3(displayData.movieItems,navController)
+                              //  NobinoSectionSlider3(displayData.movieItems,navController)
+                                SliderByMoveTag(items = displayData.movieItems, navController = navController)
+
+
+
+
+
                                 /*{
                                     items(displayData.movieItems) { datamovie ->
                                         datamovie?.let {
@@ -257,7 +264,9 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
 
                         // LazyRow for movie items
                         item {
-                            NobinoSectionSlider3(displayData.movieItems,navController)
+                           // NobinoSectionSlider3(displayData.movieItems,navController)
+                            SliderByMoveTag(items = displayData.movieItems, navController = navController)
+
                            /* LazyRow(modifier = Modifier.fillMaxWidth()
                                 .padding(16.dp),
                                 contentPadding = PaddingValues(16.dp),

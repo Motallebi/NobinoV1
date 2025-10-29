@@ -33,6 +33,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.get
 import com.smcdeveloper.nobinoapp.R
+import com.smcdeveloper.nobinoapp.ui.theme.iconColor
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoSmall
 import com.smcdeveloper.nobinoapp.ui.theme.nobinosemiSmall
@@ -49,14 +50,14 @@ fun BottomNavigationBar(
             name = stringResource(R.string.home),
             route = Screen.Home.route,
             selectedIcon = painterResource(R.drawable.bottom_nav_home_selected),
-            deSelectedIcon = painterResource(R.drawable.bottom_nav_home_not_selected),
+            deSelectedIcon = painterResource(R.drawable.home),
             ),
 
         BottomNavItem(
             name = stringResource(R.string.serach),
             route = Screen.DemoScreen.route,
             selectedIcon = painterResource(R.drawable.bottom_nav_serach_selected),
-            deSelectedIcon = painterResource(R.drawable.bottom_nav_serach_not_selected),
+            deSelectedIcon = painterResource(R.drawable.search),
 
 
             ),
@@ -65,7 +66,7 @@ fun BottomNavigationBar(
             name = stringResource(R.string.categories),
             route = Screen.Categories.route,
             selectedIcon = painterResource(R.drawable.bottom_nav_category_selected),
-            deSelectedIcon = painterResource(R.drawable.bottom_nav_category_not_selected),
+            deSelectedIcon = painterResource(R.drawable.category),
 
 
             ),
@@ -74,7 +75,7 @@ fun BottomNavigationBar(
             name = stringResource(R.string.favorite_list),
             route = Screen.Favorite.route,
             selectedIcon =painterResource(R.drawable.favorit_list_selected),
-                        deSelectedIcon = painterResource(R.drawable.favorit_list)
+                        deSelectedIcon = painterResource(R.drawable.favorit)
 
 
             ),
@@ -255,6 +256,7 @@ fun BottomNavigationBar(
                                 text = item.name,
                                 textAlign = TextAlign.Center,
                                 style = MaterialTheme.typography.nobinosemiSmall,
+                                color = MaterialTheme.colorScheme.iconColor,
                                 modifier = Modifier.padding(top = 5.dp)
                             )
 

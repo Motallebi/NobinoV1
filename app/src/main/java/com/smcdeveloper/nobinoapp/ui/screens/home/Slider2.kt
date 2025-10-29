@@ -11,7 +11,7 @@ import androidx.compose.animation.core.tween
 // Foundation and Layout
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,6 +28,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
@@ -36,6 +37,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.magnifier
 import androidx.compose.foundation.pager.PageSize
 
 // Shapes, Graphics, and Drawing
@@ -90,7 +92,9 @@ import coil3.request.crossfade
 import coil3.size.Scale
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
 import com.smcdeveloper.nobinoapp.data.model.prducts.ProductModel
+import com.smcdeveloper.nobinoapp.data.model.prducts.SpecialBanner
 import com.smcdeveloper.nobinoapp.data.model.sliders.Slider
+import com.smcdeveloper.nobinoapp.data.model.sliders.SliderMain
 import com.smcdeveloper.nobinoapp.navigation.Screen
 import com.smcdeveloper.nobinoapp.ui.component.FeatureIconsRow
 import com.smcdeveloper.nobinoapp.ui.component.NobinoGradientCard
@@ -263,16 +267,19 @@ fun CustomSlider(
     dotsInActiveColor: Color = Color.LightGray,
     dotsSize: Dp = 10.dp,
     pagerPaddingValues: PaddingValues = PaddingValues(horizontal = 90.dp),
-    imageCornerRadius: Dp = 20.dp,
-    imageHeight: Dp = 260.dp,
+    imageCornerRadius: Dp = 10.dp,
+    imageHeight: Dp = 300.dp,
     unselectedSize: Dp = 10.dp,
     selectedSize: Dp = 30.dp,
     animationDuration: Int = 300,
     selectedColor: Color = Color.White,
     unselectedColor: Color = MaterialTheme.colorScheme.sliderdots,
     navController: NavHostController,
-    isClickble:Boolean=true
-) {
+    isClickble:Boolean=true,
+
+)
+
+{
 
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { sliderList!!.size-4})
     val scope = rememberCoroutineScope()
@@ -347,8 +354,8 @@ fun CustomSlider(
                     .alpha(
                         scaleFactor.coerceIn(0f, 1f)
                     )
-                    .width(217.dp)
-                    .height(260.dp)
+                    .width(202.dp)
+                    .height(300.dp)
                     .padding(5.dp)
                     .clip(RoundedCornerShape(imageCornerRadius))) {
                     val data = sliderList?.get(page)?.imageVerticalPath.toString()
@@ -372,30 +379,55 @@ fun CustomSlider(
 
                     Box(Modifier.fillMaxSize()
                         .clickable {
-                            if (isClickble) {
+
+
+
+
+
 
 
                                 if (sliderList?.get(page)?.product?.category.toString() != "SERIES") {
 
-                                    navController.navigate(
-                                        Screen.ProductDetails.withArgs(
-                                            sliderList?.get(page)?.product?.id.toString()
 
 
+
+                                        navController.navigate(
+                                            Screen.ProductDetails.withArgs(
+                                                sliderList?.get(page)?.product?.id.toString()
+
+
+                                            )
                                         )
-                                    )
+
+
+
+
+
                                 } else if (sliderList?.get(page)?.product?.category.toString() == "SERIES") {
-                                    navController.navigate(
-                                        Screen.SeriesDetailScreen.withArgs(
-                                            sliderList?.get(page)?.product?.id.toString()
-                                        )
 
-                                    )
+
+
+
+
+                                       navController.navigate(
+                                           Screen.SeriesDetailScreen.withArgs(
+                                               sliderList?.get(page)?.product?.id.toString()
+                                           )
+
+                                       )
+
+
+
+
+
+
+
+
 
                                 }
 
 
-                            }
+
 
                         }
 
@@ -444,17 +476,26 @@ fun CustomSlider(
                          }
 
                          Row(
-                             Modifier.fillMaxWidth(),
+                             Modifier.fillMaxWidth()
+                                 .padding(start = 10.dp),
+
                              verticalAlignment = Alignment.CenterVertically,
-                             horizontalArrangement = Arrangement.End
+                             horizontalArrangement = Arrangement.Start
 
 
                          )
                          {
                             if(sliderList?.get(page)?.product?.imdbRating!=null)
                              NobinoGradientCard(sliderList[page]?.product?.imdbRating.toString())
+                             Row(Modifier.weight(1f),
+                                 horizontalArrangement = Arrangement.End
+
+                             )
+                             {
+                                 FeatureIconsRow(isKeyboardAvailable = true, isMicAvailable = true)
+                             }
                             // Text(sliderList?.get(page)?.product?.name.toString())
-                             FeatureIconsRow(isKeyboardAvailable = true, isMicAvailable = true)
+
 
                          }
 
@@ -552,6 +593,379 @@ fun CustomSlider(
 
     }
 }
+
+
+
+
+@Composable
+fun SpecialSlider(
+    modifier: Modifier = Modifier,
+    // sliderList: MutableList<String>,
+    sliderList: List<SliderMain.MainSliderData>?,
+    // selectedPage: Int,
+
+    backwardIcon: ImageVector = Icons.Default.KeyboardArrowLeft,
+    forwardIcon: ImageVector = Icons.Default.KeyboardArrowRight,
+    dotsActiveColor: Color = Color.DarkGray,
+    dotsInActiveColor: Color = Color.LightGray,
+    dotsSize: Dp = 10.dp,
+    pagerPaddingValues: PaddingValues = PaddingValues(horizontal = 90.dp),
+    imageCornerRadius: Dp = 10.dp,
+    imageHeight: Dp = 300.dp,
+    unselectedSize: Dp = 10.dp,
+    selectedSize: Dp = 30.dp,
+    animationDuration: Int = 300,
+    selectedColor: Color = Color.White,
+    unselectedColor: Color = MaterialTheme.colorScheme.sliderdots,
+    navController: NavHostController,
+    isClickble:Boolean=true,
+    isFromMainPage:Boolean=false
+)
+
+{
+     Log.d("Slider",sliderList.toString())
+
+
+
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { sliderList!!.size-4})
+    val scope = rememberCoroutineScope()
+
+
+
+
+
+    LaunchedEffect(Unit) {
+        // viewModel.getSlider()
+
+        while (true) {
+            delay(3000) // Wait for 3 seconds before moving to the next page
+            val nextPage = (pagerState.currentPage + 1) % 15
+            pagerState.animateScrollToPage(
+                nextPage
+
+
+            )
+        }
+
+    }
+
+
+
+
+
+
+    Column(
+        //   Modifier.background(Color.Red),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    )
+
+
+    {
+        Row(
+            modifier = modifier.fillMaxWidth(),
+            //  .background(Color.Yellow),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        )
+
+        {
+
+
+            HorizontalPager(
+                pageSize = PageSize.Fill,
+                state = pagerState,
+                contentPadding = pagerPaddingValues,
+                modifier = modifier.weight(1f)
+                //  .background(Color.Green)
+            )
+
+            { page ->
+
+                Log.d("Slider",sliderList.toString())
+
+                val pageOffset =
+                    (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
+
+                val scaleFactor = 0.75f + (1f - 0.75f) * (1f - pageOffset.absoluteValue)
+                // val scaleFactor = 0.75f + (1f - 0.2f) * (1f - pageOffset.absoluteValue)
+
+
+                Box(modifier = modifier
+                    .graphicsLayer {
+                        scaleX = scaleFactor
+                        scaleY = scaleFactor
+                    }
+
+                    .alpha(
+                        scaleFactor.coerceIn(0f, 1f)
+                    )
+                    .width(202.dp)
+                    .height(300.dp)
+                    .padding(5.dp)
+                    .clip(RoundedCornerShape(imageCornerRadius))) {
+                    val data = sliderList?.get(page)?.link.toString()
+                    AsyncImage(
+                        model =
+                            ImageRequest.Builder(LocalContext.current)
+                                .scale(Scale.FIT)
+                                .crossfade(true)
+                                .data(IMAGE_BASE_URL + data)
+                                .build(),
+
+
+                        contentDescription = "Image",
+                        contentScale = ContentScale.FillBounds,
+                        // placeholder = painterResource(id = R.drawable.img),
+                        modifier = modifier.height(imageHeight),
+
+
+//                            .alpha(if (pagerState.currentPage == page) 1f else 0.5f)
+                    )
+
+                    Box(Modifier.fillMaxSize()
+                        .clickable {
+
+
+
+
+
+
+
+                                if (sliderList?.get(page)?.product.toString() != "SERIES") {
+
+
+
+                                        navController.navigate(
+                                            Screen.ProductDetails.withArgs(
+                                                sliderList?.get(page)?.id.toString()
+
+
+                                            )
+                                        )
+
+
+
+
+
+
+
+                                } else if (sliderList?.get(page)?.product?.toString() == "SERIES") {
+
+
+
+                                        navController.navigate(
+                                            Screen.SeriesDetailScreen.withArgs(
+                                                sliderList?.get(page)?.id.toString()
+                                            )
+
+                                        )
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                }
+
+
+
+
+                        }
+
+
+
+
+
+
+
+                        ,
+                        contentAlignment = Alignment.BottomCenter
+
+
+                    )
+                    {
+                        Column (
+
+                            modifier.height(80.dp)
+                                .fillMaxWidth()
+                            //.background(Color.Yellow)
+
+
+                        )
+                        {
+                            Row(
+                                modifier.padding(start = 10.dp)
+
+
+                            )
+                            {
+
+
+                                Text(
+                                    text =  sliderList?.get(page)?.product?.name ?:"" ,
+                                    style = MaterialTheme.typography.nobinoSmall
+
+
+
+
+                                )
+
+
+                                // Text(sliderList?.get(page)?.product?.id.toString())
+
+
+                            }
+
+                            Row(
+                                Modifier.fillMaxWidth()
+                                    .padding(start = 10.dp),
+
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Start
+
+
+                            )
+                            {
+                               // if(sliderList?.get(page)?.product?.imdbRating!=null)
+                               // NobinoGradientCard(sliderList[page]?.product?.imdbRating.toString())
+                                Row(Modifier.weight(1f),
+                                    horizontalArrangement = Arrangement.End
+
+                                )
+                                {
+                                    FeatureIconsRow(isKeyboardAvailable = true, isMicAvailable = true)
+                                }
+                                // Text(sliderList?.get(page)?.product?.name.toString())
+
+
+                            }
+
+
+
+
+                        }
+
+
+
+
+
+
+                    }
+
+
+
+
+
+
+                }
+            }
+
+        }
+
+
+
+        Row(
+            modifier
+                .height(50.dp)
+                .fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center
+        )
+
+        {
+
+/*
+                repeat(sliderList!!.size) {
+                    val color = if (pagerState.currentPage == it) dotsActiveColor else dotsInActiveColor
+                    Box(modifier = modifier
+                        .padding(2.dp)
+                        .clip(CircleShape)
+                        .size(dotsSize)
+                        .background(color)
+                        .clickable {
+                            scope.launch {
+                                pagerState.animateScrollToPage(it)
+                            }
+                        })
+                }*/
+
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp))
+            {
+
+                repeat(sliderList!!.size-5) { index ->
+                    val selectedPage = pagerState.currentPage
+                    val isSelected = index == selectedPage
+
+                    val dotWidth by animateDpAsState(
+                        targetValue = if (isSelected) selectedSize else unselectedSize,
+                        animationSpec = tween(durationMillis = animationDuration), label = ""
+                    )
+                    val dotColor by animateColorAsState(
+                        targetValue = if (isSelected) selectedColor else unselectedColor,
+                        animationSpec = tween(durationMillis = animationDuration), label = ""
+                    )
+                    Box(
+                        modifier = Modifier
+                            .height(unselectedSize)
+                            .width(dotWidth)
+                            .clip(CircleShape)
+                            .border(width = 1.dp, color = dotColor, shape = CircleShape)
+                            .background(dotColor)
+                            .clickable {
+
+                                scope.launch {
+                                    pagerState.animateScrollToPage(index)
+                                }
+
+
+
+
+
+
+                            }
+                    )
+                }
+
+            }
+
+
+        }
+
+
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 @Composable

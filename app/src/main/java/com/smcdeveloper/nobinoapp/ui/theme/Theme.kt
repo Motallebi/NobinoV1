@@ -23,7 +23,9 @@ private val lightScheme = lightColorScheme(
 
     primary = primaryLight,
     onPrimary = onPrimaryLight,
+    //primaryContainer = primaryContainerLight,
     primaryContainer = primaryContainerLight,
+
     onPrimaryContainer = onPrimaryContainerLight,
     secondary = secondaryLight,
     onSecondary = onSecondaryLight,
@@ -112,7 +114,7 @@ fun AppTheme(
 
       
       darkTheme -> darkScheme
-      else -> lightScheme
+      else -> darkScheme
   }
 
 
