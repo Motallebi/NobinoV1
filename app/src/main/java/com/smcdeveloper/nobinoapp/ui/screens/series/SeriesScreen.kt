@@ -58,6 +58,7 @@ import com.smcdeveloper.nobinoapp.ui.component.NobinoSpecialRowBySection
 import com.smcdeveloper.nobinoapp.ui.component.NobinoSpecialRowBySection2
 import com.smcdeveloper.nobinoapp.ui.screens.home.CustomSlider
 import com.smcdeveloper.nobinoapp.ui.screens.home.NobinoSectionSlider3
+import com.smcdeveloper.nobinoapp.ui.screens.home.SliderByMoveTag
 
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
@@ -683,7 +684,10 @@ fun SectionListScreen(
                         navController = navController
 
                     )*/
-                    SectionItemWithMoviesNewSlider(
+
+                    //Slider With Animation
+
+                   /* SectionItemWithMoviesNewSlider(
 
                         sectionTitle = sectionTitle,
                         movies = movies,
@@ -692,7 +696,16 @@ fun SectionListScreen(
 
 
 
-                    )
+                    )*/
+
+
+                    SliderByMoveTag(items = movies, navController = navController)
+
+
+
+
+
+
 
 
 

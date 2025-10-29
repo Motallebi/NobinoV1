@@ -117,21 +117,35 @@ fun ShowSpecialCat(specialCat:String)
 
 
 @Composable
-fun SliderByMoveTag(items: List<MovieResult.DataMovie.Item>,navController: NavHostController) {
+fun SliderByMoveTag(items: List<MovieResult.DataMovie.Item?>,navController: NavHostController) {
 
 
     LazyRow(
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        items(items.size) { index ->
+        items(items.size,
+            key = { index ->items[index]?.id!! }
+
+
+
+        ) { index ->
             val movieInfo = items[index]
 
            // Log.d(LOG_TAG,"Slider PAth${sliderInfo?.imageHorizontalPath}")
-            SliderItemByTags(movieInfo,navController)
+            SliderItemByTags(movieInfo!!,navController)
         }
     }
 }
+
+
+
+
+
+
+
+
+
 
 
 

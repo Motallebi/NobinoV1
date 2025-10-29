@@ -146,6 +146,36 @@ val Typography.nobinoSmall: TextStyle
 
         )
 
+
+val Typography.nobinoSmall_12: TextStyle
+    @Composable
+    get() = TextStyle(
+        fontFamily = nobino_fonts,
+        fontWeight = FontWeight.Bold,
+        fontSize = 12.sp,
+        color = Color.White,
+
+
+        )
+
+
+val Typography.nobinoSmall_10: TextStyle
+    @Composable
+    get() = TextStyle(
+        fontFamily = nobino_fonts,
+        fontWeight = FontWeight.Bold,
+        fontSize = 10.sp,
+        color = Color.White,
+
+
+        )
+
+
+
+
+
+
+
 val Typography.nobinosemiSmall: TextStyle
     @Composable
     get() = TextStyle(

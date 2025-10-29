@@ -15,8 +15,9 @@ import androidx.compose.ui.graphics.Color
 // 🎨 Define custom light mode colors
 val primaryLight = Color(0xFFFFC107)
 val onPrimaryLight = Color(0xFF2C3754)
-val primaryContainerLight = Color(0xFFC5062D)
-val onPrimaryContainerLight = Color(0xFF21005D)
+//val primaryContainerLight = Color(0xFFC5062D)
+val primaryContainerLight = Color(0xFFCDDC39)
+val onPrimaryContainerLight = Color(0xFFFFC107)
 val secondaryLight = Color(0xFF009688)
 val onSecondaryLight = Color(0xFFFFFFFF)
 val backgroundLight = Color(0xFFFFFBFE)
@@ -27,13 +28,20 @@ val onBackgroundLight = Color(0xFF4CAF50)
 
 
 // 🎨 Define custom dark mode colors
-val primaryDark = Color(0xFF0C0C0C)
-val onPrimaryDark = Color(0xFF381E72)
-val primaryContainerDark = Color(0xFF4F378B)
+val primaryDark = Color(0xFF111111)
+//val primaryDark = Color(0xFF0C0C0C)
+
+
+
+val onPrimaryDark = Color(0xFF00BCD4)
+val primaryContainerDark = Color(0xFFCDDC39)
 val onPrimaryContainerDark = Color(0xFFEADDFF)
 val secondaryDark = Color(0xFFCCC2DC)
-val onSecondaryDark = Color(0xFF332D41)
-val backgroundDark = Color(0xFF1C1B1F)
+val onSecondaryDark = Color(0xFF8BC34A)
+//val backgroundDark = Color(0xFF1C1B1F)
+val backgroundDark = Color(0xFF111111)
+
+
 val onBackgroundDark = Color(0xFFE6E1E5)
 
 
@@ -112,7 +120,14 @@ val ColorScheme.filterBackGround: Color
 
 
 
+val ColorScheme.imdbRating: Color
+    @Composable
+    get() = if (isSystemInDarkTheme()) Color(0xFFF5C518) else Color(0xFFF5C518)
 
 
+
+val ColorScheme.iconColor: Color
+    @Composable
+    get() = if (isSystemInDarkTheme()) Color(0x80FFFFFF) else Color(0x80FFFFFF)
 
 

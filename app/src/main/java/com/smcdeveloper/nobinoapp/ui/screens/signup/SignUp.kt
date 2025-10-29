@@ -17,6 +17,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,8 +40,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -111,8 +121,14 @@ fun LoginScreen(
     profileViewModel: ProfileViewModel,
     navController: NavHostController,
     dataStoreViewModel: DataStoreViewModel = hiltViewModel()
-) {
+)
+
+{
     // Main container
+    var isUserCheckedAgreement by remember { mutableStateOf(false) }
+
+
+
 
 
     Column(
@@ -181,7 +197,7 @@ fun LoginScreen(
             }
 
 
-            ShowInputForms(profileViewModel, dataStoreViewModel)
+            ShowInputForms(profileViewModel, dataStoreViewModel, isUserCheckedAgreement)
 
 
         }
@@ -197,55 +213,128 @@ fun LoginScreen(
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(16.dp)
         )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+        )
+        {
+            Checkbox(
+                checked = isUserCheckedAgreement,
+                onCheckedChange = {
+                    isUserCheckedAgreement = it
 
+
+                },
+                colors = CheckboxDefaults.colors(
+                    checkedColor = Color.Red,
+
+
+
+
+                )
+
+
+
+            )
+
+              Agreement()
+
+
+        }
 
     }
 
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(200.dp)
-        // .background(Color.Green)
 
-        ,
-
-
-        contentAlignment = Alignment.Center
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(200.dp),
+            // .background(Color.Green)
 
 
-    ) {
+            contentAlignment = Alignment.Center
 
-        Image(
-            painter = painterResource(id = R.drawable.nobino_logo_title_large), // Replace with your logo resource
-            contentDescription = null,
-            // tint = Color.Red,
-            // modifier = Modifier.size(64.dp)
+
         )
 
 
-    }
+        {
+
+            Image(
+                painter = painterResource(id = R.drawable.nobino_logo_title_large), // Replace with your logo resource
+                contentDescription = null,
+                // tint = Color.Red,
+                // modifier = Modifier.size(64.dp)
+            )
 
 
-    // Footer text
+        }
+
+
+       // Footer text
 
 }
 
 
+
+
+
+
 @Composable
-fun ShowInputForms(profileViewModel: ProfileViewModel, dataStoreViewModel: DataStoreViewModel) {
+fun Agreement()
+{
+    val annotatedString = buildAnnotatedString {
+        append("من ")
+        withLink(
+            LinkAnnotation.Url("https://nobino.ir/terms",
+
+            TextLinkStyles(style = SpanStyle(color = Color.White))
+
+        )
+        )
+        {
+            append(" شرایط ")
+
+        }
+        append("و ظوابط استفاده از نوبینو را می پذیرم")
+
+    }
+
+    Text(text = annotatedString,
+        color = Color.Gray,
+        style = MaterialTheme.typography.nobinoMedium
+
+
+
+    )
+
+
+
+
+
+}
+
+@Composable
+fun ShowInputForms(
+    profileViewModel: ProfileViewModel,
+    dataStoreViewModel: DataStoreViewModel,
+    isUserCheckedValidation: Boolean = false
+) {
 
 
     var isPhoneValid by remember { mutableStateOf(false) }
 
 
-    PhoneInputField(profileViewModel, dataStoreViewModel = dataStoreViewModel,
+    PhoneInputField(
+        profileViewModel = profileViewModel,
+        dataStoreViewModel = dataStoreViewModel,
 
         onPhoneDataChanged = {
 
-                isPhoneValid=it
+            isPhoneValid=it
 
-        }
+        },
+        isUserCheckedValidation = true
 
 
     )
@@ -268,7 +357,7 @@ fun ShowInputForms(profileViewModel: ProfileViewModel, dataStoreViewModel: DataS
 
         shape = MaterialTheme.roundedShape.medium,
 
-        enabled = isPhoneValid,
+        enabled = isPhoneValid && isUserCheckedValidation,
 
         modifier = Modifier
             .fillMaxWidth()
@@ -309,22 +398,31 @@ fun ShowInputForms(profileViewModel: ProfileViewModel, dataStoreViewModel: DataS
 fun validate(phoneNumber: String): Boolean = phoneNumber.length == 11
 
 
+
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PhoneInputField(
+    isUserCheckedValidation: Boolean = false,
     profileViewModel: ProfileViewModel,
     dataStoreViewModel: DataStoreViewModel,
     onPhoneDataChanged: (Boolean) -> Unit
 
-) {
+)
+{
     CompositionLocalProvider(LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
+
+        var isPhoneValid by remember { mutableStateOf(false) }
+
 
 
         OutlinedTextField(
+            enabled = isUserCheckedValidation,
 
             value = DigitHelper.digitByLocate(profileViewModel.inputPhoneState),
 
             keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number),
+
 
 
             onValueChange = { newValue ->
@@ -333,19 +431,28 @@ fun PhoneInputField(
 
 
 
-                ) { // ✅ Only digits, max 11
+                )
+                { // ✅ Only digits, max 11
 
-                    Log.d("phone","phone is: "+newValue)
+                    Log.d("phone", "phone is: " + newValue)
 
                     profileViewModel.inputPhoneState = newValue
                     dataStoreViewModel.saveUserPhone(newValue)
-                    onPhoneDataChanged(
-                        newValue.length == 11 && newValue.startsWith(
+                onPhoneDataChanged(
+                       newValue.length == 11 && newValue.startsWith(
                             DigitHelper.digitByLocate(
                                 "09"
                             )
                         )
                     )
+
+                    isPhoneValid=newValue.length == 11 && newValue.startsWith(
+                        DigitHelper.digitByLocate(
+                            "09"
+                        )
+                    )
+
+
 
                 }
 
@@ -380,8 +487,9 @@ fun PhoneInputField(
             singleLine = true,
             colors = TextFieldDefaults.colors(
                 focusedTextColor = Color.White,
-             //   containerColor = Color.Black,
-                focusedIndicatorColor = Color.Red,
+                //   containerColor = Color.Black,
+                focusedIndicatorColor =   if(isPhoneValid) Color.Green else Color.Red,
+
                 unfocusedIndicatorColor = Color.Gray
             ),
 
@@ -392,6 +500,6 @@ fun PhoneInputField(
 
 
     }
-
-
 }
+
+

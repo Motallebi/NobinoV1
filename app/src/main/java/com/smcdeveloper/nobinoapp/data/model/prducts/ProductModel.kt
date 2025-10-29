@@ -1,5 +1,7 @@
 package com.smcdeveloper.nobinoapp.data.model.prducts
 
+import com.google.gson.annotations.SerializedName
+
 data class ProductModel(
     val data: MovieInfo,
     val success: Boolean,
@@ -15,7 +17,7 @@ data class ProductModel(
         val id: Int,
         val images: List<Image>,
         val imdbCode: String,
-        val imdbRating: Double,
+        val imdbRating: Double=0.0,
         val longDescription: String,
         val name: String,
         val orderDate: Long,
@@ -31,13 +33,45 @@ data class ProductModel(
         val tags: List<Tag>,
         val translatedName: String,
         val updatedAt: Long,
-        val videos: List<Any>,
+        val videos: List<Video>,
         val videoLink: String,
         val bookmarked:Boolean
 
 
 
-    ) {
+    )
+
+
+
+
+
+
+    {
+
+
+        data class Video(
+            @SerializedName("createdAt")
+            val createdAt: Double?=null,
+            @SerializedName("duration")
+            val duration: Int?=0,
+            @SerializedName("id")
+            val id: Int?=0,
+            @SerializedName("resolution")
+            val resolution: String?=null,
+            @SerializedName("src")
+            val src: String?=null,
+            @SerializedName("type")
+            val type: String?=null
+        )
+
+
+
+
+
+
+
+
+
         data class Actor(
             val createdAt: Long,
             val description: String,

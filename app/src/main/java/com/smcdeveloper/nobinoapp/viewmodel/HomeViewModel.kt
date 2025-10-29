@@ -13,6 +13,7 @@ import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
 import com.smcdeveloper.nobinoapp.data.model.prducts.SpecialBanner
 import com.smcdeveloper.nobinoapp.data.model.search.Countries
 import com.smcdeveloper.nobinoapp.data.model.sliders.Slider
+import com.smcdeveloper.nobinoapp.data.model.sliders.SliderMain
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.data.repository.HomeRepository
 import com.smcdeveloper.nobinoapp.data.source.ProductBySpecialCategoryDataSource
@@ -85,6 +86,12 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
     private val _product = MutableStateFlow<NetworkResult<SpecialBanner>>(NetworkResult.Loading())
     val product: StateFlow<NetworkResult<SpecialBanner>> get() = _product
+
+    private val _bannerData = MutableStateFlow<NetworkResult<SliderMain>>(NetworkResult.Loading())
+    val bannerData: StateFlow<NetworkResult<SliderMain>> get() = _bannerData
+
+
+
 
     private val _relatedProducts =
         MutableStateFlow<NetworkResult<MovieResult>>(NetworkResult.Loading())
@@ -468,7 +475,15 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
                 // If product is fetched successfully, fetch related products using productId
                 if (productResponse is NetworkResult.Success) {
+
+
+
+
+
+
+
                     _product.emit(productResponse)
+
 
                     val id = productResponse.data?.bannerData?.get(0)?.product?.id
 
@@ -530,6 +545,42 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
     }
 
 
+    fun fetchSpecialBannerData()
+    {
+
+        viewModelScope.launch {
+
+            _bannerData.value= NetworkResult.Loading()
+            try{
+
+                val data = repository.getMainPageBanner()
+
+
+                Log.d("ProductViewModel1", "response banner data "+data.data.toString())
+
+                _bannerData.value= data
+
+            }
+            catch(e:Exception) {
+                _bannerData.value= NetworkResult.Error(e.message.toString(),  )
+
+            }
+
+
+
+
+        }
+
+
+
+
+
+
+
+
+    }
+
+
 
 
 
@@ -579,6 +630,9 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
                 // If product is fetched successfully, fetch related products using productId
                 if (productResponse is NetworkResult.Success && productResponse.data?.bannerData?.size!=0 ) {
+                    Log.d("ProductViewModel", "response banner "+productResponse.data?.bannerData.toString())
+
+
                     _product.emit(productResponse)
 
                     val id = productResponse.data?.bannerData?.get(0)?.product?.id
