@@ -314,9 +314,32 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
           //  val otpRoute = "${Screen.OtpValidation.route}/{refNumber}?name={name}&username={username}&avatarId={avatarId}"
           //  route = Screen.OtpValidation.route +"/{refNumber}?name={name}?username={username}&avatarId={avatarId}",
 
-            route = "${Screen.OtpValidation.route}/{refNumber}?name={name}&username={username}&avatarId={avatarId}&selectedAge={selectedAge}",
+            route = "${Screen.OtpValidation.route}/{mode}/{refNumber}?profileId={profileId}&name={name}&username={username}&avatarId={avatarId}&selectedAge={selectedAge}",
+
+
+
+
+
 
             arguments = listOf(
+
+                navArgument("mode")
+                {
+                    type = NavType.StringType
+                },
+                navArgument("profileId")
+                {
+                    type = NavType.IntType
+                    defaultValue=1
+
+
+
+    },
+
+
+
+
+
                 navArgument("refNumber")
             {
                 type = NavType.StringType
@@ -361,16 +384,21 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
         {
             backStackEntry->
 
+            val mode = backStackEntry.arguments?.getString("mode") ?: ""
             val refNumber = backStackEntry.arguments?.getString("refNumber") ?: ""
             val name = backStackEntry.arguments?.getString("name") ?: ""
             val selectedAge = backStackEntry.arguments?.getString("selectedAge") ?: ""
+            val profileId = backStackEntry.arguments?.getInt("profileId") ?: 1
+
             OtpValidationScreen(
+                mode = mode,
                 navController = navController,
                 refNumber = refNumber,
                 name= name,
                 username= backStackEntry.arguments?.getString("username").toString(),
                 avatarId =  backStackEntry.arguments?.getInt("avatarId") ?: 1,
                 loginViewModel = loginViewModel,
+                profileId = profileId,
 
                 selectedAge = selectedAge
 

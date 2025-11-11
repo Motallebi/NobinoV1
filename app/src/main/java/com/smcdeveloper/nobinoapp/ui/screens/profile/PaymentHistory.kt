@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.*
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusModifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.motionEventSpy
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -31,8 +33,13 @@ import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import com.smcdeveloper.nobinoapp.data.model.payment.PaymentHistory
+import com.smcdeveloper.nobinoapp.ui.theme.ageSelectedButton
 import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.ProfileViewModel
+import com.smcdeveloper.nobinoapp.R
+import com.smcdeveloper.nobinoapp.ui.theme.roundedShape
+import com.smcdeveloper.nobinoapp.ui.theme.tablecell
+
 
 @Composable
 fun PaymentHistoryPage(navController: NavHostController,
@@ -296,106 +303,241 @@ fun PaymentHistory(payment:PaymentHistory.PaymentHistoryData.Payment)
 fun UserTable(viewModel: ProfileViewModel) {
     val lazyPagingItems = viewModel.paymentHistoryData.collectAsLazyPagingItems()
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(
+        modifier = Modifier.fillMaxSize()
+            .padding(top=32.dp,start = 24.dp,end = 24.dp, bottom = 32.dp)
+            .background(
+                color = MaterialTheme.colorScheme.ageSelectedButton,
+                shape = MaterialTheme.shapes.medium
+
+            )
+          //  .background(color = Color.Gray)
+            .border(width = 1.dp, color = Color.Gray, shape = MaterialTheme.shapes.medium)
+            .padding(16.dp)
+         //  .border(width = 1.dp, color = Color.Gray, shape = MaterialTheme.shapes.medium)
+
+    )
+
+
+
+
+
+     {
 
         // Header Row
-        Row(
+      /*  Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color.DarkGray)
+                .background(MaterialTheme.colorScheme.ageSelectedButton)
                 .padding(8.dp)
-        ) {
-            TableCell("ID", true, modifier = Modifier
+        )
+        {
+            TableCell(
+                stringResource(id = R.string.subscriptionType), true, modifier = Modifier
                 .weight(1f))
-            TableCell("Name", true,
+            VerticalDivider(
+                thickness = 1.dp, color = MaterialTheme.colorScheme.tablecell,
+                modifier = Modifier.height(70.dp))
+
+
+            TableCell(stringResource(id = R.string.startDay), true,
+                modifier = Modifier
+                    .weight(1f))
+            VerticalDivider(
+                thickness = 1.dp, color = MaterialTheme.colorScheme.tablecell,
+                modifier = Modifier.height(70.dp))
+
+
+            TableCell(stringResource(R.string.amount), true,
+                modifier = Modifier
+                    .weight(1f))
+            VerticalDivider(
+                thickness = 1.dp, color = MaterialTheme.colorScheme.tablecell,
+                modifier = Modifier.height(70.dp))
+
+
+            TableCell(stringResource(R.string.subscriptionStatus), true,
                 modifier = Modifier
                     .weight(1f))
 
 
-            TableCell("Age", true,
-                modifier = Modifier
-                    .weight(1f))
-
-
-            TableCell("Country", true,
-                modifier = Modifier
-                    .weight(1f))
-
-        }
+        }*/
 
         LazyColumn(
-            modifier = Modifier.fillMaxSize()
-        ) {
-            items(lazyPagingItems.itemCount) { index ->
-                val payment = lazyPagingItems[index]
-                if (payment != null) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(Color.LightGray)
-                            .padding(8.dp)
-                    ) {
-                        TableCell(payment.description ?: "NOT SUCCESS", modifier = Modifier
+            modifier = Modifier.wrapContentSize()
+                .background(MaterialTheme.colorScheme.ageSelectedButton,
+                    shape = MaterialTheme.roundedShape.medium
+
+
+                )
+              /*  .border(width = 1.dp, color = Color.Yellow,
+                    shape = MaterialTheme.shapes.medium
+                )*/
+                .padding(8.dp)
+
+        )
+        {
+
+
+            item {
+
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp)
+                        .background(MaterialTheme.colorScheme.ageSelectedButton)
+                        .padding(horizontal = 8.dp)
+                )
+                {
+
+
+                    TableCell(
+                        stringResource(id = R.string.subscriptionType), true, modifier = Modifier
                             .weight(1f)
-                            .height(50.dp)
-
-                        )
-                        VerticalDivider(
-                            thickness = 1.dp, color = Color.Gray,
-                            modifier = Modifier.height(50.dp)
-
-
-                        )
-                        TableCell(payment.price.toString(),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(50.dp)
-                                .align(Alignment.CenterVertically)
+                    )
+                    VerticalDivider(
+                        thickness = 1.dp, color = MaterialTheme.colorScheme.tablecell,
+                        modifier = Modifier.height(70.dp)
+                    )
 
 
-                        )
+                    TableCell(
+                        stringResource(id = R.string.startDay), true,
+                        modifier = Modifier
+                            .weight(1f)
+                    )
+                    VerticalDivider(
+                        thickness = 1.dp, color = MaterialTheme.colorScheme.tablecell,
+                        modifier = Modifier.height(70.dp)
+                    )
 
 
-                        VerticalDivider(
-                            thickness = 1.dp, color = Color.Gray,
-                            modifier = Modifier.height(50.dp)
+                    TableCell(
+                        stringResource(R.string.amount), true,
+                        modifier = Modifier
+                            .weight(1f)
+                    )
+                    VerticalDivider(
+                        thickness = 1.dp, color = MaterialTheme.colorScheme.tablecell,
+                        modifier = Modifier.height(70.dp)
+                    )
 
 
-                        )
+                    TableCell(
+                        stringResource(R.string.subscriptionStatus), true,
+                        modifier = Modifier
+                            .weight(1f)
+                    )
 
 
-
-                        TableCell(payment.status.toString(),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(50.dp)
-
-                        )
-
-                        VerticalDivider(
-                            thickness = 1.dp, color = Color.Gray,
-                            modifier = Modifier.height(50.dp)
-
-
-                        )
-
-                        TableCell(payment.createdAt.toString(),
-
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(50.dp)
-
-                        )
-
-
-                    }
                 }
                 HorizontalDivider(
-                    thickness = 2.dp, color = Color.Gray
+                    thickness = 2.dp, color = Color.Gray,
+                      modifier = Modifier.padding(horizontal = 8.dp)
+
 
                 )
 
+
+
             }
+
+
+                    items(lazyPagingItems.itemCount) { index ->
+                        val payment = lazyPagingItems[index]
+                        if (payment != null) {
+
+
+                              //  .padding(horizontal = 8.dp))
+
+
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 8.dp)
+                                        .background(color = MaterialTheme.colorScheme.ageSelectedButton)
+                                        //  .border(width = 1.dp, color = Color.Gray)
+                                        .padding(horizontal = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    //horizontalArrangement = Arrangement.SpaceBetween
+                                )
+                                {
+                                    TableCell(
+                                        payment.description ?: "NOT SUCCESS", modifier = Modifier
+
+                                            .weight(1f)
+                                            .height(50.dp)
+
+                                    )
+                                    VerticalDivider(
+                                        thickness = 1.dp,
+                                        color = MaterialTheme.colorScheme.tablecell,
+                                        modifier = Modifier.height(70.dp)
+
+
+                                    )
+                                    TableCell(
+                                        payment.price.toString(),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(50.dp)
+                                            .align(Alignment.CenterVertically)
+
+
+                                    )
+
+
+                                    VerticalDivider(
+                                        thickness = 1.dp,
+                                        color = MaterialTheme.colorScheme.tablecell,
+                                        modifier = Modifier.height(70.dp)
+
+
+                                    )
+
+
+
+                                    TableCell(
+                                        payment.status.toString(),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(50.dp)
+
+                                    )
+
+                                    VerticalDivider(
+                                        thickness = 1.dp,
+                                        color = MaterialTheme.colorScheme.tablecell,
+                                        modifier = Modifier.height(70.dp)
+
+
+                                    )
+
+                                    TableCell(
+                                        payment.createdAt.toString(),
+
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(50.dp)
+
+                                    )
+
+
+                                }
+
+                        if(index<lazyPagingItems.itemCount-1)
+                        HorizontalDivider(
+                       thickness = 2.dp, color = Color.Gray,
+                                 modifier = Modifier.padding(horizontal = 8.dp)
+
+
+                )
+
+                        }
+                    }
+
+
 
             // Show loading at the bottom
             lazyPagingItems.apply {
@@ -437,7 +579,7 @@ fun TableCell(text: String?, isHeader: Boolean = false,modifier: Modifier) {
 
                 .padding(4.dp),
             fontWeight = if (isHeader) FontWeight.Bold else FontWeight.Normal,
-            color = if (isHeader) Color.White else Color.Black,
+            color = if (isHeader) Color.White else MaterialTheme.colorScheme.tablecell,
             textAlign = TextAlign.Center
         )
     }

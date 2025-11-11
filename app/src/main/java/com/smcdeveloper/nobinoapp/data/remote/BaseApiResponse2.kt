@@ -32,21 +32,26 @@ abstract class BaseApiResponse2 {
                         )
                         //  return@withContext NetworkResult.Error(message = "",response.errorBody())
                     }
-                } else {
+                }
+                else {
+                    Log.d("SAFE_API_CALL1", "API call Not Successful. Response: ${response.errorBody().toString()}")
+
+
+
                     when (response.code()) {
                         401 -> return@withContext NetworkResult.Error(
-                            message = "Code: ${response.code()}, Message: ${response.message()}",
+                            message = "Code: ${response.code()}, Message: ${response.message()} ${response.errorBody()}",
                             code = response.code()
                         )
 
                         402 -> return@withContext NetworkResult.Error(
-                            message = "Code: ${response.code()}, Message: ${response.message()}",
+                            message = "Code: ${response.code()}, Message: ${response.message()} ${response.errorBody()} }",
                             code = response.code()
                         )
 
                         else -> {
                             return@withContext NetworkResult.Error(
-                                message = "Code: ${response.code()}, Message: ${response.message()}",
+                                message = "Code: ${response.code()}, Message: ${response.message()} ${response.errorBody()}",
                                 code = response.code()
                             )
 

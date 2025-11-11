@@ -56,7 +56,7 @@ sealed class Screen(val route: String) {
     {
 
         fun withArgs(refNumber: String="",name: String="test1",username: String="test2",avatarId: Int=1): String {
-            return "Otp_Validation_Screen/$refNumber?name=$name&username=$username&avatarId=$avatarId"
+            return "Otp_Validation_Screen/mode/$refNumber?name=$name&username=$username&avatarId=$avatarId"
         }
 
 

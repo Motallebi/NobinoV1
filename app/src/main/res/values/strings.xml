@@ -27,6 +27,10 @@
     <string name="audio_tarcks">انتخاب صوت</string>
     <string name="select_speed">سرعت پخش</string>
     <string name="reminding_time_string">مانده تا دریافت مجدد کد</string>
+    <string name="subscriptionType">نوع اشتراک</string>
+    <string name="startDay">تاریخ شروع</string>
+    <string name="amount">مبلغ</string>
+    <string name="subscriptionStatus">وضعیت</string>
 
 
 

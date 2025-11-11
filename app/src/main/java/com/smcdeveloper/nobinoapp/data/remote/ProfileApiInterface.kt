@@ -18,6 +18,7 @@ import com.smcdeveloper.nobinoapp.data.model.profile.UpdateUserProfileRequest
 import com.smcdeveloper.nobinoapp.data.model.profile.UserInfo
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.Field
 import retrofit2.http.FormUrlEncoded
 import retrofit2.http.GET
@@ -273,6 +274,14 @@ interface ProfileApiInterface {
 
 
         ) :Response<List<ActiveUserProfile>>
+
+
+
+    @DELETE("/api/profile/{id}")
+    suspend fun deleteUserProfile(
+      @Path("id") id: Int,
+
+    ):Response<Unit>
 
 
 

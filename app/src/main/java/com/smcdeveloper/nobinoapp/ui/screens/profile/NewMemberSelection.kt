@@ -55,7 +55,10 @@ import com.smcdeveloper.nobinoapp.data.model.avatar.Avatar
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.navigation.Screen
 import com.smcdeveloper.nobinoapp.ui.component.NobinoMainTitleHeader
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoSmall
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoSmall_12
 import com.smcdeveloper.nobinoapp.util.AES
+import com.smcdeveloper.nobinoapp.viewmodel.ProfileAvatarViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.ProfileViewModel
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
@@ -76,6 +79,9 @@ fun ProfilePictureSelectionPage(
 
 
 {
+   val profileAvatarViewModel: ProfileAvatarViewModel=hiltViewModel()
+    val state by profileAvatarViewModel.uiState.collectAsState()
+
 
     Log.d("ProfilePictureSelectionPage", "ProfilePictureSelectionPage: $name $selectedAge")
 
@@ -113,7 +119,7 @@ fun ProfilePictureSelectionPage(
 
     Column(modifier = Modifier.fillMaxSize()
 
-       .background(Color.Green)
+     //  .background(Color.Green)
     )
 
     {
@@ -123,6 +129,9 @@ fun ProfilePictureSelectionPage(
       //  TestHeavyTaskScreen(base64Svg)
 
        ShowContent(
+           state= state,
+           onAvatarClicked = profileAvatarViewModel::activeAvatarClicked,
+
            viewModel = viewModel ,
            navController = navController,
            name=name,
@@ -243,7 +252,7 @@ fun ProfilePictureSelectionPage(
 
 
 
-          viewModel.getAvatars()
+        //  viewModel.getAvatars()
 
 
 
@@ -404,12 +413,14 @@ fun Base64SvgImage(base64Svg: String,isSelected:Boolean =false) {
         .build()
 
     AsyncImage(
+        alpha = if(isSelected) 1f else 0.5f,
         model = imageRequest,
         contentDescription = "SVG Image",
         modifier = Modifier.clip(CircleShape
         )
-            .border(width = 5.dp, shape = CircleShape, color = if(isSelected) Color.Red else Color.Gray)
-            .size(96.dp),
+           // .border(width = 5.dp, shape = CircleShape, color = if(isSelected) Color.Red else Color.Gray)
+            .size(
+                width = 48.dp, height = 64.dp),
         clipToBounds = true,
         contentScale = ContentScale.FillBounds,
 
@@ -508,7 +519,7 @@ fun DisplaySvgScreen1() {
 fun PreviewDisplaySvgScreen() {
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
-            DisplaySvgScreen()
+          //  DisplaySvgScreen()
         }
     }
 }
@@ -547,7 +558,7 @@ fun MakeNewUserProfile(viewModel: ProfileViewModel,navController: NavHostControl
 
                // viewModel.initiateProfileCreation(auth = "Bearer $USER_TOKEN", name = "mas1", username = "mas2")
               //  viewModel.setProfileData(name = "mass1", username = "mas2")
-                navController.navigate(Screen.OtpValidation.route+ "/SubProfile?name=mas?username?test")
+                navController.navigate(Screen.OtpValidation.route+ "/SubProfile/SubProfile?name=mas?username?test")
 
 
 
@@ -583,6 +594,8 @@ fun MakeNewUserProfile(viewModel: ProfileViewModel,navController: NavHostControl
 
 @Composable
 fun ShowContent(
+    state: UserAvatarUiState,
+    onAvatarClicked:(Int)->Unit,
     viewModel: ProfileViewModel,
     navController: NavHostController,
     name: String,
@@ -603,10 +616,10 @@ fun ShowContent(
         android.R.drawable.ic_menu_mylocation
     )
 
-    var selectedAvatar = remember { mutableStateOf<Int?>(null) }
-    val avatar by viewModel.avatar.collectAsState()
-    val profileState by viewModel.profileState.collectAsState()
-    val otp = viewModel.otpCode.value
+  //  var selectedAvatar = remember { mutableStateOf<Int?>(null) }
+   // val avatar by viewModel.avatar.collectAsState()
+   // val profileState by viewModel.profileState.collectAsState()
+   // val otp = viewModel.otpCode.value
 
     //var selectedImage by remember { mutableStateOf<Int?>(null) }
 
@@ -614,18 +627,18 @@ fun ShowContent(
     LaunchedEffect(Unit) {
 
 
-        viewModel.getAvatars()
+      //  viewModel.getAvatars()
 
 
     }
 
 
 
-      when(avatar)
-      {
+      /*when(avatar) {
           is NetworkResult.Error -> {}
           is NetworkResult.Loading -> {}
-          is NetworkResult.Success -> {
+          is NetworkResult.Success -> {}
+      }*/
 
 
               Column(
@@ -654,19 +667,15 @@ fun ShowContent(
 
               {
 
-                  NobinoMainTitleHeader("",navController,modifier = Modifier.fillMaxWidth())
+                  NobinoMainTitleHeader("ایجاد عضو جدید",navController,modifier = Modifier.fillMaxWidth())
                   // Instruction Text
                   Text(
                       text = "لطفا تصویری برای پروفایل خود انتخاب کنید",
-                      style = TextStyle(
-                          fontSize = 18.sp,
-                          fontWeight = FontWeight.Bold,
-                          color = Color.Black
-                      ),
-                      textAlign = TextAlign.Center
+                      style = androidx.compose.material3.MaterialTheme.typography.nobinoSmall,
+                     // textAlign = TextAlign.Center
                   )
 
-                  Spacer(modifier = Modifier.height(16.dp))
+              //    Spacer(modifier = Modifier.height(16.dp))
 
                   // Avatar Grid
                   Box(
@@ -695,17 +704,22 @@ fun ShowContent(
                           {
 
                               items(
-                                  avatar.data?.avatarData!!,
+                                  state.avatarList,
+                                  //avatar.data?.avatarData!!,
+
 
                                   itemContent = { avatar->
 
-                                      AvatarItem(avatar!!,
+                                      AvatarItem(avatar,
 
 
 
                                           onClick =  {
 
-                                                  clickedId -> selectedAvatar.value = clickedId
+                                                  avatarId ->
+                                                //  selectedAvatar.value = clickedId
+                                                  onAvatarClicked(avatarId)
+
 
 
                                            //   it*5
@@ -717,7 +731,8 @@ fun ShowContent(
 
                                           },
 
-                                                  isSelected = selectedAvatar.value==avatar.id,
+                                                  isSelected = state.avatarId==avatar.id,
+                                                   //   if(state.avatarId==7) false else state.avatarId==avatar.id,
 
                                           )
 
@@ -751,7 +766,7 @@ fun ShowContent(
 
                                 (
                                       navController.navigate(
-                                          "${Screen.OtpValidation.route}/SubProfile?name=$name&username=avatar&avatarId=2&selectedAge=$selectedAge")
+                                          "${Screen.OtpValidation.route}/SubProfile/SubProfile?name=$name&username=avatar&avatarId=${state.avatarId}&selectedAge=$selectedAge")
 
 
 
@@ -791,7 +806,7 @@ fun ShowContent(
 
 
 
-                          Button(modifier = Modifier.fillMaxWidth(),
+                     /*     Button(modifier = Modifier.fillMaxWidth(),
                               onClick = {
                                   Log.d("subProfile","subProfile")
 
@@ -804,7 +819,7 @@ fun ShowContent(
                                       // viewModel.initiateProfileCreation(auth = "Bearer $USER_TOKEN", name = "mas1", username = "mas2")
                                       //  viewModel.setProfileData(name = "mass1", username = "mas2")
                                    //   navController.navigate(Screen.OtpValidation.route+"/SubProfile?name=mas?username?avatar&avatarId=4")
-                                      navController.navigate("${Screen.OtpValidation.route}/SubProfile?name=mas1g&username=avatar&avatarId=2")
+                                      navController.navigate("${Screen.OtpValidation.route}/SubProfile/SubProfile?name=mas1g&username=avatar&avatarId=2")
 
 
 
@@ -836,7 +851,7 @@ fun ShowContent(
 
 
 
-                          }
+                          }*/
 
 
                       }
@@ -899,8 +914,11 @@ fun ShowContent(
 
 
 
-          }
-      }
+
+
+
+
+
 
 
 
@@ -1072,16 +1090,16 @@ suspend fun performHeavyTask(image:String): ImageBitmap? {
 @Composable
 fun AvatarItem(avatar: Avatar.AvatarData, onClick: (Int) -> Unit,isSelected: Boolean=false) {
 
-    var selectedImage by remember { mutableStateOf<Int?>(null) }
+  //  var selectedImage by remember { mutableStateOf<Int?>(null) }
 
 
 
-
+/*
     var  isSelected1 by remember {
 
         mutableStateOf(false)
 
-    }
+    }*/
 
 
 
@@ -1092,7 +1110,7 @@ fun AvatarItem(avatar: Avatar.AvatarData, onClick: (Int) -> Unit,isSelected: Boo
 
     Box(
         modifier = Modifier
-           .size(96.dp)
+           .size(width = 48.dp, height = 96.dp)
 
             .clickable(onClick =
 
@@ -1106,12 +1124,8 @@ fun AvatarItem(avatar: Avatar.AvatarData, onClick: (Int) -> Unit,isSelected: Boo
 
 
 
-                avatar.id?.let {
-                    onClick(it)
+                onClick(avatar.id)
 
-
-
-                }
 
 
 

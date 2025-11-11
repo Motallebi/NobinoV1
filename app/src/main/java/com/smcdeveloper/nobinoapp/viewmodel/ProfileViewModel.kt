@@ -17,13 +17,20 @@ import com.smcdeveloper.nobinoapp.data.model.payment.PaymentResponse
 import com.smcdeveloper.nobinoapp.data.model.profile.ActiveUserProfile
 import com.smcdeveloper.nobinoapp.data.model.profile.LoginResponse
 import com.smcdeveloper.nobinoapp.data.model.profile.NewUserProfileRequest
+import com.smcdeveloper.nobinoapp.data.model.profile.ProfileActivationRequest
 import com.smcdeveloper.nobinoapp.data.model.profile.ProfileResponse
 import com.smcdeveloper.nobinoapp.data.model.profile.UpdateUserProfileRequest
 import com.smcdeveloper.nobinoapp.data.model.profile.UserInfo
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.data.repository.ProfileRepository
+import com.smcdeveloper.nobinoapp.ui.screens.profile.EditProfileScreenState
+import com.smcdeveloper.nobinoapp.ui.screens.profile.EditingField
+
 import com.smcdeveloper.nobinoapp.ui.screens.profile.ProfileScreenState
+import com.smcdeveloper.nobinoapp.ui.screens.profile.ProfileUiState
+import com.smcdeveloper.nobinoapp.ui.screens.profile.UserInformation
 import com.smcdeveloper.nobinoapp.ui.screens.profile.ValidationStatus
+import com.smcdeveloper.nobinoapp.util.Constants.DEFAULT_REQUEST_ID
 import com.smcdeveloper.nobinoapp.util.DigitHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -32,22 +39,24 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
 import javax.inject.Inject
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
-    private val repository: ProfileRepository
+    private val repository: ProfileRepository,
+    private val dataStoreViewModel: DataStoreViewModel
 
 
-
-):ViewModel() {
+) : ViewModel() {
 
 
     //Shared View Model
@@ -62,41 +71,22 @@ class ProfileViewModel @Inject constructor(
 
     private val _requestId = mutableStateOf<String?>(null)
     val requestId: State<String?> = _requestId
-    var status by  mutableStateOf<ValidationStatus>(ValidationStatus.Default)
+    var status by mutableStateOf<ValidationStatus>(ValidationStatus.Default)
 
     private var _userEmail = MutableStateFlow("")
-    private val userEmail:StateFlow<String> =_userEmail.asStateFlow()
+    private val userEmail: StateFlow<String> = _userEmail.asStateFlow()
 
 
-
-
-
-
-
-
-
-
-
-
-    private val _profileState = MutableStateFlow<NetworkResult<ProfileResponse>>(NetworkResult.Loading())
+    private val _profileState =
+        MutableStateFlow<NetworkResult<ProfileResponse>>(NetworkResult.Loading())
     val profileState: StateFlow<NetworkResult<ProfileResponse>> = _profileState
 
 
 //// PaymentHistoryFlow
 
-    private val _paymentHistoryData = MutableStateFlow<PagingData<PaymentHistory.PaymentHistoryData.Payment>>(PagingData.empty())
+    private val _paymentHistoryData =
+        MutableStateFlow<PagingData<PaymentHistory.PaymentHistoryData.Payment>>(PagingData.empty())
     val paymentHistoryData = _paymentHistoryData
-
-
-
-
-
-
-
-
-
-
-
 
 
     private val _currentState = MutableStateFlow(
@@ -116,41 +106,38 @@ class ProfileViewModel @Inject constructor(
 
 
     val _avatar = MutableStateFlow<NetworkResult<Avatar>>(NetworkResult.Loading())
-    val avatar : StateFlow<NetworkResult<Avatar>> get() = _avatar.asStateFlow()
+    val avatar: StateFlow<NetworkResult<Avatar>> get() = _avatar.asStateFlow()
 
 
     private val _imageBitmaps = MutableStateFlow<List<ImageBitmap>>(emptyList())
     val imageBitmaps: StateFlow<List<ImageBitmap>> = _imageBitmaps
 
 
-    val _activeUserProfile = MutableStateFlow<NetworkResult<List<ActiveUserProfile>>>(NetworkResult.Loading())
-    val activeUserProfile : StateFlow<NetworkResult<List<ActiveUserProfile>>> get() = _activeUserProfile.asStateFlow()
+    val _activeUserProfile =
+        MutableStateFlow<NetworkResult<List<ActiveUserProfile>>>(NetworkResult.Loading())
+    val activeUserProfile: StateFlow<NetworkResult<List<ActiveUserProfile>>> get() = _activeUserProfile.asStateFlow()
+
+    private val _uiState = MutableStateFlow(
+        ProfileUiState(
+            activeProfileId = dataStoreViewModel.getUserCurrentProfileId().toInt(),
+            profileList = emptyList(),
+            enableAddNewProfile = false,
+            isProfileEnabled = false
 
 
+        )
+    )
+
+    // Initial state
+    val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
 
 
-
-
-
-
-
-
-
-
-
-
-  //  private val _userProfile = MutableStateFlow<UserInfo?>(null)
-  //  val userProfile: StateFlow<UserInfo?> = _userProfile
+    //  private val _userProfile = MutableStateFlow<UserInfo?>(null)
+    //  val userProfile: StateFlow<UserInfo?> = _userProfile
 
 
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading
-
-
-
-
-
-
 
 
     private val _userProfile = MutableStateFlow<NetworkResult<UserInfo>>(NetworkResult.Loading())
@@ -160,12 +147,17 @@ class ProfileViewModel @Inject constructor(
 
 
 
-    private val _message = MutableStateFlow<String?>(null)
-    val message: StateFlow<String?> = _message
 
 
 
 
+
+    //  private val _message = MutableStateFlow<String?>(null)
+    //  val message: StateFlow<String?> = _message
+    private val _message = MutableSharedFlow<String>()
+
+    val message: SharedFlow<String?> get() = _message.asSharedFlow()
+    // val message: SharedFlow<String?> =_message
 
 
     // Store profile details needed to complete creation
@@ -175,23 +167,35 @@ class ProfileViewModel @Inject constructor(
     private val _age = mutableStateOf("")
 
 
-     var _name1 = mutableStateOf("")
-     var _username1 = mutableStateOf("")
+    var _name1 = mutableStateOf("")
+    var _username1 = mutableStateOf("")
 
 
     init {
+
+        viewModelScope.launch {
+            dataStoreViewModel.userLoginStatusFlow.collect { isEnabled ->
+                _uiState.update { it.copy(isProfileEnabled = isEnabled) }
+            }
+        }
+
+
+
+
+
+       // getUserProfile()
         Log.d("Profile", "ViewModel created")
-        Log.d("profile", "initialize State.... name is ${_name.value} username is ${_username.value}")
-
-
+        Log.d(
+            "profile",
+            "initialize State.... name is ${_name.value} username is ${_username.value}"
+        )
 
 
     }
 
 
-
-/// using ValidationFlow
-private val _validationStatus = MutableStateFlow<ValidationStatus>(ValidationStatus.Default)
+    /// using ValidationFlow
+    private val _validationStatus = MutableStateFlow<ValidationStatus>(ValidationStatus.Default)
     val validationStatus: StateFlow<ValidationStatus> = _validationStatus
 
     fun setError() {
@@ -209,72 +213,48 @@ private val _validationStatus = MutableStateFlow<ValidationStatus>(ValidationSta
     val validationEvents = _validationEvents.asSharedFlow()
 
 
-
     //Clear message
-    fun clearMessage(){
-        _message.value = null
+    suspend fun clearMessage() {
+
+        _message.emit("")
     }
 
 
+    fun selectProfileId(profileId: Int) {
+        _uiState.update { it.copy(activeProfileId = profileId) }
 
 
-
-
-
-
-
-
+    }
 
 
     fun triggerError() {
         viewModelScope.launch {
 
 
-                _validationEvents.emit(ValidationStatus.Error)
-                _validationStatus.emit(ValidationStatus.Error)
-                 Log.d("valid","Status is Error")
+            _validationEvents.emit(ValidationStatus.Error)
+            _validationStatus.emit(ValidationStatus.Error)
+            Log.d("valid", "Status is Error")
 
             delay(1000)
             _validationEvents.emit(ValidationStatus.Default)
             _validationStatus.emit(ValidationStatus.Default)
-            Log.d("valid","Status is Default")
+            Log.d("valid", "Status is Default")
         }
     }
 
 
-
-
-
-
-    fun setProfileData(name: String, username: String,avatarId:Int,age: String) {
-       Log.d("profile","set profile......")
+    fun setProfileData(name: String, username: String, avatarId: Int, age: String) {
+        Log.d("profile", "set profile......")
         _name.value = name
         _username.value = username
-        _avatarId.value=avatarId
-        _age.value=age
+        _avatarId.value = avatarId
+        _age.value = age
 
-        Log.d("profile", "initialize State.... name is ${_name.value} username is ${_username.value}")
+        Log.d(
+            "profile",
+            "initialize State.... name is ${_name.value} username is ${_username.value}"
+        )
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
     //  var currentState: ProfileScreenState = ProfileScreenState.LOGIN_STATE
@@ -287,74 +267,53 @@ private val _validationStatus = MutableStateFlow<ValidationStatus>(ValidationSta
     }
 
 
-
-
-
-
     fun setOtpCode(code: String) {
         _otpCode.value = code
     }
 
 
-
-
-
-    fun getAvatars()
-    {
+    fun getAvatars() {
         viewModelScope.launch {
 
-            try{
+            try {
 
-           _isLoading.value=true
+                _isLoading.value = true
 
-           val result= repository.getAvatars()
-            _avatar.value=result
-
-
+                val result = repository.getAvatars()
+                _avatar.value = result
 
 
-
-
-
-
-
-                  }
-        catch (e: Exception) {
-        // Handle error as needed.
-        e.printStackTrace()
-    }
-
-
+            } catch (e: Exception) {
+                // Handle error as needed.
+                e.printStackTrace()
+            }
 
 
         }
 
-        _isLoading.value=false
-
-
-
-
-
-
+        _isLoading.value = false
 
 
     }
 
 
-
-    fun makeNewProfile(auth: String,profileRequest2: NewUserProfileRequest,otp:String,name:String,username:String)
-    {
+    fun makeNewProfile(
+        auth: String,
+        profileRequest2: NewUserProfileRequest,
+        otp: String,
+        name: String,
+        username: String
+    ) {
         viewModelScope.launch {
 
-           var profileRequest = NewUserProfileRequest(
-               step = 0,
-               age ="AGE_3_TO_10"
-
+            var profileRequest = NewUserProfileRequest(
+                step = 0,
+                age = "AGE_3_TO_10"
 
 
             )
 
-            val data1 = async { repository.makeNewProfile(auth,profileRequest) }
+            val data1 = async { repository.makeNewProfile(auth, profileRequest) }
 
             profileRequest = NewUserProfileRequest(
 
@@ -363,13 +322,10 @@ private val _validationStatus = MutableStateFlow<ValidationStatus>(ValidationSta
                 otpCode = otpCode.value
 
 
-
-
-
             )
 
 
-            val data2 = async { repository.makeNewProfile(auth,profileRequest) }
+            val data2 = async { repository.makeNewProfile(auth, profileRequest) }
 
             profileRequest = NewUserProfileRequest(
 
@@ -380,155 +336,23 @@ private val _validationStatus = MutableStateFlow<ValidationStatus>(ValidationSta
                 username = username
 
 
-
-
-
-
             )
 
 
-            val response =  async { repository.makeNewProfile(auth,profileRequest) }
+            val response = async { repository.makeNewProfile(auth, profileRequest) }
 
             val data1Response = data1.await()
-            val data2Response =data2.await()
-            val finalresult= response.await()
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            val data2Response = data2.await()
+            val finalresult = response.await()
 
 
         }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
     }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     fun createProfileFlow(
-        auth: String,
-      //  otp: String,
-        name: String,
-        username: String
-    ): Flow<NetworkResult<ProfileResponse>> = flow {
-        // Emit initial loading state
-        emit(NetworkResult.Loading())
-
-        // Step 0: Create the initial profile (e.g., setting the age)
-        val step0Request = NewUserProfileRequest(
-            step = 0,
-            age = "AGE_3_TO_10"
-        )
-        val step0Response = repository.makeNewProfile(auth, step0Request)
-        if (step0Response is NetworkResult.Error) {
-            emit(NetworkResult.Error("Step 0 error: ${step0Response.message ?: "Unknown error"}"))
-            return@flow
-        }
-
-        // Step 1: Verify OTP using the requestId from step 0
-
-
-
-            val step1Request = NewUserProfileRequest(
-                step = 1,
-                requestId = (step0Response as NetworkResult.Success).data?.requestId,
-                otpCode = otpCode.value
-            )
-
-
-
-        val step1Response = repository.makeNewProfile(auth, step1Request)
-        if (step1Response is NetworkResult.Error) {
-            emit(NetworkResult.Error("Step 1 error: ${step1Response.message ?: "Unknown error"}"))
-            return@flow
-        }
-
-        // Step 2: Finalize the profile with additional details (name, username)
-        val step2Request = NewUserProfileRequest(
-            step = 2,
-            requestId = (step1Response as NetworkResult.Success).data?.requestId,
-            otpCode = "",
-            name = name,
-            username = username
-        )
-        val step2Response = repository.makeNewProfile(auth, step2Request)
-        if (step2Response is NetworkResult.Error) {
-            emit(NetworkResult.Error("Step 2 error: ${step2Response.message ?: "Unknown error"}"))
-            return@flow
-        }
-
-        // Emit final successful result
-        emit(step2Response)
-    }.flowOn(Dispatchers.IO) // Run network calls on the IO dispatcher
-
-
-
-
-
-
-
-
-    fun activeProfileFlow(
         auth: String,
         //  otp: String,
         name: String,
@@ -551,13 +375,11 @@ private val _validationStatus = MutableStateFlow<ValidationStatus>(ValidationSta
         // Step 1: Verify OTP using the requestId from step 0
 
 
-
         val step1Request = NewUserProfileRequest(
             step = 1,
             requestId = (step0Response as NetworkResult.Success).data?.requestId,
             otpCode = otpCode.value
         )
-
 
 
         val step1Response = repository.makeNewProfile(auth, step1Request)
@@ -585,35 +407,199 @@ private val _validationStatus = MutableStateFlow<ValidationStatus>(ValidationSta
     }.flowOn(Dispatchers.IO) // Run network calls on the IO dispatcher
 
 
+    fun activeProfileFlow(
+        auth: String,
+        profileId: Int
+        //  otp: String,
+        // name: String,
+        // username: String
+    ): Flow<NetworkResult<ProfileResponse>> = flow {
+        // Emit initial loading state
+        emit(NetworkResult.Loading())
+        val responseProfileId = 1
+
+        // Step 0: Create the initial profile (e.g., setting the age)
+        val step0Request = ProfileActivationRequest(
+            step = 0,
+            id = profileId
+        )
+        val step0Response = repository.activeCurrentProfile(step0Request)
+
+        when (step0Response) {
+            is NetworkResult.Success -> {
+                if (step0Response.data?.requestId != DEFAULT_REQUEST_ID) {
+                    /*val step1Request = ProfileActivationRequest(
+                        step = 1,
+                        requestId = step0Response.data?.requestId,
+                        otpCode = otpCode.value
+                    )*/
+                    //  val step1Response = repository.activeCurrentProfile(step1Request)
+                    emit(
+                        NetworkResult.Success(
+                            ProfileResponse(
+                                profileId = profileId.toString(),
+                                requestId = step0Response.data?.requestId.toString()
+
+
+                            )
+
+                        )
+
+
+                    )
+                    _requestId.value = step0Response.data?.requestId
+                    _message.emit("Profile Activated")
+
+                } else {
+                    emit(NetworkResult.Success(ProfileResponse(profileId = step0Response.data.profileId.toString())))
+
+
+                }
+
+
+            }
+
+            is NetworkResult.Error -> {
+                emit(NetworkResult.Error("Step 0 error: ${step0Response.message ?: "Unknown error"}"))
+                return@flow
+            }
+
+            is NetworkResult.Loading -> {
+                emit(NetworkResult.Loading())
+                return@flow
+
+            }
+
+
+        }
+
+
+        // Step 1: Verify OTP using the requestId from step 0
+
+
+        // Step 2: Finalize the profile with additional details (name, username)
+
+
+        // Emit final successful result
+        //  emit(NetworkResult.Success(ProfileResponse(profileId = responseProfileId.toString())))
+    }.flowOn(Dispatchers.IO) // Run network calls on the IO dispatcher
+
+
+    fun completeProfileActivation(requestId: String, profileId: Int) {
+        Log.d("profile", "completeProfileActivation.. ${requestId}")
+        Log.d(
+            "profile",
+            "completeProfileActivation..OTP  otpCode:${otpCode.value} otpState:${inputOtpState}"
+        )
+
+
+        val step1Request = ProfileActivationRequest(
+            id = profileId,
+            step = 1,
+            requestId = requestId,
+            otpCode = otpCode.value
+        )
+
+        viewModelScope.launch {
+            try {
+                val result =
+                    repository.activeCurrentProfile(profileActivationRequest = step1Request)
+                if (result is NetworkResult.Success) {
+                    _message.emit("Profile Activated")
+
+                    Log.d("profile", "completeProfileActivation..${result.data?.profileId}")
+                    Log.d("profile", "completeProfileActivation")
+
+                } else if (result is NetworkResult.Error) {
+                    Log.d("profile", "completeProfileActivation..${result.message} ${result.code} ")
+
+
+                }
+
+
+            } catch (e: Exception) {
+
+                _message.emit("Error " + e.message.toString())
+
+
+            }
+
+
+        }
+
+
+    }
+
+
+    fun deleteCurrentUserProfile(profileId: Int) {
+        viewModelScope.launch {
+            try {
+                val result = repository.deleteCurrentProfile(profileId)
+
+                _message.emit(result.message.toString())
+
+
+            } catch (e: Exception) {
+                _message.emit(e.message.toString())
+
+
+            }
+
+
+        }
+
+
+    }
+
+
+    fun deleteCurrentUserProfileWithState(profileId: Int) {
+        viewModelScope.launch {
+            try {
+                val result = repository.deleteCurrentProfile(profileId)
+                if (result is NetworkResult.Success) {
+
+                    _uiState.update { currentState ->
+
+                        val updatedList = currentState.profileList.filter { it.id != profileId }
+
+                        currentState.copy(profileList = updatedList,
+                            enableAddNewProfile = updatedList.size<3
+
+
+                        )
+
+
+                    }
+                    _message.emit("Profile Deleted")
+
+                } else if (result is NetworkResult.Error) {
+
+                    _message.emit("Profile Delete Error")
+
+
+                }
 
 
 
 
 
+              //  _message.emit(result.message.toString())
 
 
+            } catch (e: Exception) {
+                _message.emit(e.message.toString())
 
 
+            }
 
 
+        }
 
 
+    }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-    fun  startProfileCreation(auth: String,  name: String, username: String) {
+    fun startProfileCreation(auth: String, name: String, username: String) {
         viewModelScope.launch {
             createProfileFlow(auth, name, username)
                 .collect { result ->
@@ -623,32 +609,7 @@ private val _validationStatus = MutableStateFlow<ValidationStatus>(ValidationSta
     }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-fun setOtpValue() {
+    fun setOtpValue() {
         //OtpState ="88998"
 
         viewModelScope.launch {
@@ -685,7 +646,7 @@ fun setOtpValue() {
         refNumber: String,
         otp: String,
         mobile: String,
-        onValidate:(ValidationStatus)->Unit
+        onValidate: (ValidationStatus) -> Unit
     ) {
 
 
@@ -709,17 +670,17 @@ fun setOtpValue() {
 
             if (result is NetworkResult.Success) {
                 val token = result.data?.access_token
-                status=ValidationStatus.Success
+                status = ValidationStatus.Success
                 onValidate(ValidationStatus.Success)
-                _validationStatus.value=ValidationStatus.Success
+                _validationStatus.value = ValidationStatus.Success
 
                 // Handle token if needed
             }
             loadingState = false
-          //  status=ValidationStatus.Error
-          //  onValidate(ValidationStatus.Error)
-           // _validationStatus.value=ValidationStatus.Error
-          //  _validationEvents.emit(ValidationStatus.Error)
+            //  status=ValidationStatus.Error
+            //  onValidate(ValidationStatus.Error)
+            // _validationStatus.value=ValidationStatus.Error
+            //  _validationEvents.emit(ValidationStatus.Error)
         }
     }
 
@@ -728,20 +689,31 @@ fun setOtpValue() {
     }
 
 
-
-    fun fetchUserProfile(auth: String) {
+    fun fetchUserProfile1(auth: String) {
         viewModelScope.launch {
             _userProfile.value = NetworkResult.Loading() // Show loading state
 
             delay(2000)
-          val response =   repository.getUserProfile(auth) // Fetch data and update state
+            val response = repository.getUserProfile(auth) // Fetch data and update state
+            Log.d("valid2", "response is ${response.data.toString()}")
+
             val code = response.code
 
-            when(code)
-            {
-                200->{ _userProfile.value=response    }
-                401->{
-                    _userProfile.value=NetworkResult.Error(message = "Error", code=401)
+            when (code) {
+                200 -> {
+                    _userProfile.value = NetworkResult.Success(response.data)
+                }
+
+                401 -> {
+                    _userProfile.value = NetworkResult.Error(message = "Error", code = 401)
+
+
+                }
+
+                else -> {
+
+                    _userProfile.value =
+                        NetworkResult.Error(message = response.message.toString(), code = code)
 
 
                 }
@@ -749,125 +721,224 @@ fun setOtpValue() {
 
             }
 
+            if (response is NetworkResult.Success) {
 
+                _userProfile.value = NetworkResult.Success(response.data)
 
-
-            _message.value=null
-        }
-    }
-
-
-
-
-
-
-
-
-
-
-    fun updateUserInfo() {
-
-        val updateRequest =UpdateUserProfileRequest(
-
-            email = userEmail.value
-
-
-
-
-
-
-
-        )
-
-           Log.d("update","user email is $userEmail")
-
-
-
-        viewModelScope.launch {
-
-            _userProfile.value = NetworkResult.Loading()
-
-
-         try{
-            val result= repository.updateUserProfile(updateRequest)
-             val code=result.code
-
-
-
-
-
-
-
-
-
-
-
-             Log.d("update","code is ${result.data?.profileData?.errorCode}")
-             Log.d("update","code is ${result.toString()}")
-             Log.d("update","code is ${result.code}")
-
-             when(code)
-             {
-                 200->{
-                     _userProfile.value=NetworkResult.Success(result.data)
-
-
-                     _message.value="Update Success"
-
-
-                 }
-
-                 else->{
-                     _userProfile.value=NetworkResult.Error("Update Error")
-
-
-                     _message.value="Update Failed $code"
-
-
-
-
-                 }
-
-
-
-             }
-
-
-
-
-
-
-
-         }
-
-         catch (e: IOException)
-         {
-
-             _userProfile.value = NetworkResult.Error("Network error occurred +$e")
-
-         }
-
-            catch (e: Exception)
-            {
-
-                _userProfile.value = NetworkResult.Error("Network error occurred +$e", )
 
             }
 
 
 
 
+            _message.emit("Profile Error")
+        }
+    }
+
+
+    fun fetchUserProfile(auth: String) {
+        viewModelScope.launch {
+            // Set loading state
+            _userProfile.value = NetworkResult.Loading()
+
+
+
+            // Delay is generally only for debugging/demo; remove this in production
+          //  delay(2000)
+
+            val response = repository.getUserProfile(auth)
+
+            // 🚀 CONSOLIDATED LOGIC: Handle all cases based on the response type
+            when (response) {
+                is NetworkResult.Success -> {
+                    // Handle Success case cleanly
+                    _userProfile.value = NetworkResult.Success(response.data)
+                    Log.d("profile", "response is.... ${response.data.toString()}")
+                    Log.d("profile", "response is.... ${response.data?.profileData?.firstName}")
+                    val userInfo =UserInformation(
+                        userEmail = response.data?.profileData?.email ?:"",
+                        userName = response.data?.profileData?.firstName ?:"",
+                        userLastName = response.data?.profileData?.lastName ?:"",
+                        userProfileName = response.data?.profileData?.username ?:""
 
 
 
 
+
+                    )
+
+
+
+
+
+
+
+
+
+
+
+
+
+                    }
+
+
+
+
+                is NetworkResult.Error -> {
+                    // Use the error message and code directly from the response
+                    when (response.code) {
+                        401 -> {
+                            // Specific handling for Unauthorized
+                            _userProfile.value =
+                                NetworkResult.Error(message = "Unauthorized.", code = 401)
+
+                        }
+
+                        else -> {
+                            // General error handling
+                            _userProfile.value = NetworkResult.Error(
+                                message = response.message ?: "An unknown error occurred.",
+                                code = response.code
+                            )
+
+                        }
+                    }
+
+                    // You can emit the message here for error feedback
+                    _message.emit("Profile Error: ${response.message}")
+                }
+
+                is NetworkResult.Loading -> {
+                    // Loading is handled outside the repository call, so this case
+                    // in the 'when' expression is usually not needed here.
+                }
+            }
+
+            // ❌ Remove the redundant/misplaced '_message.emit("Profile Error")' here
+        }
+    }
+
+
+
+
+/**
+    *
+    * Handles the back press event from the UI.
+    * @return `true` if the back press was consumed (i.e., we were in editing mode),
+    *         `false` otherwise, allowing the default back navigation to proceed.
+    */
+
+
+
+
+    // --- Public Functions for the UI to Call ---
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    fun saveUserInfoChanges(userInfo: UserInformation)
+    {}
+    fun saveUserInfoChanges(
+
+    )
+
+    {
+
+
+
+
+
+
+        Log.d("update", "user email is $userEmail")
+
+
+
+        viewModelScope.launch {
+
+
+
+
+
+
+
+
+            _userProfile.value = NetworkResult.Loading()
+            val updateRequest = UpdateUserProfileRequest(
+                email = userEmail.value)
+
+
+
+
+            try {
+                val result = repository.updateUserProfile(updateRequest)
+                val code = result.code
+
+
+
+
+
+
+
+
+
+
+
+                Log.d("update", "code is ${result.data?.profileData?.errorCode}")
+                Log.d("update", "code is ${result.toString()}")
+                Log.d("update", "code is ${result.code}")
+
+                when (code) {
+                    200 -> {
+                        _userProfile.value = NetworkResult.Success(result.data)
+
+
+
+
+                        _message.emit("Update Success")
+
+
+                    }
+
+                    else -> {
+                        _userProfile.value = NetworkResult.Error("Update Error")
+                        // The user's changes remain in the text fields so they can retry.
+
+
+
+                        _message.emit("Update Failed $code")
+
+
+                    }
+
+
+                }
+
+
+            } catch (e: IOException) {
+
+                _userProfile.value = NetworkResult.Error("Network error occurred +$e")
+
+            } catch (e: Exception) {
+
+                _userProfile.value = NetworkResult.Error("Network error occurred +$e")
+
+            }
 
 
         }
 
 
     }
-
 
 
     fun postPayment(paymentRequest: PaymentRequest) {
@@ -875,21 +946,18 @@ fun setOtpValue() {
         viewModelScope.launch {
 
 
-           _isLoading.value =true
-          val result=  repository.sendUserPayment(paymentRequest)
-            _paymentResponse.value=result
+            _isLoading.value = true
+            val result = repository.sendUserPayment(paymentRequest)
+            _paymentResponse.value = result
 
 
-            _isLoading.value=false
-
-
+            _isLoading.value = false
 
 
         }
 
 
     }
-
 
 
     fun getPaymentHistory() {
@@ -899,123 +967,93 @@ fun setOtpValue() {
             repository.getPaymentHistory()
 
 
-
                 .cachedIn(viewModelScope).collect {
-                _paymentHistoryData.value = it
+                    _paymentHistoryData.value = it
                 }
-
-
-
 
 
         }
 
 
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
     /**
      * Initiates profile creation by performing step 0.
      * This call sends the OTP to the user and saves the request ID.
      */
-    fun initiateProfileCreation(auth: String, name: String, username: String,avatarId: Int=1,age:String="AGE_3_TO_10") {
+    fun initiateProfileCreation(
+        auth: String,
+        name: String,
+        username: String,
+        avatarId: Int = 1,
+        age: String = "AGE_3_TO_10"
+    ) {
 
-        Log.d("profile","initialize State....")
+        Log.d("profile", "initialize State....")
         viewModelScope.launch {
             _profileState.value = NetworkResult.Loading()
             // Save profile data for later use in step 2
-            Log.d("profile","initialize State.... name is $name user name is $username ")
-          //  setProfileData(name, username)
-            Log.d("profile", "initialize State.... name is ${_name.value} username is ${_username.value}")
+            Log.d("profile", "initialize State.... name is $name user name is $username ")
+            //  setProfileData(name, username)
+            Log.d(
+                "profile",
+                "initialize State.... name is ${_name.value} username is ${_username.value}"
+            )
 
-          //Log.d("profile","initialize State.... name is $_name name is ${_username.value} ")
+            //Log.d("profile","initialize State.... name is $_name name is ${_username.value} ")
 
 
-
-            val step0Request = NewUserProfileRequest(step = 0, age =age)
+            val step0Request = NewUserProfileRequest(step = 0, age = age)
             val step0Response = repository.makeNewProfile(auth, step0Request)
             if (step0Response is NetworkResult.Success) {
 
-                setProfileData(name,username,avatarId,age)
+                setProfileData(name, username, avatarId, age)
 
                 _requestId.value = step0Response.data?.requestId
                 // You might want to update state here to show that OTP has been sent.
-                Log.d("profile","requestid is....${requestId.value}" )
+                Log.d("profile", "requestid is....${requestId.value}")
                 _profileState.value = step0Response
             } else if (step0Response is NetworkResult.Error) {
                 _profileState.value = step0Response
             }
         }
 
-        Log.d("profile","requestid is....${requestId.value}" )
-        Log.d("profile","end of initialize State...." )
+        Log.d("profile", "requestid is....${requestId.value}")
+        Log.d("profile", "end of initialize State....")
 
 
     }
 
-    fun initiateProfileCreation2(auth: String, name: String, username: String,avatarId: Int=1,age:String="AGE_3_TO_10"){
+    fun initiateProfileCreation2(
+        auth: String,
+        name: String,
+        username: String,
+        avatarId: Int = 1,
+        age: String = "AGE_3_TO_10"
+    ) {
 
         viewModelScope.launch {
             _profileState.value = NetworkResult.Loading()
             val step0Request = NewUserProfileRequest(step = 0, age = "AGE_3_TO_10")
-            val step0Response =   async { repository.makeNewProfile(auth, step0Request) }
+            val step0Response = async { repository.makeNewProfile(auth, step0Request) }
 
 
-               val step0ResponseResult= step0Response.await()
+            val step0ResponseResult = step0Response.await()
 
             if (step0ResponseResult is NetworkResult.Success) {
-                setProfileData(name,username,avatarId,age)
+                setProfileData(name, username, avatarId, age)
                 _requestId.value = step0ResponseResult.data?.requestId
                 _profileState.value = step0ResponseResult
-            }
-            else if (step0ResponseResult is NetworkResult.Error) {
+            } else if (step0ResponseResult is NetworkResult.Error) {
                 _profileState.value = step0ResponseResult
             }
-
-
-
-
-
-
-
-
-
-
-
-
 
 
         }
 
 
-
-
     }
-
-
-
-
 
 
     /**
@@ -1031,7 +1069,8 @@ fun setOtpValue() {
             }
             val currentRequestId = requestId.value
             if (currentRequestId == null) {
-                _profileState.value = NetworkResult.Error("Missing request ID. Please initiate profile creation first.")
+                _profileState.value =
+                    NetworkResult.Error("Missing request ID. Please initiate profile creation first.")
                 return@launch
             }
             _profileState.value = NetworkResult.Loading()
@@ -1043,7 +1082,8 @@ fun setOtpValue() {
             )
             val step1Response = repository.makeNewProfile(auth, step1Request)
             if (step1Response is NetworkResult.Error) {
-                _profileState.value = NetworkResult.Error("OTP Verification Error: ${step1Response.message}")
+                _profileState.value =
+                    NetworkResult.Error("OTP Verification Error: ${step1Response.message}")
                 return@launch
             }
             // Step 2: Finalize profile creation with additional details
@@ -1060,15 +1100,13 @@ fun setOtpValue() {
     }
 
 
-
-
     fun completeProfileCreationFlow(
         auth: String,
         otp: String,
         name: String,
         username: String,
         avatarId: Int,
-        age:String="AGE_3_TO_10"
+        age: String = "AGE_3_TO_10"
     ): Flow<NetworkResult<ProfileResponse>> = flow {
         // Step 0: Initiate Profile Creation (send OTP)
         emit(NetworkResult.Loading())  // Emit loading state
@@ -1114,67 +1152,130 @@ fun setOtpValue() {
 
     fun completeProfileCreation(auth: String) {
 
-        Log.d("profile", "username is:" +_username.value + "name is .." +_name.value)
+        Log.d("profile", "username is:" + _username.value + "name is .." + _name.value)
 
         viewModelScope.launch {
-            completeProfileCreationFlow(auth, otpCode.value, _name.value
-                , _username.value,_avatarId.value,_age.value)
+            completeProfileCreationFlow(
+                auth, otpCode.value, _name.value, _username.value, _avatarId.value, _age.value
+            )
                 .collect { result ->
                     _profileState.value = result
+                    getUserProfile()
+
+
                 }
         }
     }
 
 
-
-
-
-
-    fun getUserProfile()
-    {
-
-        _isLoading.value=true
+    fun getUserProfile() {
+        Log.d("profile", "fetch user profile")
+        _isLoading.value = true
 
         viewModelScope.launch {
+            _isLoading.value = true
 
-          val result=  repository.getCurrentUserProfile()
+            val result = repository.getCurrentUserProfile()
+            Log.d("profile", "fetch user profile ${result.data?.size}")
+            result.data?.size?.let { Log.d("profile", "fetch user profile ${it<3}") }
 
-            _activeUserProfile.value=result
+
+            _activeUserProfile.value = result
+
+            when(result)
+            {
+               is NetworkResult.Success -> {
+                   _uiState.update { currentState ->
+                       currentState.copy(profileList = result.data!!,
+                           enableAddNewProfile = result.data.size<3
+
+
+                       )
+                   }
+                   _isLoading.value = false
+
+
+               }
+
+               is NetworkResult.Error -> {
+                   _isLoading.value = false
+
+               }
+
+               is NetworkResult.Loading -> {
+                   _isLoading.value = true
+
+               }
 
 
 
+
+
+            }
+
+
+
+                /*_uiState.update {
+                it.copy(profileList = result.data!!)
+
+
+            }*/
+            }
 
 
 
         }
-        _isLoading.value=false
 
 
-
-
-
-
-
-
-
-
-
-
-    }
 
     fun updateEmail(email: String) {
         //_userEmail.value=email
-        _userEmail.value=email
+        _userEmail.value = email
 
 
-        Log.d("update","user email is $email")
+        Log.d("update", "user email is $email")
 
-        Log.d("update","user email is ${userEmail.value}")
+        Log.d("update", "user email is ${userEmail.value}")
+
+
+    }
+
+
+    fun exitUserProfile()
+    {
+        _uiState.update {
+            it.copy(
+                activeProfileId = -1,
+                profileList = emptyList(),
+                enableAddNewProfile = false,
+                isProfileEnabled = false
+
+
+
+
+            )
+        }
+
+
+
+
 
 
 
 
     }
+
+
+fun updateUserProfileStatus()
+{
+    _uiState.update {
+        it.copy(isProfileEnabled = true)
+
+
+
+    }
+
+
 
 
 }
@@ -1196,11 +1297,7 @@ fun setOtpValue() {
 
 
 
-
-
-
-private fun checkUserLogin()
-{
+}
 
 
 
@@ -1208,6 +1305,8 @@ private fun checkUserLogin()
 
 
 
+
+private fun checkUserLogin() {
 
 
 }

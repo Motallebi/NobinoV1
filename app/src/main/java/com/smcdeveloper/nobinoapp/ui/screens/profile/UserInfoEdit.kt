@@ -1,12 +1,13 @@
 package com.smcdeveloper.nobinoapp.ui.screens.profile
 
 import android.annotation.SuppressLint
-import android.util.Log
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.padding
 
 
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,58 +29,38 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavController
 import androidx.navigation.NavHostController
-import com.smcdeveloper.nobinoapp.data.model.profile.UpdateUserProfileRequest
-import com.smcdeveloper.nobinoapp.data.model.profile.UserInfo
-import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
-import com.smcdeveloper.nobinoapp.util.Constants.USER_ID
-import com.smcdeveloper.nobinoapp.util.Constants.USER_PHONE
-import com.smcdeveloper.nobinoapp.util.Constants.USER_PROFILE_ID
+import com.smcdeveloper.nobinoapp.ui.component.NobinoMainTitleHeader
 import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
-import com.smcdeveloper.nobinoapp.viewmodel.HomeViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.ProfileViewModel
-import kotlinx.coroutines.launch
 
 
 @SuppressLint("UnusedMaterialScaffoldPaddingParameter")
 @Composable
-fun EditUserInfoPage(navController: NavHostController,
-                     viewModel: ProfileViewModel = hiltViewModel(),
-                     dataStore:DataStoreViewModel= hiltViewModel()
-
+fun EditUserInfoPage(
+    navController: NavHostController,
+    viewModel: EditProfileViewModel = hiltViewModel(),
+    dataStore: DataStoreViewModel = hiltViewModel()
 
 
 )
 {
-    val userProfile by viewModel.userProfile.collectAsState()
+
+
+    /*  LaunchedEffect(Unit) {
+          viewModel.fetchUserProfile("Bearer "+dataStore.getUserToken().toString())
+          Log.d("user","user info ...")
+          Log.d("user","user info ..."+dataStore.getUserToken())
+          viewModel.message.collect {
+
+              snackbarHostState.showSnackbar(it.toString())
+
+          }
 
 
 
 
-
-
-    val snackbarHostState = remember { SnackbarHostState() }
-    val coroutineScope = rememberCoroutineScope()
-    val message by viewModel.message.collectAsState()
-
-    var userEmail by remember { mutableStateOf("") }
-    var userPhone by remember { mutableStateOf("") }
-    var userName by remember { mutableStateOf("") }
-    var userLastName by remember { mutableStateOf("") }
-    var userBirthDay by remember { mutableStateOf(0L) }
-    var showProfileEdit by remember { mutableStateOf(false) }
-
-    var loading by remember {
-        mutableStateOf(false)
-    }
-
-
-
-
-
-
-
+      }*/
 
 
 
@@ -89,24 +70,64 @@ fun EditUserInfoPage(navController: NavHostController,
 
 
     LaunchedEffect(Unit) {
-        viewModel.fetchUserProfile("Bearer "+dataStore.getUserToken().toString())
-        Log.d("user","user info ...")
-        Log.d("user","user info ..."+dataStore.getUserToken())
-
+        viewModel.fetchUserProfile("")
     }
 
-    LaunchedEffect(message) {
 
-        message?.let {
-            coroutineScope.launch {
-                snackbarHostState.showSnackbar(it)
-                viewModel.clearMessage() // clear message after snackbar is shown
+    val snackbarHostState = remember { SnackbarHostState() }
+    val uiState by viewModel.editProfileState.collectAsState()
+
+    // --- ADD THE BACK HANDLER HERE ---
+    // This will intercept the back press.
+    BackHandler {
+        // Call the new ViewModel function.
+        // If it returns false, it means we should proceed with default navigation.
+        // In this specific case, we can just let the ViewModel handle it.
+        // If the ViewModel consumes it, nothing else happens. If not, the system default takes over.
+        // A more explicit way would be:
+        val wasHandled = viewModel.handleBackPress()
+        if (!wasHandled) {
+            // If the ViewModel didn't handle it, navigate back manually.
+            navController.popBackStack()
+        }
+    }
+
+
+
+
+   // val userProfile by viewModel.userProfile.collectAsState()
+
+
+    when {
+        (uiState.isLoading && !uiState.hasChanges) -> {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
             }
+
         }
 
 
+        else -> {
+            ShowProfileContent(
+                navController = navController,
+                hostState = snackbarHostState,
+                state = uiState,
+                onSave = viewModel::saveUserInfoChanges,
+                onCancel = viewModel::onCancelChanges,
+                onProfileChanges = viewModel::onUserInfoChange,
+                onActiveFieldChange = viewModel::setActiveField,
+
+                //onEnableEditing = viewModel::enableEditing
 
 
+
+            )
+
+
+        }
     }
 
 
@@ -130,37 +151,73 @@ fun EditUserInfoPage(navController: NavHostController,
 
 
 
-           when(userProfile)
-           {
-               is NetworkResult.Loading->{
 
 
-                   Box(modifier = Modifier.fillMaxSize())
-                   {
 
-                       CircularProgressIndicator(color = Color.Red)
+
+
+
+    // val coroutineScope = rememberCoroutineScope()
+    // val message by viewModel.message.collectAsState("")
+
+    // var userEmail by remember { mutableStateOf("") }
+    //  var userPhone by remember { mutableStateOf("") }
+    // var userName by remember { mutableStateOf("") }
+    // var userLastName by remember { mutableStateOf("") }
+    //  var userBirthDay by remember { mutableStateOf(0L) }
+    // var showProfileEdit by remember { mutableStateOf(false) }
+
+
+    //  var text by remember { mutableStateOf(initialValue) }
+    // var isEditing by remember { mutableStateOf(false) }
+    // var tempText by remember { mutableStateOf(initialValue) }
+
+
+    var loading by remember {
+        mutableStateOf(false)
+    }
+
+
+    /*
+
+               when(userProfile)
+               {
+                   is NetworkResult.Loading->{
+
+
+                       Box(modifier = Modifier.fillMaxSize())
+                       {
+
+                           CircularProgressIndicator(color = Color.Red)
+
+                       }
+
+
+
+                       loading=true
+
+
 
                    }
 
+                   is NetworkResult.Error->{
+                     //  ShowUserData(userProfile.data!!.profileData,viewModel)
+
+                       loading=false
+                       val code=  userProfile.code
+                       if (code==401)
+
+                       {
+
+                           LaunchedEffect(Unit) {
+                               snackbarHostState.showSnackbar("ابتدا وارد شوید")
 
 
-                   loading=true
 
 
+                           }
 
-               }
 
-               is NetworkResult.Error->{
-                 //  ShowUserData(userProfile.data!!.profileData,viewModel)
-
-                   loading=false
-                   val code=  userProfile.code
-                   if (code==401)
-
-                   {
-
-                       LaunchedEffect(Unit) {
-                           snackbarHostState.showSnackbar("ابتدا وارد شوید")
 
 
 
@@ -172,72 +229,67 @@ fun EditUserInfoPage(navController: NavHostController,
 
 
 
+
+
+                   }
+
+
+
+                   is NetworkResult.Success->{
+
+                      // ShowUserData(userProfile.data!!.profileData,viewModel)
+                       userEmail=userProfile.data!!.profileData.email
+                       userPhone=userProfile.data!!.profileData.mobile
+                       userName=userProfile.data!!.profileData.username
+                       userLastName=userProfile.data!!.profileData.lastName
+                       userBirthDay=userProfile.data!!.profileData.birthDate
+                       showProfileEdit=true
+
+                       loading=false
+
+
+
+
+
+
+
+
+
+
+
+
                    }
 
 
 
 
-
-
-
-
                }
 
 
-
-               is NetworkResult.Success->{
-
-                  // ShowUserData(userProfile.data!!.profileData,viewModel)
-                   userEmail=userProfile.data!!.profileData.email
-                   userPhone=userProfile.data!!.profileData.mobile
-                   userName=userProfile.data!!.profileData.username
-                   userLastName=userProfile.data!!.profileData.lastName
-                   userBirthDay=userProfile.data!!.profileData.birthDate
-                   showProfileEdit=true
-
-                   loading=false
-
-
-
-
-
-
-
-
-
-
-
-
-               }
-
-
-
-
-           }
-
-
-    if(!loading)
-    {
-
-
-
-
-        Scaffold(
-
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
-
-
-        )
-
-
+        if(!loading)
         {
-            /*ShowSampleData(
-                userEmail,
-                onUpdateData = {data->userEmail=data},
-                viewModel = viewModel
 
 
-            )*/
+
+
+            Scaffold(
+
+                snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+
+
+            )
+
+
+            {
+                */
+    /*ShowSampleData(
+                    userEmail,
+                    onUpdateData = {data->userEmail=data},
+                    viewModel = viewModel
+
+
+                )*//*
+
 
 
             if (showProfileEdit) {
@@ -289,7 +341,8 @@ fun EditUserInfoPage(navController: NavHostController,
                                 label = "شماره موبایل:",
                                 initialValue =
                                 userPhone.toString()
-                            ) { newValue ->
+                            )
+                            { newValue ->
                                 // viewModel.updatePhone(newValue)
                                 //  onProfileUpdte(userProfile)
 
@@ -316,29 +369,83 @@ fun EditUserInfoPage(navController: NavHostController,
                             }
 
 
+                            if (true) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 8.dp),
+                                    horizontalArrangement = Arrangement.SpaceEvenly
+                                ) {
+                                    // Cancel Button
+                                    Button(
+                                        onClick = {
+                                            //text = tempText // Reset text
+                                            //isEditing = false // Hide buttons
+                                        },
+                                        colors = ButtonDefaults.buttonColors(backgroundColor = Color.Transparent),
+                                        border = BorderStroke(2.dp, Color.Red),
+                                        shape = RoundedCornerShape(25.dp),
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Text("انصراف", color = Color.Red)
+                                    }
+
+                                    Spacer(modifier = Modifier.width(8.dp))
+
+                                    // Save Button
+                                    Button(
+                                        onClick = {
+                                            //onSave(text) // Save changes
+                                            //isEditing = false // Hide buttons
+                                        },
+                                        colors = ButtonDefaults.buttonColors(backgroundColor = Color.Green),
+                                        shape = RoundedCornerShape(25.dp),
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Text("اعمال تغییرات", color = Color.White)
+                                    }
+                                }
+                            }
+
+
+
+
+
+
+
+
+
+
+
+
+
                         }
 
                     }
                 }
 
 
-                /*    ShowUserData2(
-                  userProfile = userInfo.data!!.profileData,
-                  viewModel = viewModel
+                */
+    /*    ShowUserData2(
+                      userProfile = userInfo.data!!.profileData,
+                      viewModel = viewModel
 
 
-              ) {
+                  ) {
 
 
 
-              }*/
+                  }*//*
 
 
-                /* ShowSampleData(userEmail, viewModel =) {
-                    data->userEmail=data
+
+                */
+    /* ShowSampleData(userEmail, viewModel =) {
+                        data->userEmail=data
 
 
-            }*/
+                }*//*
+
 
                 // if(!updateError)
                 //ShowUserData(userProfile.data!!.profileData,viewModel)
@@ -363,51 +470,19 @@ fun EditUserInfoPage(navController: NavHostController,
 
 
     }
+*/
+
+
+    /*  Log.d("user","user profile page   "+userProfile.data?.profileData?.mobile.toString())
+      Log.d("user","user profile page    "+userProfile.data?.profileData?.id.toString())
+      Log.d("user","user profile page    "+userProfile.data?.profileData?.firstName.toString())
+      Log.d("user","user profile page    "+userProfile.data?.profileData?.email.toString())
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    Log.d("user","user profile page   "+userProfile.data?.profileData?.mobile.toString())
-    Log.d("user","user profile page    "+userProfile.data?.profileData?.id.toString())
-    Log.d("user","user profile page    "+userProfile.data?.profileData?.firstName.toString())
-    Log.d("user","user profile page    "+userProfile.data?.profileData?.email.toString())
-
-
-
-    Log.d("user","user profile page     "+userProfile.data?.profileData?.username.toString())
-    Log.d("user","user profile page       "+userProfile.data?.toString())
-
-
-
-
-
-
+      Log.d("user","user profile page     "+userProfile.data?.profileData?.username.toString())
+      Log.d("user","user profile page       "+userProfile.data?.toString())
+  */
 
 
     // val errorMessage by viewModel.errorMessage.collectAsState()
@@ -416,6 +491,39 @@ fun EditUserInfoPage(navController: NavHostController,
 }
 
 
+@SuppressLint("UnusedMaterialScaffoldPaddingParameter")
+@Composable
+fun ShowProfileContent(
+    navController: NavHostController,
+    hostState: SnackbarHostState,
+    //userInfo: UserInformation,
+    state: EditProfileScreenState,
+    onProfileChanges: (UserInformation) -> Unit,
+    onSave:()->Unit,
+    onCancel:()-> Unit,
+    onActiveFieldChange: (EditingField) -> Unit,
+   // onEnableEditing: () -> Unit
+
+) {
+    //val viewModel: ProfileViewModel = hiltViewModel()
+  //  val dataStore: DataStoreViewModel = hiltViewModel()
+    val userInfo = state.editedUserInfo
+
+
+    //val userProfile by viewModel.userProfile.collectAsState()
+
+    /*LaunchedEffect(Unit) {
+        //  viewModel.fetchUserProfile("Bearer "+dataStore.getUserToken().toString())
+        Log.d("user", "user info ...")
+        Log.d("user", "user info ..." + dataStore.getUserToken())
+        viewModel.message.collect {
+
+            hostState.showSnackbar(it.toString())
+
+        }
+
+
+    }*/
 
 
 
@@ -423,11 +531,223 @@ fun EditUserInfoPage(navController: NavHostController,
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+    Scaffold(
+
+        snackbarHost = { SnackbarHost(hostState = hostState) },
+        content = {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color(0xFF121212))
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            )
+
+            {
+
+                /*Text(
+                    text = "ویرایش اطلاعات کاربری",
+                    style = TextStyle(
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    ),
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                )*/
+
+
+
+                NobinoMainTitleHeader("ویرایش اطلاعات کاربری",navController, modifier = Modifier)
+
+
+
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color(0xFF1E1E1E), shape = RoundedCornerShape(12.dp))
+                        .border(2.dp, Color.Gray, RoundedCornerShape(12.dp))
+                        .padding(16.dp)
+                )
+                {
+
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+
+
+
+                        ReadOnlyField(
+                            label = "نام کاربری:", value = userInfo.userProfileName
+
+
+                        )
+                        EditableTextWithButtons(
+                            isThisFieldActive =  state.activeEditingField == EditingField.FIRST_NAME,
+                            // When edit is clicked, set THIS field as active in the ViewModel
+                            onEnableEditing = {
+
+
+                                   // viewModel.setActiveField(EditingField.FIRST_NAME)
+                                    onActiveFieldChange(EditingField.FIRST_NAME)
+
+
+
+
+                            },
+                            label = "نام",
+                            initialValue = userInfo.userName)
+
+
+                        { newUserName ->
+                            onProfileChanges(
+                                state.editedUserInfo.copy(userName = newUserName)
+
+                            )
+
+
+                        }
+
+
+
+
+
+
+
+                        EditableTextWithButtons(
+                            isThisFieldActive =  state.activeEditingField == EditingField.LAST_NAME,
+                            onEnableEditing = {
+                                onActiveFieldChange(EditingField.LAST_NAME)
+                            },
+                            label = "نام خانوادگی:",
+                            initialValue = userInfo.userLastName,
+                            onTextChange = { newLastName ->
+                                onProfileChanges(
+                                    state.editedUserInfo.copy(userLastName = newLastName)
+                                )
+
+
+
+                            }
+                        )
+                        EditableTextWithButtons(
+                            isThisFieldActive = state.isEditingEnabled,
+                            onEnableEditing = {
+                               // { viewModel.setActiveField(EditingField.FIRST_NAME) }
+                            },
+
+                            label = "تاریخ تولد :",
+                            initialValue = userInfo.userLastName
+                        )
+                        {
+
+                        }
+
+                        EditableTextWithButtons(
+                            isThisFieldActive =  state.activeEditingField == EditingField.EMAIL,
+                            onEnableEditing = {
+                                onActiveFieldChange(EditingField.EMAIL)
+                            //  { viewModel.setActiveField(EditingField.EMAIL) }
+                            },
+                            label = " ایمیل :",
+                            initialValue = userInfo.userEmail
+                        )
+                        { newEmail ->
+                            onProfileChanges(
+                                state.editedUserInfo.copy(userEmail = newEmail)
+
+                            )
+
+
+                        }
+
+
+
+
+
+                        if (state.isAnyFieldEditing && state.hasChanges)
+                        {
+
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 8.dp),
+                                horizontalArrangement = Arrangement.SpaceEvenly
+                            )
+                            //StartOfRow
+                            {
+                                // Cancel Button
+                                Button(
+                                    onClick = {
+                                        onCancel()
+                                       // onEnableEditing()
+
+                                        //text = tempText // Reset text
+                                        //isEditing = false // Hide buttons
+                                    },
+                                    colors = ButtonDefaults.buttonColors(backgroundColor = Color.Transparent),
+                                    border = BorderStroke(2.dp, Color.Red),
+                                    shape = RoundedCornerShape(25.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text("انصراف", color = Color.Red)
+                                }
+
+                                Spacer(modifier = Modifier.width(8.dp))
+
+                                // Save Button
+                                Button(
+                                    onClick = {
+                                        onSave()
+                                       // onEnableEditing()
+                                        //onSave(text) // Save changes
+                                        //isEditing = false // Hide buttons
+                                    },
+                                    colors = ButtonDefaults.buttonColors(backgroundColor = Color.Green),
+                                    shape = RoundedCornerShape(25.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text("اعمال تغییرات", color = Color.White)
+                                }
+                            }
+                    }
+
+
+                    }
+
+
+                }
+
+
+            }
+
+
+        }
+
+
+    )
+
+
+}
 
 
 @Composable
-fun ShowSampleData(initialValue:String,onUpdateData:(String)->Unit,viewModel: ProfileViewModel)
-{
+fun ShowSampleData(
+    initialValue: String,
+    onUpdateData: (String) -> Unit,
+    viewModel: ProfileViewModel
+) {
     var text by remember { mutableStateOf(initialValue) }
     var isEditing by remember { mutableStateOf(false) }
     var tempText by remember { mutableStateOf(initialValue) } // Store temp value for cancel
@@ -435,12 +755,10 @@ fun ShowSampleData(initialValue:String,onUpdateData:(String)->Unit,viewModel: Pr
     TextField(
         value = text,
         onValueChange =
-        {
-          text=it
-          onUpdateData(it)
-        }
-
-
+            {
+                text = it
+                onUpdateData(it)
+            }
 
 
     )
@@ -449,9 +767,9 @@ fun ShowSampleData(initialValue:String,onUpdateData:(String)->Unit,viewModel: Pr
         onClick = {
 
             viewModel.updateEmail(
-               text
+                text
             )
-            viewModel.updateUserInfo()
+            viewModel.saveUserInfoChanges()
 
 
         }
@@ -464,22 +782,11 @@ fun ShowSampleData(initialValue:String,onUpdateData:(String)->Unit,viewModel: Pr
     }
 
 
-
-
-
 }
 
 
-
 @Composable
-fun ShowUserData(userProfile:UserProfile,viewModel: ProfileViewModel)
-{
-
-
-
-
-
-
+fun ShowUserData(userProfile: UserProfile, viewModel: ProfileViewModel) {
 
 
     Column(
@@ -513,23 +820,42 @@ fun ShowUserData(userProfile:UserProfile,viewModel: ProfileViewModel)
             {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     it?.username?.let { it1 ->
-                        ReadOnlyField(label = "نام کاربری:", value =
-                        it1
+                        ReadOnlyField(
+                            label = "نام کاربری:", value =
+                                it1
 
 
                         )
                     }
-                    EditableFieldWithButtons(label = "شماره موبایل:", initialValue = it!!.mobile.toString()) { newValue ->
+
+
+
+
+
+
+
+
+
+
+
+
+                    EditableFieldWithButtons(
+                        label = "شماره موبایل:",
+                        initialValue = it!!.mobile.toString()
+                    ) { newValue ->
                         // viewModel.updatePhone(newValue)
                     }
                     EditableFieldWithButtons(label = "تاریخ تولد:", initialValue = "") { newValue ->
                         // viewModel.updateBirthdate(newValue)
                     }
-                    EditableFieldWithButtons(label = "ایمیل:", initialValue = it!!.email.toString()  ) { newValue ->
+                    EditableFieldWithButtons(
+                        label = "ایمیل:",
+                        initialValue = it!!.email.toString()
+                    ) { newValue ->
 
 
                         viewModel.updateEmail(newValue)
-                        viewModel.updateUserInfo(
+                        viewModel.saveUserInfoChanges(
                             //userId = userId,
 
 
@@ -543,56 +869,17 @@ fun ShowUserData(userProfile:UserProfile,viewModel: ProfileViewModel)
     }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
-
 @Composable
-fun ShowUserData2(viewModel: ProfileViewModel,
+fun ShowUserData2(
+    viewModel: ProfileViewModel,
 
-   userProfile: UserProfile
-
-
-
+    userProfile: UserProfile
 
 
-
-)
-{
-
-
-
-
-
+) {
 
 
     var profile by remember { mutableStateOf(userProfile) }
@@ -626,85 +913,56 @@ fun ShowUserData2(viewModel: ProfileViewModel,
 
 
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color(0xFF1E1E1E), shape = RoundedCornerShape(12.dp))
-                    .border(2.dp, Color.Gray, RoundedCornerShape(12.dp))
-                    .padding(16.dp)
-            )
-            {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color(0xFF1E1E1E), shape = RoundedCornerShape(12.dp))
+                .border(2.dp, Color.Gray, RoundedCornerShape(12.dp))
+                .padding(16.dp)
+        )
+        {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
 
-                        ReadOnlyField(label = "نام کاربری:", value =
+                ReadOnlyField(
+                    label = "نام کاربری:", value =
                         profile.username
 
 
-                        )
-                    }
-                    EditableFieldWithButtons1(label = "شماره موبایل:", initialValue = profile.mobile.toString()) { newValue ->
-                        // viewModel.updatePhone(newValue)
-                      //  onProfileUpdte(userProfile)
+                )
+            }
+            EditableFieldWithButtons1(
+                label = "شماره موبایل:",
+                initialValue = profile.mobile.toString()
+            ) { newValue ->
+                // viewModel.updatePhone(newValue)
+                //  onProfileUpdte(userProfile)
 
-                    }
-                    EditableFieldWithButtons1(label = "تاریخ تولد:", initialValue = "") { newValue ->
-                        // viewModel.updateBirthdate(newValue)
-                    }
-                    EditableFieldWithButtons1(label = "ایمیل:", initialValue = profile.email.toString()  ) { newValue ->
+            }
+            EditableFieldWithButtons1(label = "تاریخ تولد:", initialValue = "") { newValue ->
+                // viewModel.updateBirthdate(newValue)
+            }
+            EditableFieldWithButtons1(
+                label = "ایمیل:",
+                initialValue = profile.email.toString()
+            ) { newValue ->
 
 
-                        viewModel.updateEmail(newValue)
-                        viewModel.updateUserInfo(
-                            //userId = userId,
+                viewModel.updateEmail(newValue)
+                viewModel.saveUserInfoChanges(
+                    //userId = userId,
 
 
-                        )
+                )
 
-                    }
-                }
             }
 
+
+        }
 
     }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 @Composable
@@ -733,7 +991,10 @@ fun EditUserInfoPage1(navController: NavHostController) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color(0xFF1E1E1E), shape = RoundedCornerShape(12.dp)) // Dark gray background
+                .background(
+                    Color(0xFF1E1E1E),
+                    shape = RoundedCornerShape(12.dp)
+                ) // Dark gray background
                 .border(2.dp, Color.Gray, RoundedCornerShape(12.dp)) // Outer border
                 .padding(16.dp)
         ) {
@@ -753,13 +1014,12 @@ fun EditUserInfoPage1(navController: NavHostController) {
 // ✅ Read-Only Field (Same Size as Editable Fields)
 @Composable
 fun ReadOnlyField(label: String, value: String) {
-    Row(modifier = Modifier.fillMaxWidth(),
+    Row(
+        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
 
 
-
     ) {
-
 
 
         Text(
@@ -780,7 +1040,11 @@ fun ReadOnlyField(label: String, value: String) {
         ) {
             Text(
                 text = value,
-                style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Normal, color = Color.Gray)
+                style = TextStyle(
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Normal,
+                    color = Color.Gray
+                )
             )
         }
     }
@@ -792,7 +1056,8 @@ fun EditableField(label: String, initialValue: String) {
     var text by remember { mutableStateOf(initialValue) }  // State for text
     var isEditing by remember { mutableStateOf(false) }  // Track if in edit mode
 
-    Row(modifier = Modifier.fillMaxWidth(),
+    Row(
+        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
 
 
@@ -836,7 +1101,10 @@ fun EditableField(label: String, initialValue: String) {
                     color = if (isEditing) Color.Red else Color.Transparent, // Red border when editing
                     shape = RoundedCornerShape(25.dp)
                 )
-                .background(Color(0xFF333333), shape = RoundedCornerShape(25.dp)), // Dark background
+                .background(
+                    Color(0xFF333333),
+                    shape = RoundedCornerShape(25.dp)
+                ), // Dark background
             colors = TextFieldDefaults.textFieldColors(
                 backgroundColor = Color.Transparent, // Keep background consistent
                 focusedIndicatorColor = Color.Transparent, // Remove default underline
@@ -847,24 +1115,17 @@ fun EditableField(label: String, initialValue: String) {
 }
 
 
-
-
-
 @Composable
 fun EditableFieldWithButtons(label: String, initialValue: String, onSave: (String) -> Unit) {
     var text by remember { mutableStateOf(initialValue) }
     var isEditing by remember { mutableStateOf(false) }
     var tempText by remember { mutableStateOf(initialValue) } // Store temp value for cancel
 
-  //  val userInfoResult by viewModel.userInfo.collectAsState()
+    //  val userInfoResult by viewModel.userInfo.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
-
-
-
-
 
 
     }
@@ -882,7 +1143,11 @@ fun EditableFieldWithButtons(label: String, initialValue: String, onSave: (Strin
             Text(
                 modifier = Modifier.weight(0.3f),
                 text = label,
-                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Color.White)
+                style = TextStyle(
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color.White
+                )
             )
 
             // Text Field
@@ -970,28 +1235,106 @@ fun EditableFieldWithButtons(label: String, initialValue: String, onSave: (Strin
     }
 }
 
+
 @Composable
-fun EditableFieldWithButtons1(label: String, initialValue:String, onSave: (String) -> Unit)
-{
-    var text by remember { mutableStateOf(initialValue) }
-    var isEditing by remember { mutableStateOf(false) }
-    var tempText by remember { mutableStateOf(initialValue) } // Store temp value for cancel
-
-    //  val userInfoResult by viewModel.userInfo.collectAsState()
-    val snackbarHostState = remember { SnackbarHostState() }
-    val coroutineScope = rememberCoroutineScope()
-
-    LaunchedEffect(Unit) {
+fun EditableTextWithButtons(
+    label: String,
+    initialValue: String,
+    isThisFieldActive: Boolean,
+    onEnableEditing: () -> Unit,
+    onTextChange: (String) -> Unit,
 
 
 
 
+
+
+) {
+    //var text by remember { mutableStateOf(initialValue) }
+    //var isEditing by remember { mutableStateOf(false) }
+   // var tempText by remember { mutableStateOf(initialValue) } // Store temp value for cancel
+
+
+
+
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    )
+    {
+        Text(
+            modifier = Modifier.weight(0.3f),
+            text = label,
+            style = TextStyle(
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color.White
+            )
+        )
+
+        TextField(
+            value = initialValue,
+            onValueChange = onTextChange,
+
+
+
+            textStyle = TextStyle(
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Normal,
+                color = if (isThisFieldActive) Color.White else Color.Gray
+            ),
+            singleLine = true,
+            readOnly = !isThisFieldActive,
+            trailingIcon = {
+                if (!isThisFieldActive) {
+                    Icon(
+                        painter = painterResource(id = android.R.drawable.ic_menu_edit),
+                        contentDescription = "Edit",
+                        modifier = Modifier
+                            .size(20.dp)
+                            .clickable(onClick = onEnableEditing)
+
+                                //tempText = text // Store current value before editing
+                                //isEditing = true
+                           ,
+                        tint = Color.Gray
+                    )
+                }
+            },
+            modifier = Modifier
+                .weight(0.7f)
+                .fillMaxWidth()
+                .height(50.dp)
+                .border(
+                    width = 2.dp,
+                    color = if (isThisFieldActive) Color.Red else Color.Transparent,
+                    shape = RoundedCornerShape(25.dp)
+                )
+                .background(Color(0xFF333333), shape = RoundedCornerShape(25.dp)),
+            colors = TextFieldDefaults.textFieldColors(
+                backgroundColor = Color.Transparent,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent
+            )
+        )
 
 
     }
 
 
+}
 
+
+@Composable
+fun EditableFieldWithButtons1(label: String, initialValue: String, onSave: (String) -> Unit) {
+    var text by remember { mutableStateOf(initialValue) }
+    var isEditing by remember { mutableStateOf(false) }
+    var tempText by remember { mutableStateOf(initialValue) } // Store temp value for cancel
+
+    //  val userInfoResult by viewModel.userInfo.collectAsState()
+    // val snackbarHostState = remember { SnackbarHostState() }
+    // val coroutineScope = rememberCoroutineScope()
 
 
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -1003,20 +1346,24 @@ fun EditableFieldWithButtons1(label: String, initialValue:String, onSave: (Strin
             Text(
                 modifier = Modifier.weight(0.3f),
                 text = label,
-                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Color.White)
+                style = TextStyle(
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color.White
+                )
             )
 
             // Text Field
             TextField(
                 value = text,
                 onValueChange =
-                {
-                    text=it
+                    {
+                        text = it
 
-                },
+                    },
 
 
-                readOnly = !isEditing,
+                // readOnly = !isEditing,
                 textStyle = TextStyle(
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Normal,
@@ -1057,50 +1404,13 @@ fun EditableFieldWithButtons1(label: String, initialValue:String, onSave: (Strin
         }
 
         // Buttons (Only Show When Editing)
-        if (isEditing) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                // Cancel Button
-                Button(
-                    onClick = {
-                        text = tempText // Reset text
-                        isEditing = false // Hide buttons
-                    },
-                    colors = ButtonDefaults.buttonColors(backgroundColor = Color.Transparent),
-                    border = BorderStroke(2.dp, Color.Red),
-                    shape = RoundedCornerShape(25.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("انصراف", color = Color.Red)
-                }
 
-                Spacer(modifier = Modifier.width(8.dp))
-
-                // Save Button
-                Button(
-                    onClick = {
-                        onSave(text) // Save changes
-                        isEditing = false // Hide buttons
-                    },
-                    colors = ButtonDefaults.buttonColors(backgroundColor = Color.Green),
-                    shape = RoundedCornerShape(25.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("اعمال تغییرات", color = Color.White)
-                }
-            }
-        }
     }
 }
 
 
 @Composable
-fun EditableFieldWithButtons2(label: String, initialValue:String, onSave: (String) -> Unit)
-{
+fun EditableFieldWithButtons2(label: String, initialValue: String, onSave: (String) -> Unit) {
     var text by remember { mutableStateOf(initialValue) }
     var isEditing by remember { mutableStateOf(false) }
     var tempText by remember { mutableStateOf(initialValue) } // Store temp value for cancel
@@ -1110,10 +1420,6 @@ fun EditableFieldWithButtons2(label: String, initialValue:String, onSave: (Strin
     val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
-
-
-
-
 
 
     }
@@ -1132,17 +1438,21 @@ fun EditableFieldWithButtons2(label: String, initialValue:String, onSave: (Strin
             Text(
                 modifier = Modifier.weight(0.3f),
                 text = label,
-                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Color.White)
+                style = TextStyle(
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color.White
+                )
             )
 
             // Text Field
             TextField(
                 value = text,
                 onValueChange =
-                {
-                    text=it
+                    {
+                        text = it
 
-                },
+                    },
 
 
                 readOnly = !isEditing,

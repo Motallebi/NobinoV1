@@ -21,6 +21,7 @@ object Constants {
 
 
     var USER_LOGIN_STATUS= false
+    val DEFAULT_REQUEST_ID="1"
 
      val FILTER_AUDIO_SUBTITLE=
         listOf(
@@ -90,7 +91,7 @@ object Constants {
     var USER_TOKEN ="USER_TOKEN"
     var IS_TOKEN_VALID=false
     var USER_ID = "USER_ID"
-    var USER_PROFILE_ID = ""
+    var USER_PROFILE_ID = 1
 
     var USER_FIRST_NAME = "USER_FIRST_NAME"
     var USER_LAST_NAME = "USER_LAST_NAME"
@@ -100,6 +101,7 @@ object Constants {
     const val AGEF_10_15="۱۰ تا ۱۵ سال"
     const val AGEF_15_18="۱۵ تا ۱۸ سال"
     const val AGEF_ABOVE_18="۱۸ سال به بالا"
+
 
 
 

@@ -5,7 +5,7 @@ import com.google.gson.annotations.SerializedName
 
 data class Avatar(
     @SerializedName("data")
-    val avatarData: List<AvatarData?>?,
+    val avatarData: List<AvatarData>,
     @SerializedName("success")
     val success: Boolean?,
     @SerializedName("userMessage")
@@ -13,7 +13,7 @@ data class Avatar(
 ) {
     data class AvatarData(
         @SerializedName("id")
-        val id: Int?,
+        val id: Int,
         @SerializedName("image")
         val image: String?,
         @SerializedName("type")

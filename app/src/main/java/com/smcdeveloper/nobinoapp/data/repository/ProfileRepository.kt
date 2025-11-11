@@ -197,6 +197,16 @@ suspend fun getUserProfile(auth:String) :NetworkResult<UserInfo> {
         }
 
 
+    suspend fun deleteCurrentProfile(profileId: Int ):NetworkResult<Unit> =
+        safeApiCall {
+            api.deleteUserProfile(profileId)
+        }
+
+
+
+
+
+
 
 
 
