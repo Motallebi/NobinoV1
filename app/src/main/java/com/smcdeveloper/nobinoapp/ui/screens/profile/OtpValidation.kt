@@ -64,13 +64,16 @@ fun OtpValidationScreen(
     avatarId: Int = 1,
     selectedAge: String = "",
 
-    profileViewModel: ProfileViewModel = hiltViewModel(),
-    dataStoreViewModel: DataStoreViewModel = hiltViewModel(),
-    loginViewModel: LoginViewModel
+
+ //   loginViewModel: LoginViewModel
 
 
 
-) {
+)
+{
+     val profileViewModel: ProfileViewModel = hiltViewModel()
+    val  dataStoreViewModel: DataStoreViewModel = hiltViewModel()
+    val loginViewModel: LoginViewModel=hiltViewModel()
 
 
     Log.d("OTP_STEP", "refnumber is $refNumber ")
@@ -153,39 +156,81 @@ fun OtpValidationScreen(
                         Log.d(NOBINO_LOG_TAG, "Token is ${response.toString()} ")
 
 
+                        if (token.isNullOrBlank()) {
+                            Toast.makeText(
+                                context,
+                                "Login failed: Token was not provided.",
+                                Toast.LENGTH_LONG
+                            ).show()
+                            return@collectLatest
+                        }
 
 
-                        if (token.isNotBlank()) {
-                            dataStoreViewModel.saveUserToken(token)
-                           // dataStoreViewModel.saveUserLoginStatus(true)
-                            dataStoreViewModel.saveUserLoginStatusFlow(true)
-                            //  dataStoreViewModel.saveUserProfileIdKey(user.)
+                        // dataStoreViewModel.saveUserToken(token)
+                        dataStoreViewModel.saveUserTokenFlow(token)
+                        // dataStoreViewModel.saveUserLoginStatus(true)
+                        dataStoreViewModel.saveUserLoginStatusFlow(true)
+                        profileViewModel.fetchUserProfile("")
+                        profileViewModel.userProfile.collect { profileResponse ->
 
-                            loginViewModel.updateLoging(true)
-                            // updateUserData(navController,profileViewModel,dataStoreViewModel)
-                            //navController.popBackStack()
-
-                            AppConfigManager.updateToken(token)
+                            if (profileResponse is NetworkResult.Success) {
 
 
+                                val profileId =
+                                    profileResponse.data?.profileData?.activeProfile?.id
+                                if (profileId != null && profileId != 0) {
+                                    // STEP 3a: Save the Profile ID
+                                    dataStoreViewModel.saveUserProfileIdFlow(profileId)
 
-                              navController.navigate(Screen.Profile.route)
-                              {
+                                    // STEP 4: EVERYTHING IS SAVED. NOW, AND ONLY NOW, NAVIGATE.
+                                    // The timer's job is done. It's okay that its scope is cancelled now.
+                                    navController.navigate(Screen.Profile.route) {
+                                        popUpTo(navController.graph.startDestinationId) {
+                                            inclusive = true
+                                        }
+                                        launchSingleTop = true
+                                    }
 
-                                  popUpTo(navController.graph.startDestinationId) {
-                                      inclusive = true
-                                  }
-                                  launchSingleTop = true
+                                    return@collect // Stop collecting after successful navigation
+                                } else {
+                                    Toast.makeText(
+                                        context,
+                                        "Login successful, but no active profile found.",
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                    return@collect
 
-                              }
+                                }
+                            } else if (profileResponse is NetworkResult.Error) {
+                                Toast.makeText(
+                                    context,
+                                    "Login successful, but could not load profile data.",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                                return@collect
 
-
-                             // navController.popBackStack()
-
+                            }
 
                         }
+
+
+                        //  dataStoreViewModel.saveUserProfileIdFlow(response.otp)
+                        //  dataStoreViewModel.saveUserProfileIdKey(user.)
+
+                        //loginViewModel.updateLoging(true)
+                        // updateUserData(navController,profileViewModel,dataStoreViewModel)
+                        //navController.popBackStack()
+
+                        // AppConfigManager.updateToken(token)
+
+
+                        // navController.popBackStack()
+
+
                     }
+
                 }
+
 
                 is NetworkResult.Error -> {
                     profileViewModel.triggerError()
@@ -210,14 +255,15 @@ fun OtpValidationScreen(
     LaunchedEffect(Unit) {
         // val state by profileViewModel.profileState.collectAsState()
 
-        launch {
+
             loginViewModel.setLoginTimer()
-        }
 
 
 
 
-        profileViewModel.fetchUserProfile("")
+
+       /* profileViewModel.fetchUserProfile("")
+
 
 
 
@@ -232,7 +278,8 @@ fun OtpValidationScreen(
 
                     Log.d("valid2", "Status is Success $profileId")
                     profileId?.let {
-                        dataStoreViewModel.saveUserProfileIdKey(profileId)
+                       // dataStoreViewModel.saveUserProfileIdKey(profileId)
+                        dataStoreViewModel.saveUserProfileIdFlow(profileId)
                     }
 
 
@@ -265,7 +312,7 @@ fun OtpValidationScreen(
             }
 
 
-        }
+        }*/
 
 
     }
@@ -420,7 +467,8 @@ fun OtpValidationScreen(
                             Log.d("OTP_STEP", "profile Active ")
                             profileViewModel.setOtpCode(DigitHelper.digitByLocateFaToEn(otp))
                             profileViewModel.completeProfileActivation(profileViewModel.inputRefSates,profileId)
-                            dataStoreViewModel.saveUserProfileIdKey(profileId)
+                            //dataStoreViewModel.saveUserProfileIdKey(profileId)
+                            dataStoreViewModel.saveUserProfileIdFlow(profileId)
                         } else (mode == "SubProfile")
 
                         {
@@ -521,7 +569,8 @@ suspend fun updateUserData(
 
         val data = profile.data?.profileData?.activeProfile?.id
         Log.d("OTP_STEP", "profile id id is $data")
-        dataStoreViewModel.saveUserProfileIdKey(data!!)
+       // dataStoreViewModel.saveUserProfileIdKey(data!!)
+        dataStoreViewModel.saveUserProfileIdFlow(data!!)
 
 
     }
@@ -819,7 +868,8 @@ fun validateOtpCode(
         Log.d("profile", "profile Active ${profileId}")
 
         profileViewModel.completeProfileActivation(profileViewModel.inputRefSates,profileId)
-        dataStoreViewModel.saveUserProfileIdKey(profileId)
+       // dataStoreViewModel.saveUserProfileIdKey(profileId)
+        dataStoreViewModel.saveUserProfileIdFlow(profileId)
         navController.navigate(Screen.Profile.route)
         {
             popUpTo(Screen.Profile.route) {

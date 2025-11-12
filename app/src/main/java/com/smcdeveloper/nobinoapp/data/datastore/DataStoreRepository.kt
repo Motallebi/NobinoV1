@@ -16,12 +16,17 @@ interface DataStoreRepository {
 
     fun readIsProfileEnabledFlow(key:String): Flow<Boolean>
     fun getBooleanFlow(key:String):Flow<Boolean>
-
-
-
-
-
-
-
+    fun getIntFlow(key:String):Flow<Int>
+    fun getStringFlow(key:String):Flow<String>
 
 }
+
+
+
+
+
+
+
+
+
+

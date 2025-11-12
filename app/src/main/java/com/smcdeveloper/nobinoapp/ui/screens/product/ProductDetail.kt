@@ -92,6 +92,7 @@ import com.smcdeveloper.nobinoapp.util.Constants.USER_LOGIN_STATUS
 import com.smcdeveloper.nobinoapp.util.Constants.USER_TOKEN
 import com.smcdeveloper.nobinoapp.util.DigitHelper
 import com.smcdeveloper.nobinoapp.util.ImageType
+import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.LoginViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.ProductDetailsViewModel
 import java.net.URLEncoder
@@ -103,8 +104,11 @@ fun ProductDetailPage(
     navController: NavHostController,
     productDetailsViewModel: ProductDetailsViewModel = hiltViewModel(),
     productId: Int,
-    loginViewModel: LoginViewModel
+    //loginViewModel: LoginViewModel
+
+
 ) {
+  val  dataStoreViewModel: DataStoreViewModel =hiltViewModel()
 
     val systemUiController = rememberSystemUiController()
     SideEffect {
@@ -130,7 +134,11 @@ fun ProductDetailPage(
     val products by productDetailsViewModel.product.collectAsState()
     val relatedMovies by productDetailsViewModel.relatedMovies.collectAsState()
     val bookmarked by productDetailsViewModel.isBookmarked.collectAsState()
-    val isUserLogedIn = loginViewModel.isUserLogin.collectAsState()
+    //val isUserLogedIn = loginViewModel.isUserLogin.collectAsState()
+    val isUserLogedIn = dataStoreViewModel.userLoginStatusFlow.collectAsState()
+
+
+
 
 
     LaunchedEffect(selectedTabIndex) {
@@ -1241,7 +1249,7 @@ fun ProductBanner(
 
 
     val isVideoAvailable = !videoUrl.isNullOrEmpty()
-    val isUserLogin = USER_LOGIN_STATUS
+    val isUserLogin = isUserLogedIn
 
     Log.d("banner", "Bookmarked is $bookmark")
 

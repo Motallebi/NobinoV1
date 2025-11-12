@@ -164,6 +164,49 @@ class DataStoreRepositoryImpl @Inject constructor(
 
         }
 
+    override fun getIntFlow(key: String): Flow<Int> {
+        val preferencesKey = intPreferencesKey(key)
+        return context.datastore.data
+            .catch { exception ->
+                // Handle read errors, for example, if the file is corrupted.
+                if (exception is IOException) {
+                    emit(emptyPreferences())
+                } else {
+                    throw exception
+                }
+            }
+            .map { preferences ->
+                // Read the value from preferences. If it's not there, default to `false`.
+                preferences[preferencesKey] ?: 0
+            }
+
+
+    }
+
+    override fun getStringFlow(key: String): Flow<String> {
+
+        val preferencesKey = stringPreferencesKey(key)
+        return context.datastore.data
+            .catch { exception ->
+                // Handle read errors, for example, if the file is corrupted.
+                if (exception is IOException) {
+                    emit(emptyPreferences())
+                } else {
+                    throw exception
+                }
+            }
+            .map { preferences ->
+                // Read the value from preferences. If it's not there, default to `false`.
+                preferences[preferencesKey] ?: ""
+            }
+
+
+
+
+
+
+    }
+
 
 }
 

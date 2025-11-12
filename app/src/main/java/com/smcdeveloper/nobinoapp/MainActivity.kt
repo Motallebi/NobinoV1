@@ -68,6 +68,7 @@ import com.smcdeveloper.nobinoapp.util.ConnectivityObserver
 import com.smcdeveloper.nobinoapp.util.Constants.USER_LOGIN_STATUS
 import com.smcdeveloper.nobinoapp.util.DigitHelper
 import com.smcdeveloper.nobinoapp.util.NetworkConnectivityObserver
+import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.LoginViewModel
 
 @AndroidEntryPoint
@@ -119,10 +120,11 @@ class MainActivity : ComponentActivity() {
                 val status by connectivityObserver.observe().collectAsState(
                     initial = ConnectivityObserver.Status.Available
                 )
-                val loginViewModel:LoginViewModel= hiltViewModel()
+             //   val loginViewModel:LoginViewModel= hiltViewModel()
+               // val dataStoreViewModel: DataStoreViewModel = hiltViewModel()
 
                 var showInternetDialoge by remember { mutableStateOf(false) }
-                AppConfig()
+              //  AppConfig()
 
 
 
@@ -331,7 +333,8 @@ class MainActivity : ComponentActivity() {
 
 
                                {
-                                   SetupNavGraph(navController,loginViewModel)
+                                   SetupNavGraph(
+                                       navController )
 
 
 

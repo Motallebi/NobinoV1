@@ -119,7 +119,7 @@ class ProfileViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(
         ProfileUiState(
-            activeProfileId = dataStoreViewModel.getUserCurrentProfileId().toInt(),
+            activeProfileId = 1,
             profileList = emptyList(),
             enableAddNewProfile = false,
             isProfileEnabled = false
@@ -183,6 +183,12 @@ class ProfileViewModel @Inject constructor(
 
 
 
+
+
+
+
+
+
        // getUserProfile()
         Log.d("Profile", "ViewModel created")
         Log.d(
@@ -192,6 +198,37 @@ class ProfileViewModel @Inject constructor(
 
 
     }
+
+
+
+
+    fun getGetCurrentProfileId()
+    {
+        viewModelScope.launch {
+            dataStoreViewModel.userProfileIdFlow.collect {
+
+                _uiState.update { it.copy(activeProfileId = it.activeProfileId) }
+
+            }
+
+
+        }
+
+
+
+
+
+
+
+
+    }
+
+
+
+
+
+
+
 
 
     /// using ValidationFlow

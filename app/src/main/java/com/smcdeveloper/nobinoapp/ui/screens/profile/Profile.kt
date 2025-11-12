@@ -110,7 +110,7 @@ fun ProfileScreen(
     navController: NavHostController,
     profileViewModel: ProfileViewModel = hiltViewModel(),
     dataStore: DataStoreViewModel = hiltViewModel(),
-    loginViewModel: LoginViewModel
+  //  loginViewModel: LoginViewModel
 
 
 ) {
@@ -120,7 +120,7 @@ fun ProfileScreen(
         navController = navController,
         dataStore = dataStore,
         viewModel = profileViewModel,
-        loginViewModel = loginViewModel
+       // loginViewModel = loginViewModel
     )
 
 
@@ -250,18 +250,23 @@ fun ProfilePage(
     navController: NavHostController,
     viewModel: ProfileViewModel,
     dataStore: DataStoreViewModel,
-    loginViewModel: LoginViewModel
+    //loginViewModel: LoginViewModel
 
 
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
+    val isUserLoggedIn by dataStore.userLoginStatusFlow.collectAsState()
+
 
     // 2. Trigger data fetch every time the screen comes to the foreground
     LaunchedEffect(lifecycleOwner.lifecycle) {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             viewModel.getUserProfile()
+            viewModel.getGetCurrentProfileId()
 
-            dataStore.getUserCurrentProfileId()
+
+           // dataStore.getUserCurrentProfileId()
+           // dataStore.getUserCurrentProfileId()
 
         }
     }
@@ -303,16 +308,21 @@ fun ProfilePage(
 
             navController,
             viewModel = viewModel,
-            loginViewModel = loginViewModel,
+           // loginViewModel = loginViewModel,
+            isUserLoggedIn = isUserLoggedIn
+
         )
 
         HorizontalDivider(color = Color.Gray, thickness = 1.dp)
         ProfileScreen1(
             navController = navController,
             dataStore = dataStore,
-            loginViewModel = loginViewModel, profileViewModel = viewModel,
+          //  loginViewModel = loginViewModel,
+            profileViewModel = viewModel,
             onLogoutClick =  viewModel::exitUserProfile,
-            state = uiState
+            state = uiState,
+            isUserLoggedIn = isUserLoggedIn
+
 
         )
     }
@@ -322,13 +332,16 @@ fun ProfilePage(
 @Composable
 fun ProfileSection(
 
+
     uiState: ProfileUiState,
     onProfileClick: (Int) -> Unit,
     onDeleteProfileClick: (Int) -> Unit,
 
     navController: NavHostController,
     viewModel: ProfileViewModel,
-    loginViewModel: LoginViewModel
+    //loginViewModel: LoginViewModel,
+    isUserLoggedIn: Boolean
+
 ) {
 
 
@@ -339,12 +352,18 @@ fun ProfileSection(
     var selectedActiveIndex by remember { mutableIntStateOf(-1) }
     val datastore: DataStoreViewModel = hiltViewModel()
 
+ //   val isUserLoggedIn by datastore.userLoginStatusFlow.collectAsState()
+
+
+
 
     //val profile by viewModel.activeUserProfile.collectAsState()
   //  var profileData: List<ActiveUserProfile> = emptyList()
-    val loginstate = loginViewModel.isUserLogin.collectAsState()
+   // val loginstate = loginViewModel.isUserLogin.collectAsState()
     val coroutineScope = rememberCoroutineScope()
-    val currentProfileId by datastore.userProfileIdKey.collectAsState()
+    val currentProfileId by datastore.userProfileIdFlow.collectAsState()
+
+
     Log.d("active_profile", "currentProfileId: $currentProfileId")
 
     LaunchedEffect(currentProfileId) {
@@ -419,7 +438,7 @@ fun ProfileSection(
         // Existing Profiles
         Row(verticalAlignment = Alignment.CenterVertically) {
 
-            if (USER_LOGIN_STATUS) {
+            if (isUserLoggedIn) {
                 if (showDialog)
                     ShowActiveProfileDialog(
                         index = selectedIndex,
@@ -469,7 +488,11 @@ fun ProfileSection(
                                                     navController.navigate("${Screen.OtpValidation.route}/Activation/${id.toString()}?profileId=${it.data?.profileId.toString()}")
                                                 else {
 
-                                                    datastore.saveUserProfileIdKey(it.data?.profileId!!.toInt())
+
+                                                  //  datastore.saveUserProfileIdKey(it.data?.profileId!!.toInt())
+                                                    datastore.saveUserProfileIdFlow(it.data?.profileId!!.toInt())
+
+
 
                                                     Log.d(
                                                         "active_profile",
@@ -1117,9 +1140,10 @@ fun ProfileItem1(title: String, onClick: () -> Unit) {
 fun ProfileScreen1(
     navController: NavController,
     dataStore: DataStoreViewModel,
-    loginViewModel: LoginViewModel,
+   // loginViewModel: LoginViewModel,
     profileViewModel: ProfileViewModel,
     onLogoutClick: () -> Unit,
+    isUserLoggedIn: Boolean ,
     state:ProfileUiState
 
 
@@ -1160,15 +1184,21 @@ fun ProfileScreen1(
 
             ShowExitDialog(
                 onExitClick = {
-
-                    dataStore.saveUserToken("")
-                    dataStore.saveUserFirstName("")
-                    dataStore.saveUserPhone("")
-                    dataStore.saveUserLastName("")
-                    dataStore.saveUserLoginStatus(false)
-                    dataStore.saveUserProfileIdKey(1)
-                    loginViewModel.updateLoging(false)
                     onLogoutClick()
+                    dataStore.logout()
+                   // dataStore.saveUserToken("")
+                  // dataStore.saveUserTokenFlow("")
+                   // dataStore.saveUserFirstName("")
+                  //  dataStore.saveUserPhone("")
+                 //   dataStore.saveUserLastName("")
+                  //  dataStore.saveUserLoginStatus(false)
+                //    dataStore.saveUserLoginStatusFlow(false)
+
+                   // dataStore.saveUserProfileIdKey(1)
+                 //   dataStore.saveUserProfileIdFlow(1)
+
+                   // loginViewModel.updateLoging(false)
+
 
 
 
@@ -1207,7 +1237,7 @@ fun ProfileScreen1(
 
                 )
                 {
-                    if (USER_LOGIN_STATUS) {
+                    if (isUserLoggedIn) {
                         navController.navigate(Screen.EditProfile.route)
                         {
                             launchSingleTop = true

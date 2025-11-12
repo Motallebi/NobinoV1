@@ -39,8 +39,11 @@ class DataStoreViewModel @Inject constructor(
         const val USER_EMAIL_KEY = "USER_EMAIL_KEY"
         const val USER_BD_KEY = "USER_BD_KEY"
         const val USER_LOGIN_STATUS_KEY = "USER_LOGIN_STATUS_KEY"
-        const val USER_LOGIN_STATUS_KEY_FLOW = "USER_LOGIN_STATUS_KEY_FLOW"
-        const val USER_PROFILE_ENABLED__STATUS_KEY_FLOW = "USER_PROFILE_ENABLED__STATUS_KEY_FLOW"
+        const val FLOW_USER_LOGIN_STATUS_KEY = "FLOW_USER_LOGIN_STATUS_KEY"
+        const val FLOW_USER_PROFILE_ENABLED_STATUS_KEY = "FLOW_USER_PROFILE_ENABLED_STATUS_KEY"
+        const val FLOW_USER_TOKEN_KEY = "FLOW_USER_TOKEN_KEY"
+        const val FLOW_USER_PROFILE_ID_KEY = "FLOW_USER_PROFILE_ID_KEY"
+
 
 
 
@@ -91,12 +94,30 @@ class DataStoreViewModel @Inject constructor(
 
 
     // into a "hot" StateFlow that the UI can collect safely.
-    val userLoginStatusFlow: StateFlow<Boolean> = repository.getBooleanFlow(USER_LOGIN_STATUS_KEY_FLOW)
+    val userLoginStatusFlow: StateFlow<Boolean> = repository.getBooleanFlow(FLOW_USER_LOGIN_STATUS_KEY)
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = false // Provide a sensible default
         )
+
+
+    val userTokenFlow: StateFlow<String> = repository.getStringFlow(FLOW_USER_LOGIN_STATUS_KEY)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = "" // Provide a sensible default
+        )
+
+
+
+    val userProfileIdFlow: StateFlow<Int> = repository.getIntFlow(FLOW_USER_PROFILE_ID_KEY)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 1 // Provide a sensible default
+        )
+
 
 
 
@@ -194,7 +215,7 @@ class DataStoreViewModel @Inject constructor(
 
 
     fun getUserProfileEnabledFlow(): Flow<Boolean?> {
-        return repository.getBooleanFlow(USER_PROFILE_ENABLED__STATUS_KEY_FLOW)
+        return repository.getBooleanFlow(FLOW_USER_PROFILE_ENABLED_STATUS_KEY)
 
     }
 
@@ -338,11 +359,46 @@ class DataStoreViewModel @Inject constructor(
         }
     }
 
+
+    ///FlowFunctions
+
+
+
     fun saveUserLoginStatusFlow(value: Boolean) {
         viewModelScope.launch {
-            repository.putBoolean(USER_LOGIN_STATUS_KEY_FLOW, value)
+            repository.putBoolean(FLOW_USER_LOGIN_STATUS_KEY, value)
         }
     }
+
+
+    fun saveUserTokenFlow(value: String) {
+        viewModelScope.launch {
+            repository.putString(FLOW_USER_TOKEN_KEY, value)
+        }
+    }
+
+    fun saveUserProfileIdFlow(value: Int) {
+        viewModelScope.launch {
+            repository.putInt(FLOW_USER_PROFILE_ID_KEY, value)
+        }
+    }
+
+
+    fun logout() {
+        viewModelScope.launch {
+            // Call all the individual save functions to reset the data
+            repository.putString(FLOW_USER_TOKEN_KEY, "")
+            repository.putBoolean(FLOW_USER_LOGIN_STATUS_KEY, false)
+            repository.putInt(FLOW_USER_PROFILE_ID_KEY, 1) // Reset to a default/invalid ID
+            repository.putBoolean(FLOW_USER_PROFILE_ENABLED_STATUS_KEY, false)
+            // Clear any other user data you have stored
+            // repository.putString("USER_FIRST_NAME_KEY", "")
+            // repository.putString("USER_LAST_NAME_KEY", "")
+        }
+    }
+
+
+
 
 
 

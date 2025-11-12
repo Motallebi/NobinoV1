@@ -40,13 +40,20 @@ import com.smcdeveloper.nobinoapp.ui.screens.series.SeriesScreen
 import com.smcdeveloper.nobinoapp.ui.screens.splash.SplashScreen
 import com.smcdeveloper.nobinoapp.ui.screens.training.TrainingScreen
 import com.smcdeveloper.nobinoapp.util.AgeSelection
+import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.LoginViewModel
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
 
 
 @Composable
-fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewModel) {
+fun SetupNavGraph(
+    navController: NavHostController,
+   // loginViewModel: LoginViewModel,
+    //dataStoreViewModel: DataStoreViewModel
+
+
+) {
 
 
     NavHost(
@@ -96,7 +103,9 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
         }
         composable(route = Screen.Profile.route) {
             Log.d("navhost","Profile Screen")
-            ProfileScreen(navController = navController, loginViewModel = loginViewModel)
+            ProfileScreen(navController = navController,
+                //loginViewModel = loginViewModel
+        )
 
 
         }
@@ -397,7 +406,7 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
                 name= name,
                 username= backStackEntry.arguments?.getString("username").toString(),
                 avatarId =  backStackEntry.arguments?.getInt("avatarId") ?: 1,
-                loginViewModel = loginViewModel,
+              //  loginViewModel = loginViewModel,
                 profileId = profileId,
 
                 selectedAge = selectedAge
@@ -556,7 +565,8 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
                     navController = navController,
 
                     productId = productId,
-                    loginViewModel = loginViewModel
+                   // dataStoreViewModel = dataStoreViewModel,
+                   // loginViewModel = loginViewModel
 
 
                 )
@@ -585,7 +595,8 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
                     navController = navController,
 
                     productId = productId,
-                   loginViewModel = loginViewModel
+                  // dataStoreViewModel = dataStoreViewModel
+                  // loginViewModel = loginViewModel
 
 
                 )

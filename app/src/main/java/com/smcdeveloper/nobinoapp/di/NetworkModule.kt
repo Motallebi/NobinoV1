@@ -65,8 +65,8 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    @Named("AUTH")
-    fun provideOkHttp(
+    @Named("AUTH1")
+    fun provideOkHttp1(
       //  userLoginStatus: Boolean,
        // profileId: String,
         dataStore: DataStoreViewModel
@@ -142,6 +142,33 @@ object NetworkModule {
         }
         .addInterceptor(interceptor())
         .build()
+
+
+
+
+    @Provides
+    @Singleton
+    @Named("AUTH")
+    fun provideOkHttpWithAuth(
+        authInterceptor: AuthInterceptor, // <-- INJECT THE NEW INTERCEPTOR
+        loggingInterceptor: HttpLoggingInterceptor
+    ): OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(TIMEOUT_IN_SECOND, TimeUnit.SECONDS)
+        .readTimeout(TIMEOUT_IN_SECOND, TimeUnit.SECONDS)
+        .writeTimeout(TIMEOUT_IN_SECOND, TimeUnit.SECONDS)
+        .addInterceptor(authInterceptor) // <-- ADD THE AUTH INTERCEPTOR
+        .addInterceptor(loggingInterceptor)
+        .build()
+
+
+
+
+
+
+
+
+
+
 
 
     @Provides

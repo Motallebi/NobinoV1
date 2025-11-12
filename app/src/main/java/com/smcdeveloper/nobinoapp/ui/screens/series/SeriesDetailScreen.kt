@@ -95,6 +95,7 @@ import com.smcdeveloper.nobinoapp.util.Constants.DEFAULT_IMAGE_POSETR
 import com.smcdeveloper.nobinoapp.util.Constants.USER_LOGIN_STATUS
 import com.smcdeveloper.nobinoapp.util.DigitHelper
 import com.smcdeveloper.nobinoapp.util.ImageType
+import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.LoginViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.ProductDetailsViewModel
 import java.net.URLEncoder
@@ -103,12 +104,15 @@ import java.nio.charset.StandardCharsets
 @Composable
 fun SeriesDetailPage(
     navController: NavHostController,
-    productDetailsViewModel: ProductDetailsViewModel = hiltViewModel(),
+
     productId: Int,
-    loginViewModel: LoginViewModel
+   // loginViewModel: LoginViewModel,
+    //dataStoreViewModel: DataStoreViewModel
 )
 {
+    val dataStoreViewModel: DataStoreViewModel=hiltViewModel()
     val systemUiController = rememberSystemUiController()
+    val   productDetailsViewModel: ProductDetailsViewModel = hiltViewModel()
     SideEffect {
         systemUiController.setStatusBarColor(Color.Transparent
 
@@ -142,7 +146,9 @@ fun SeriesDetailPage(
     val products by productDetailsViewModel.product.collectAsState()
     val relatedMovies by productDetailsViewModel.relatedMovies.collectAsState()
     val bookmarked by productDetailsViewModel.isBookmarked.collectAsState()
-    val isUserLogedIn = loginViewModel.isUserLogin.collectAsState()
+    //val isUserLogedIn = loginViewModel.isUserLogin.collectAsState()
+     val isUserLogedIn by dataStoreViewModel.userLoginStatusFlow.collectAsState(initial = false)
+
 
 
 
@@ -322,7 +328,7 @@ fun SeriesDetailPage(
                             tags =productData.tags,
                             product = productData,
                             bookmark = bookmarked,
-                            isUserLogedIn=isUserLogedIn.value
+                            isUserLogedIn=isUserLogedIn
 
                         )
 
@@ -393,7 +399,9 @@ fun ShowSeriesProductDetailWithTabs(
                 bookmark = bookmark,
                 tags = tags,
                 category = product.category,
-                categoryID = 1
+                categoryID = 1,
+
+
 
 
             )
@@ -498,6 +506,7 @@ fun SeriesProductBanner(
     navController: NavHostController,
    // episode: MovieResult.DataMovie.Item?,
     viewModel: ProductDetailsViewModel,
+   // dataStoreViewModel: DataStoreViewModel,
    productId:Int,
     bookmark: Boolean,
     isUserLogedIn:Boolean,
@@ -516,7 +525,9 @@ fun SeriesProductBanner(
   //
     var isVideoAvailable = !videoUrl.isNullOrEmpty()
   // val isVideoAvailable = !episode?.videoLink.isNullOrEmpty()
-   val isUserLogin =USER_LOGIN_STATUS
+   // val loginStatus = dataStoreViewModel.userLoginStatusFlow.collectAsState()
+
+   //val isUserLogin =loginStatus
     val firstEpisode by viewModel.firstEpisode.collectAsState()
 
     isVideoAvailable=true
@@ -808,7 +819,7 @@ fun SeriesProductBanner(
         Button(
             modifier = Modifier.layoutId("playerButton"),
             onClick = {
-                if (isUserLogin) {
+                if (isUserLogedIn) {
                     // viewModel.getSeriesFirstEpisode(12702,0)
 
 
@@ -887,7 +898,7 @@ fun SeriesProductBanner(
             },
             // enabled = isVideoAvailable && isUserLogin,
             colors = ButtonDefaults.buttonColors(
-                contentColor = if ((isVideoAvailable && isUserLogin)) Color.Red else Color.Gray,
+                contentColor = if ((isVideoAvailable && isUserLogedIn)) Color.Red else Color.Gray,
                 containerColor = Color.Red
 
 
@@ -907,7 +918,7 @@ fun SeriesProductBanner(
 
 
             Text(
-                text = if (isVideoAvailable && isUserLogin) stringResource(R.string.PlayFirstEpisode) else stringResource(
+                text = if (isVideoAvailable && isUserLogedIn) stringResource(R.string.PlayFirstEpisode) else stringResource(
                     R.string.LoginFirst
                 ),
                 style = MaterialTheme.typography.nobinoLarge
