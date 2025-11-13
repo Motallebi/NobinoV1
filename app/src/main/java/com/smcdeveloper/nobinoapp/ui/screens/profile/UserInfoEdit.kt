@@ -40,7 +40,7 @@ import com.smcdeveloper.nobinoapp.viewmodel.ProfileViewModel
 fun EditUserInfoPage(
     navController: NavHostController,
     viewModel: EditProfileViewModel = hiltViewModel(),
-    dataStore: DataStoreViewModel = hiltViewModel()
+   // dataStore: DataStoreViewModel = hiltViewModel()
 
 
 )

@@ -6,6 +6,8 @@ import RegisterScreen
 import SubscriptionSelectionPage
 import android.util.Log
 import androidx.compose.runtime.Composable
+import androidx.hilt.navigation.compose.hiltViewModel
+
 import androidx.navigation.NavArgument
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -42,6 +44,7 @@ import com.smcdeveloper.nobinoapp.ui.screens.training.TrainingScreen
 import com.smcdeveloper.nobinoapp.util.AgeSelection
 import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.LoginViewModel
+import com.smcdeveloper.nobinoapp.viewmodel.ProfileViewModel
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
 
@@ -54,6 +57,10 @@ fun SetupNavGraph(
 
 
 ) {
+
+    val sharedDataStoreViewModel: DataStoreViewModel = hiltViewModel()
+    val sharedProfileViewModel: ProfileViewModel = hiltViewModel()
+   // val sharedLoginViewModel: LoginViewModel = hiltViewModel()
 
 
     NavHost(
@@ -86,7 +93,14 @@ fun SetupNavGraph(
 
         composable(route = Screen.SignUp.route) {
 
-            RegisterScreen(navController = navController)
+            RegisterScreen(
+                navController = navController,
+                dataStoreViewModel = sharedDataStoreViewModel,
+                profileViewModel = sharedProfileViewModel,
+
+
+
+            )
 
 
         }
@@ -103,9 +117,13 @@ fun SetupNavGraph(
         }
         composable(route = Screen.Profile.route) {
             Log.d("navhost","Profile Screen")
-            ProfileScreen(navController = navController,
-                //loginViewModel = loginViewModel
-        )
+            ProfileScreen(
+                navController = navController,
+                //loginViewModel = loginViewModel,
+                dataStore = sharedDataStoreViewModel,
+                profileViewModel = sharedProfileViewModel,
+               // loginViewModel = sharedLoginViewModel
+            )
 
 
         }
@@ -128,7 +146,7 @@ fun SetupNavGraph(
 
         ) {
             Log.d("navhost","Home Screen")
-            HomeScreen(navController = navController)
+            HomeScreen(navController = navController,dataStoreViewModel = sharedDataStoreViewModel)
 
 
         }
@@ -174,14 +192,13 @@ fun SetupNavGraph(
         }
 
         composable(route = Screen.TermsAndConditions.route) {
-            HomeScreen(navController = navController)
+            HomeScreen(navController = navController, dataStoreViewModel = sharedDataStoreViewModel)
 
 
         }
 
         composable(route = Screen.Logout.route) {
-            HomeScreen(navController = navController)
-
+            HomeScreen(navController = navController, dataStoreViewModel = sharedDataStoreViewModel)
 
         }
 
@@ -408,6 +425,9 @@ fun SetupNavGraph(
                 avatarId =  backStackEntry.arguments?.getInt("avatarId") ?: 1,
               //  loginViewModel = loginViewModel,
                 profileId = profileId,
+                dataStoreViewModel = sharedDataStoreViewModel,
+                profileViewModel = sharedProfileViewModel,
+              //  loginViewModel = sharedLoginViewModel,
 
                 selectedAge = selectedAge
 

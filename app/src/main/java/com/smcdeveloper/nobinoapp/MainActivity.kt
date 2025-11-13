@@ -1,10 +1,8 @@
 package com.smcdeveloper.nobinoapp
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.pm.ActivityInfo
 import android.os.Bundle
-import android.util.LayoutDirection
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -14,62 +12,46 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
-
-import androidx.compose.ui.unit.dp
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.rememberNavController
-import com.smcdeveloper.nobinoapp.navigation.BottomNavigationBar
-import com.smcdeveloper.nobinoapp.navigation.SetupNavGraph
-import com.smcdeveloper.nobinoapp.ui.screens.home.NobinoTop
-import com.smcdeveloper.nobinoapp.ui.screens.home.NobinoTopBar
-import com.smcdeveloper.nobinoapp.ui.theme.AppTheme
-import com.smcdeveloper.nobinoapp.util.Constants.ENGLISH_LANG
-import com.smcdeveloper.nobinoapp.util.Constants.USER_LANGUAGE
-import com.smcdeveloper.nobinoapp.util.LocalelUtils
-import dagger.hilt.android.AndroidEntryPoint
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AlertDialogDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.layout.BeyondBoundsLayout
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.smcdeveloper.nobinoapp.navigation.Screen
+import androidx.navigation.compose.rememberNavController
+import com.smcdeveloper.nobinoapp.navigation.BottomNavigationBar
+import com.smcdeveloper.nobinoapp.navigation.SetupNavGraph
 import com.smcdeveloper.nobinoapp.ui.component.ChangeStatusBarColor
 import com.smcdeveloper.nobinoapp.ui.screens.home.NobinoTop1
+import com.smcdeveloper.nobinoapp.ui.theme.AppTheme
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
-import com.smcdeveloper.nobinoapp.util.AppConfig
 import com.smcdeveloper.nobinoapp.util.ConnectivityObserver
-import com.smcdeveloper.nobinoapp.util.Constants.USER_LOGIN_STATUS
-import com.smcdeveloper.nobinoapp.util.DigitHelper
+import com.smcdeveloper.nobinoapp.util.Constants.ENGLISH_LANG
+import com.smcdeveloper.nobinoapp.util.Constants.USER_LANGUAGE
+import com.smcdeveloper.nobinoapp.util.LocalelUtils
 import com.smcdeveloper.nobinoapp.util.NetworkConnectivityObserver
-import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
-import com.smcdeveloper.nobinoapp.viewmodel.LoginViewModel
+import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -94,6 +76,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             Log.d("theme", "dark theme" +isSystemInDarkTheme())
             navController = rememberNavController()
+
 
             LocalelUtils.setLocale(LocalContext.current, USER_LANGUAGE)
 

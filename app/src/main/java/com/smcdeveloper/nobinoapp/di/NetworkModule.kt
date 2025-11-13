@@ -1,16 +1,8 @@
 package com.smcdeveloper.nobinoapp.di
 
-import android.util.Log
-import com.smcdeveloper.nobinoapp.data.datastore.DataStoreRepository
 import com.smcdeveloper.nobinoapp.util.Constants.BASE_URL
-import com.smcdeveloper.nobinoapp.util.Constants.IS_TOKEN_VALID
 import com.smcdeveloper.nobinoapp.util.Constants.PURCHASE_URL
 import com.smcdeveloper.nobinoapp.util.Constants.TIMEOUT_IN_SECOND
-import com.smcdeveloper.nobinoapp.util.Constants.USER_LOGIN_STATUS
-import com.smcdeveloper.nobinoapp.util.Constants.USER_PROFILE_ID
-import com.smcdeveloper.nobinoapp.util.Constants.USER_TOKEN
-import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
-import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel.Companion.USER_PROFILE_ID_KEY
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -61,6 +53,7 @@ object NetworkModule {
         }
         .addInterceptor(interceptor())
         .build()
+/*
 
 
     @Provides
@@ -69,7 +62,7 @@ object NetworkModule {
     fun provideOkHttp1(
       //  userLoginStatus: Boolean,
        // profileId: String,
-        dataStore: DataStoreViewModel
+      //  dataStore: DataStoreViewModel
     ): OkHttpClient = OkHttpClient.Builder()
 
         .connectTimeout(TIMEOUT_IN_SECOND, TimeUnit.SECONDS)
@@ -77,8 +70,8 @@ object NetworkModule {
         .writeTimeout(TIMEOUT_IN_SECOND, TimeUnit.SECONDS)
         .addInterceptor { chain ->
             val request = chain.request().newBuilder()
-            val profileId=dataStore.getUserCurrentProfileId()
-            val userLoginStatus=dataStore.getUserLoginStatus()
+         //   val profileId=dataStore.getUserCurrentProfileId()
+         //   val userLoginStatus=dataStore.getUserLoginStatus()
            ///  dataStore.userLoginStatusFlow.value
 
 
@@ -88,11 +81,13 @@ object NetworkModule {
                 // dataStore.getBoolean()
                 Log.d("net", "user token $USER_TOKEN")
                 Log.d("net", "user profile $USER_PROFILE_ID_KEY")
-                Log.d("net", "user profile  $profileId")
-                Log.d("net", "user profile login status  $userLoginStatus")
+            //    Log.d("net", "user profile  $profileId")
+             //   Log.d("net", "user profile login status  $userLoginStatus")
                 Log.d(
                     "net",
-                    "user profile data store login status  ${dataStore.getUserLoginStatus()}"
+                    "user profile data store login status" +
+                            "  ${dataStore.getUserLoginStatus()
+                            }"
                 )
                 Log.d(
                     "net",
@@ -142,6 +137,7 @@ object NetworkModule {
         }
         .addInterceptor(interceptor())
         .build()
+*/
 
 
 
@@ -191,22 +187,26 @@ object NetworkModule {
             .client(okHttpClient)
             .build()
 
-
+/*
     @Provides
     @Singleton
     fun provideUserLogin(dataStoreViewModel: DataStoreViewModel) =
-        dataStoreViewModel.getUserLoginStatus()
+        dataStoreViewModel.getUserLoginStatus()*/
 
+/*
 
     @Provides
     fun provideUserProfileId(dataStoreViewModel: DataStoreViewModel) =
         dataStoreViewModel.getUserCurrentProfileId()
+*/
 
+/*
 
     @Provides
     @Singleton
     fun provideDataStoreViewModel(dataStoreRepository: DataStoreRepository) =
         DataStoreViewModel(dataStoreRepository)
+*/
 
 
     @Provides

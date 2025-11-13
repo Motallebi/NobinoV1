@@ -43,6 +43,7 @@ class DataStoreViewModel @Inject constructor(
         const val FLOW_USER_PROFILE_ENABLED_STATUS_KEY = "FLOW_USER_PROFILE_ENABLED_STATUS_KEY"
         const val FLOW_USER_TOKEN_KEY = "FLOW_USER_TOKEN_KEY"
         const val FLOW_USER_PROFILE_ID_KEY = "FLOW_USER_PROFILE_ID_KEY"
+        const val FLOW_USER_PHONE = "FLOW_USER_PHONE"
 
 
 
@@ -102,7 +103,7 @@ class DataStoreViewModel @Inject constructor(
         )
 
 
-    val userTokenFlow: StateFlow<String> = repository.getStringFlow(FLOW_USER_LOGIN_STATUS_KEY)
+    val userTokenFlow: StateFlow<String> = repository.getStringFlow(FLOW_USER_TOKEN_KEY)
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -119,6 +120,13 @@ class DataStoreViewModel @Inject constructor(
         )
 
 
+
+    val userPhoneFlow: StateFlow<String> = repository.getStringFlow(FLOW_USER_PHONE)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = "" // Provide a sensible default
+        )
 
 
 
@@ -384,6 +392,13 @@ class DataStoreViewModel @Inject constructor(
     }
 
 
+    fun saveUserPhoneFlow(value: String) {
+        viewModelScope.launch {
+            repository.putString(FLOW_USER_PHONE, value)
+        }
+    }
+
+
     fun logout() {
         viewModelScope.launch {
             // Call all the individual save functions to reset the data
@@ -391,6 +406,8 @@ class DataStoreViewModel @Inject constructor(
             repository.putBoolean(FLOW_USER_LOGIN_STATUS_KEY, false)
             repository.putInt(FLOW_USER_PROFILE_ID_KEY, 1) // Reset to a default/invalid ID
             repository.putBoolean(FLOW_USER_PROFILE_ENABLED_STATUS_KEY, false)
+            repository.putString(FLOW_USER_PHONE, "")
+
             // Clear any other user data you have stored
             // repository.putString("USER_FIRST_NAME_KEY", "")
             // repository.putString("USER_LAST_NAME_KEY", "")

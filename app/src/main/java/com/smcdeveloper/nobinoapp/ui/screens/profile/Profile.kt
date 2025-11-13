@@ -4,12 +4,11 @@ package com.smcdeveloper.nobinoapp.ui.screens.profile
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.util.Base64
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -74,7 +73,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -98,22 +97,26 @@ import com.smcdeveloper.nobinoapp.ui.theme.nobinoMediumLight
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMediumLightWithColor
 import com.smcdeveloper.nobinoapp.ui.theme.roundedShape
 import com.smcdeveloper.nobinoapp.util.Constants.DEFAULT_REQUEST_ID
-import com.smcdeveloper.nobinoapp.util.Constants.USER_LOGIN_STATUS
 import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
-import com.smcdeveloper.nobinoapp.viewmodel.LoginViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.ProfileViewModel
 import kotlinx.coroutines.launch
-import androidx.core.net.toUri
 
 @Composable
 fun ProfileScreen(
     navController: NavHostController,
-    profileViewModel: ProfileViewModel = hiltViewModel(),
-    dataStore: DataStoreViewModel = hiltViewModel(),
+    profileViewModel: ProfileViewModel ,
+    dataStore: DataStoreViewModel
   //  loginViewModel: LoginViewModel
 
 
 ) {
+
+
+
+
+
+
+
 
     //profileViewModel.updateState(ProfileScreenState.LOGIN_STATE)
     ProfilePage(
@@ -150,6 +153,107 @@ fun ProfileScreen(
 
 
 }
+
+
+@Composable
+fun GetProfileId(
+    profileViewModel: ProfileViewModel, context: Context,
+    dataStore: DataStoreViewModel
+)
+{
+   // val scope = rememberCoroutineScope()
+
+    profileViewModel.fetchUserProfile("")
+
+   LaunchedEffect(Unit) {
+
+       profileViewModel.userProfile.collect { profileResponse ->
+
+           if (profileResponse is NetworkResult.Success) {
+
+
+               val profileId =
+                   profileResponse.data?.profileData?.activeProfile?.id
+               if (profileId != null && profileId != 1) {
+                   // STEP 3a: Save the Profile ID
+                   dataStore.saveUserProfileIdFlow(profileId)
+
+                   // STEP 4: EVERYTHING IS SAVED. NOW, AND ONLY NOW, NAVIGATE.
+                   // The timer's job is done. It's okay that its scope is cancelled now.
+                   /* navController.navigate(Screen.Profile.route) {
+                        popUpTo(navController.graph.startDestinationId) {
+                            inclusive = true
+                        }
+                        launchSingleTop = true
+                    }*/
+
+                   return@collect // Stop collecting after successful navigation
+               } else {
+                   Toast.makeText(
+                       context,
+                       "Login successful, but no active profile found.",
+                       Toast.LENGTH_LONG
+                   ).show()
+                   return@collect
+
+               }
+           }
+           else if (profileResponse is NetworkResult.Error) {
+               Toast.makeText(
+                   context,
+                   "Login successful, but could not load profile data.",
+                   Toast.LENGTH_LONG
+               ).show()
+               return@collect
+
+           }
+
+       }
+
+   }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 @Composable
 fun Profile1() {
@@ -256,6 +360,9 @@ fun ProfilePage(
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val isUserLoggedIn by dataStore.userLoginStatusFlow.collectAsState()
+    val uiState by viewModel.uiState.collectAsState()
+   // val currentProfileId by dataStore.userProfileIdFlow.collectAsState()
+
 
 
     // 2. Trigger data fetch every time the screen comes to the foreground
@@ -265,10 +372,21 @@ fun ProfilePage(
             viewModel.getGetCurrentProfileId()
 
 
-           // dataStore.getUserCurrentProfileId()
+
+
+
+            // dataStore.getUserCurrentProfileId()
            // dataStore.getUserCurrentProfileId()
 
         }
+    }
+
+
+    if(uiState.activeProfileId==1 && isUserLoggedIn )
+    {
+        GetProfileId(viewModel, context = LocalContext.current, dataStore)
+
+
     }
 
 
@@ -280,8 +398,6 @@ fun ProfilePage(
 
 
 
-
-    val uiState by viewModel.uiState.collectAsState()
 
 
 
@@ -309,7 +425,9 @@ fun ProfilePage(
             navController,
             viewModel = viewModel,
            // loginViewModel = loginViewModel,
-            isUserLoggedIn = isUserLoggedIn
+           // isUserLoggedIn = isUserLoggedIn,
+            dataStore = dataStore,
+          //  currentProfileId = uiState.activeProfileId
 
         )
 
@@ -340,9 +458,14 @@ fun ProfileSection(
     navController: NavHostController,
     viewModel: ProfileViewModel,
     //loginViewModel: LoginViewModel,
-    isUserLoggedIn: Boolean
+    //isUserLoggedIn: Boolean,
+   // currentProfileId: Int,
+    dataStore: DataStoreViewModel
 
-) {
+)
+{
+
+
 
 
     var enableAddNewProfile = mutableStateOf(false)
@@ -350,9 +473,10 @@ fun ProfileSection(
     var isProfileActive by remember { mutableStateOf(false) }
     var selectedIndex by remember { mutableIntStateOf(-1) }
     var selectedActiveIndex by remember { mutableIntStateOf(-1) }
-    val datastore: DataStoreViewModel = hiltViewModel()
+  //  val datastore: DataStoreViewModel = hiltViewModel()
 
- //   val isUserLoggedIn by datastore.userLoginStatusFlow.collectAsState()
+  val isUserLoggedIn by dataStore.userLoginStatusFlow.collectAsState()
+  val currentProfileId by dataStore.userProfileIdFlow.collectAsState()
 
 
 
@@ -361,18 +485,18 @@ fun ProfileSection(
   //  var profileData: List<ActiveUserProfile> = emptyList()
    // val loginstate = loginViewModel.isUserLogin.collectAsState()
     val coroutineScope = rememberCoroutineScope()
-    val currentProfileId by datastore.userProfileIdFlow.collectAsState()
+  //  val currentProfileId by datastore.userProfileIdFlow.collectAsState()
 
 
     Log.d("active_profile", "currentProfileId: $currentProfileId")
 
-    LaunchedEffect(currentProfileId) {
+   /* LaunchedEffect(currentProfileId) {
 
         //viewModel.getUserProfile()
 
 
 
-    }
+    }*/
 
 
 
@@ -435,6 +559,7 @@ fun ProfileSection(
         verticalAlignment = Alignment.CenterVertically
     )
     {
+
         // Existing Profiles
         Row(verticalAlignment = Alignment.CenterVertically) {
 
@@ -490,7 +615,7 @@ fun ProfileSection(
 
 
                                                   //  datastore.saveUserProfileIdKey(it.data?.profileId!!.toInt())
-                                                    datastore.saveUserProfileIdFlow(it.data?.profileId!!.toInt())
+                                                    dataStore.saveUserProfileIdFlow(it.data?.profileId!!.toInt())
 
 
 
@@ -560,6 +685,9 @@ fun ProfileSection(
                 }
 
                 uiState.profileList.forEachIndexed { index, activeUserProfile ->
+                    Log.d("active_profileid", "ProfileAvatar: ${profileData[index].id}")
+                    Log.d("active_profileid", "ProfileAvatar: $currentProfileId")
+                    Log.d("active_profileid", "ProfileAvatar: ${uiState.activeProfileId}")
 
 
                     ProfileAvatar(
@@ -567,7 +695,8 @@ fun ProfileSection(
                         image = if (profileData[index].image.isNullOrBlank()) "default" else profileData[index].image.toString(),
                         //  isActiveProfile = profileData[index].id == currentProfileId?.toInt(),
                         // isActiveProfile = uiState.activeProfileId == currentProfileId?.toInt(),
-                        isActiveProfile = profileData[index].id == uiState.activeProfileId,
+
+                        isActiveProfile = profileData[index].id == currentProfileId,
                         //activeUserProfile.isMain,
                         onProfileClick = {
                             showDialog = true

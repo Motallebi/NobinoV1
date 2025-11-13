@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import com.smcdeveloper.nobinoapp.data.datastore.DataStoreRepository
 import com.smcdeveloper.nobinoapp.data.model.avatar.Avatar
 import com.smcdeveloper.nobinoapp.data.model.payment.PaymentHistory
 import com.smcdeveloper.nobinoapp.data.model.payment.PaymentRequest
@@ -32,6 +33,9 @@ import com.smcdeveloper.nobinoapp.ui.screens.profile.UserInformation
 import com.smcdeveloper.nobinoapp.ui.screens.profile.ValidationStatus
 import com.smcdeveloper.nobinoapp.util.Constants.DEFAULT_REQUEST_ID
 import com.smcdeveloper.nobinoapp.util.DigitHelper
+import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel.Companion.FLOW_USER_LOGIN_STATUS_KEY
+import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel.Companion.FLOW_USER_PHONE
+import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel.Companion.FLOW_USER_PROFILE_ID_KEY
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -53,7 +57,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val repository: ProfileRepository,
-    private val dataStoreViewModel: DataStoreViewModel
+    private val dataStoreRepository: DataStoreRepository
 
 
 ) : ViewModel() {
@@ -174,7 +178,8 @@ class ProfileViewModel @Inject constructor(
     init {
 
         viewModelScope.launch {
-            dataStoreViewModel.userLoginStatusFlow.collect { isEnabled ->
+            dataStoreRepository.getBooleanFlow(FLOW_USER_LOGIN_STATUS_KEY)
+          .collect { isEnabled ->
                 _uiState.update { it.copy(isProfileEnabled = isEnabled) }
             }
         }
@@ -205,7 +210,7 @@ class ProfileViewModel @Inject constructor(
     fun getGetCurrentProfileId()
     {
         viewModelScope.launch {
-            dataStoreViewModel.userProfileIdFlow.collect {
+            dataStoreRepository.getIntFlow(FLOW_USER_PROFILE_ID_KEY).collect {
 
                 _uiState.update { it.copy(activeProfileId = it.activeProfileId) }
 
@@ -224,7 +229,24 @@ class ProfileViewModel @Inject constructor(
     }
 
 
+    fun getUserPhone()
+    {
+        viewModelScope.launch {
+            dataStoreRepository.getStringFlow(FLOW_USER_PHONE).collect {
+                inputPhoneState = it
+            }
 
+
+
+
+        }
+
+
+
+
+
+
+    }
 
 
 
@@ -658,13 +680,20 @@ class ProfileViewModel @Inject constructor(
     }
 
 
-    fun getOtp() {
+    fun getOtp(phoneNumber: String) {
+       // getUserPhone()
 
         viewModelScope.launch {
             loadingState = true
-            val result = repository.getOtp(mobile = inputPhoneState)
+            val result = repository.getOtp(mobile = phoneNumber)
+
+
+
+
+
             loginResponse.emit(result)
             if (result is NetworkResult.Success) {
+
                 inputRefSates = result.data?.refNumber ?: ""
             }
 

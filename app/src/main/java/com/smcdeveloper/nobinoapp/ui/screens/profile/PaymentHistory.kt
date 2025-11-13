@@ -44,7 +44,7 @@ import com.smcdeveloper.nobinoapp.ui.theme.tablecell
 @Composable
 fun PaymentHistoryPage(navController: NavHostController,
                   profileViewModel: ProfileViewModel = hiltViewModel(),
-                  dataStore: DataStoreViewModel = hiltViewModel()
+                //  dataStore: DataStoreViewModel = hiltViewModel()
 
 
 

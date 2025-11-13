@@ -29,6 +29,7 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import com.google.common.base.Strings.isNullOrEmpty
 import com.smcdeveloper.nobinoapp.R
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.navigation.Screen
@@ -70,57 +72,77 @@ import com.smcdeveloper.nobinoapp.viewmodel.ProfileViewModel
 @Composable
 fun RegisterScreen(
     navController: NavHostController,
-    profileViewModel: ProfileViewModel = hiltViewModel(),
-    dataStoreViewModel: DataStoreViewModel = hiltViewModel()
+    profileViewModel: ProfileViewModel ,
+    dataStoreViewModel: DataStoreViewModel
 
 
 ) {
     val context = LocalContext.current
+    val getOtpResponse by profileViewModel.loginResponse.collectAsState()
+   // val phoneNumber by dataStoreViewModel.userPhoneFlow.collectAsState(initial = "")
+
+
 
     // Observe loginResponse from ProfileViewModel
-    LaunchedEffect(Unit) {
-        profileViewModel.loginResponse.collect { loginResponse ->
-            when (loginResponse) {
-                is NetworkResult.Success -> {
 
-                    Log.d(NOBINO_LOG_TAG, "refnun is" + loginResponse.data?.refNumber.toString())
-                    Log.d(NOBINO_LOG_TAG, "data is" + loginResponse.data?.toString())
-                    loginResponse.data?.let { user ->
-                        val refNumber =
-                            user.refNumber // Assuming `refNumber` is part of the response
-                        if (refNumber.isNotEmpty()) {
-                            // Navigate to OTP validation screen
-                            navController.navigate(Screen.OtpValidation.withArgs(refNumber))
-                        }
-                    }
-                    Toast.makeText(context, "RefNumber retrieved successfully!", Toast.LENGTH_SHORT)
-                        .show()
-                    profileViewModel.loadingState = false
-                }
+         LaunchedEffect(getOtpResponse) {
+             when (val loginResponse = getOtpResponse) {
+                 is NetworkResult.Success -> {
 
-                is NetworkResult.Error -> {
-                    Toast.makeText(
-                        context, loginResponse.message ?: "Error occurred", Toast.LENGTH_LONG
-                    ).show()
-                    profileViewModel.loadingState = false
-                }
+                     Log.d(NOBINO_LOG_TAG, "refnun is" + loginResponse.data?.refNumber.toString())
+                     Log.d(NOBINO_LOG_TAG, "data is" + loginResponse.data?.toString())
+                     if (loginResponse.data?.refNumber.isNullOrEmpty())
+                         return@LaunchedEffect
 
-                is NetworkResult.Loading -> {
-                    // Optionally handle loading state
-                }
-            }
-        }
-    }
+
+
+                     loginResponse.data?.let { user ->
+                         val refNumber =
+                             user.refNumber // Assuming `refNumber` is part of the response
+                         if (refNumber.isNotEmpty() && refNumber.isNotBlank() && refNumber != "")
+                             refNumber.let {
+                                 navController.navigate(Screen.OtpValidation.withArgs(refNumber))
+                                 {
+                                     launchSingleTop = true
+                                 }
+                             }
+
+                     }
+                     Toast.makeText(
+                         context,
+                         "RefNumber retrieved successfully!",
+                         Toast.LENGTH_SHORT
+                     )
+
+                         .show()
+                     profileViewModel.loadingState = false
+                 }
+
+                 is NetworkResult.Error -> {
+                     Toast.makeText(
+                         context, loginResponse.message ?: "Error occurred", Toast.LENGTH_LONG
+                     ).show()
+                     profileViewModel.loadingState = false
+                 }
+
+                 is NetworkResult.Loading -> {
+                     // Optionally handle loading state
+                 }
+
+             }
+         }
+
+
 
     // Display Login UI
-    LoginScreen(profileViewModel, navController)
+    LoginScreen(profileViewModel, navController, dataStoreViewModel = dataStoreViewModel)
 }
 
 @Composable
 fun LoginScreen(
     profileViewModel: ProfileViewModel,
     navController: NavHostController,
-    dataStoreViewModel: DataStoreViewModel = hiltViewModel()
+    dataStoreViewModel: DataStoreViewModel
 )
 
 {
@@ -323,6 +345,8 @@ fun ShowInputForms(
 
 
     var isPhoneValid by remember { mutableStateOf(false) }
+    val phoneNumber by dataStoreViewModel.userPhoneFlow.collectAsState(initial = "")
+
 
 
     PhoneInputField(
@@ -334,7 +358,8 @@ fun ShowInputForms(
             isPhoneValid=it
 
         },
-        isUserCheckedValidation = true
+        isUserCheckedValidation = true,
+        phoneNumber = phoneNumber
 
 
     )
@@ -349,7 +374,7 @@ fun ShowInputForms(
 
             if (isPhoneValid) {
 
-                profileViewModel.getOtp() // Trigger OTP retrieval
+                profileViewModel.getOtp(phoneNumber) // Trigger OTP retrieval
             }
 
 
@@ -406,20 +431,27 @@ fun PhoneInputField(
     isUserCheckedValidation: Boolean = false,
     profileViewModel: ProfileViewModel,
     dataStoreViewModel: DataStoreViewModel,
-    onPhoneDataChanged: (Boolean) -> Unit
+    onPhoneDataChanged: (Boolean) -> Unit,
+    phoneNumber: String,
+   // onPhoneNumberChanged: (String) -> Unit
 
 )
 {
     CompositionLocalProvider(LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
 
         var isPhoneValid by remember { mutableStateOf(false) }
+      //  val phoneNumber by dataStoreViewModel.userPhoneFlow.collectAsState(initial = "")
 
 
+        // profileViewModel.inputPhoneState
 
         OutlinedTextField(
             enabled = isUserCheckedValidation,
 
-            value = DigitHelper.digitByLocate(profileViewModel.inputPhoneState),
+           // value = DigitHelper.digitByLocate(profileViewModel.inputPhoneState),
+            value = DigitHelper.digitByLocate(phoneNumber),
+
+
 
             keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number),
 
@@ -436,8 +468,8 @@ fun PhoneInputField(
 
                     Log.d("phone", "phone is: " + newValue)
 
-                    profileViewModel.inputPhoneState = newValue
-                    dataStoreViewModel.saveUserPhone(newValue)
+                  //  profileViewModel.inputPhoneState = newValue
+                    dataStoreViewModel.saveUserPhoneFlow(newValue)
                 onPhoneDataChanged(
                        newValue.length == 11 && newValue.startsWith(
                             DigitHelper.digitByLocate(

@@ -63,6 +63,9 @@ fun OtpValidationScreen(
     username: String,
     avatarId: Int = 1,
     selectedAge: String = "",
+    dataStoreViewModel: DataStoreViewModel,
+   // loginViewModel: LoginViewModel,
+    profileViewModel: ProfileViewModel,
 
 
  //   loginViewModel: LoginViewModel
@@ -71,12 +74,15 @@ fun OtpValidationScreen(
 
 )
 {
-     val profileViewModel: ProfileViewModel = hiltViewModel()
-    val  dataStoreViewModel: DataStoreViewModel = hiltViewModel()
+   //  val profileViewModel: ProfileViewModel = hiltViewModel()
+  //  val  dataStoreViewModel: DataStoreViewModel = hiltViewModel()
     val loginViewModel: LoginViewModel=hiltViewModel()
 
 
     Log.d("OTP_STEP", "refnumber is $refNumber ")
+
+
+    val userPhone by dataStoreViewModel.userPhoneFlow.collectAsState()
 
 
     val otpLength = 5
@@ -88,6 +94,8 @@ fun OtpValidationScreen(
     var validationStatus = profileViewModel.status
     var errorTrigger by remember { mutableStateOf(0) }
     val uiState by profileViewModel.uiState.collectAsState()
+
+
 
 
 
@@ -138,17 +146,19 @@ fun OtpValidationScreen(
         }
         profileViewModel.inputRefSates = refNumber
 
+
         dataStoreViewModel.saveUserRefKey(refNumber)
 
     }
 
 
     // Observe loginResponse
-    LaunchedEffect(Unit) {
+    LaunchedEffect(refNumber) {
         profileViewModel.loginResponse.collectLatest { loginResponse ->
             when (loginResponse) {
                 is NetworkResult.Success -> {
                     loginResponse.data?.let { response ->
+
 
 
                         val token = response.access_token
@@ -170,48 +180,7 @@ fun OtpValidationScreen(
                         dataStoreViewModel.saveUserTokenFlow(token)
                         // dataStoreViewModel.saveUserLoginStatus(true)
                         dataStoreViewModel.saveUserLoginStatusFlow(true)
-                        profileViewModel.fetchUserProfile("")
-                        profileViewModel.userProfile.collect { profileResponse ->
 
-                            if (profileResponse is NetworkResult.Success) {
-
-
-                                val profileId =
-                                    profileResponse.data?.profileData?.activeProfile?.id
-                                if (profileId != null && profileId != 0) {
-                                    // STEP 3a: Save the Profile ID
-                                    dataStoreViewModel.saveUserProfileIdFlow(profileId)
-
-                                    // STEP 4: EVERYTHING IS SAVED. NOW, AND ONLY NOW, NAVIGATE.
-                                    // The timer's job is done. It's okay that its scope is cancelled now.
-                                    navController.navigate(Screen.Profile.route) {
-                                        popUpTo(navController.graph.startDestinationId) {
-                                            inclusive = true
-                                        }
-                                        launchSingleTop = true
-                                    }
-
-                                    return@collect // Stop collecting after successful navigation
-                                } else {
-                                    Toast.makeText(
-                                        context,
-                                        "Login successful, but no active profile found.",
-                                        Toast.LENGTH_LONG
-                                    ).show()
-                                    return@collect
-
-                                }
-                            } else if (profileResponse is NetworkResult.Error) {
-                                Toast.makeText(
-                                    context,
-                                    "Login successful, but could not load profile data.",
-                                    Toast.LENGTH_LONG
-                                ).show()
-                                return@collect
-
-                            }
-
-                        }
 
 
                         //  dataStoreViewModel.saveUserProfileIdFlow(response.otp)
@@ -256,7 +225,7 @@ fun OtpValidationScreen(
         // val state by profileViewModel.profileState.collectAsState()
 
 
-            loginViewModel.setLoginTimer()
+            //loginViewModel.setLoginTimer()
 
 
 
@@ -383,7 +352,7 @@ fun OtpValidationScreen(
                 Text(
                     text = "لطفاً کد ارسال شده به    ${
                         DigitHelper.digitByLocate(
-                            dataStoreViewModel.getUserPhoneNumber().toString()
+                            userPhone.toString()
                         )
                     }   را وارد نمایید",
                     color = Color.Gray,
@@ -424,6 +393,7 @@ fun OtpValidationScreen(
                         isValid = isValid,
                         validationStatus = status,
                         mode = mode,
+                        userPhone
 
 
                     )
@@ -458,7 +428,7 @@ fun OtpValidationScreen(
                             profileViewModel.validateOtp(
                                 refNumber = profileViewModel.inputRefSates,
                                 otp = profileViewModel.inputOtpState,
-                                mobile = dataStoreViewModel.getUserPhoneNumber().toString(),
+                                mobile = userPhone,
                                 onValidate = {}
 
 
@@ -597,7 +567,8 @@ private fun NobinoValidationText(
     dataStoreViewModel: DataStoreViewModel,
     isValid: Boolean,
     validationStatus: ValidationStatus,
-    mode: String
+    mode: String,
+    userPhone: String
 
 ) {
 
@@ -703,7 +674,9 @@ private fun NobinoValidationText(
                     dataStoreViewModel = dataStoreViewModel,
                     onValidate = { validationStatus },
                     mode = mode,
-                    profileId = profileId
+                    profileId = profileId,
+                    userPhone = userPhone
+
 
 
                 )
@@ -762,14 +735,14 @@ private fun NobinoValidationText(
                 profileViewModel.inputOtpState = DigitHelper.digitByLocateFaToEn(otp)
                 if (refNumber == "SubProfile") {
                     profileViewModel.setOtpCode(DigitHelper.digitByLocateFaToEn(otp))
-                    navController.navigate(Screen.Profile.route)
+                   /* navController.navigate(Screen.Profile.route)
                     {
                         popUpTo(Screen.Profile.route) {
                             inclusive = true
                         }
 
 
-                    }
+                    }*/
 
 
 
@@ -785,20 +758,20 @@ private fun NobinoValidationText(
                     profileViewModel.validateOtp(
                         refNumber = dataStoreViewModel.getUserRefKey().toString(),
                         otp = profileViewModel.inputOtpState,
-                        mobile = dataStoreViewModel.getUserPhoneNumber().toString(),
+                        mobile = userPhone,
                         onValidate = { profileViewModel.status }
 
 
                     )
 
-                    navController.navigate(Screen.Profile.route)
+                  /*  navController.navigate(Screen.Profile.route)
                     {
 
                         popUpTo(Screen.Profile.route) {
                             inclusive = true
                         }
 
-                    }
+                    }*/
 
                 }
 
@@ -823,6 +796,7 @@ fun validateOtpCode(
     otp: String,
     dataStoreViewModel: DataStoreViewModel,
     navController: NavController,
+    userPhone: String,
     onValidate: () -> ValidationStatus
 
 ) {
@@ -846,7 +820,7 @@ fun validateOtpCode(
         profileViewModel.validateOtp(
             refNumber = profileViewModel.inputRefSates,
             otp = profileViewModel.inputOtpState,
-            mobile = dataStoreViewModel.getUserPhoneNumber().toString(),
+            mobile = userPhone,
             onValidate = { onValidate() }
 
         )
