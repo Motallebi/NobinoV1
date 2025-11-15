@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.isEmpty
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -51,10 +52,267 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
+
+
+@Composable
+fun OtpValidationScreen(
+    timer: String,
+    userPhone: String,
+    otpValues: List<String>,
+    isLoading: Boolean,
+
+    // --- EVENTS to report up to the NavGraph ---
+    onOtpValueChange: (index: Int, value: String) -> Unit,
+    onSubmitClick: () -> Unit,
+    onResendOtpClick: () -> Unit,
+    onEditPhoneNumberClick: () -> Unit
+
+
+
+
+
+)
+{
+
+    // --- STATE passed down from the NavGraph ---
+
+    // This Composable now has NO ViewModels and NO complex logic.
+    // It is simple, reusable, and easy to preview.
+    val focusRequesters = remember { List(5) { FocusRequester() } }
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+
+            Row(
+                modifier = Modifier,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+
+
+            )
+            {
+
+                Text(
+                    text = "نوبینو",
+                    color = Color.White,
+                    fontSize = 40.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(bottom = 32.dp)
+                )
+                Image(painterResource(R.drawable.nobino_logo), "")
+
+
+            }
+
+            // Logo
+
+
+            // Title
+            Text(
+                text = "کد تایید",
+                color = Color.White,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center
+
+            )
+            {
+                // Instructions
+                Text(
+                    text = "لطفاً کد ارسال شده به    ${
+                        DigitHelper.digitByLocate(
+                            userPhone.toString()
+                        )
+                    }   را وارد نمایید",
+                    color = Color.Gray,
+                    fontSize = 14.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(bottom = 32.dp)
+                )
+
+
+            }
+
+
+            // OTP Input Fields
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                //.padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            )
+
+            {
+                otpValues.forEachIndexed { index, value ->
+                    OtpInputField(
+                        value = value,
+                        onValueChange = { newValue ->
+                            if (newValue.length <= 1) {
+                                onOtpValueChange(index, newValue) // Report change up
+                                if (newValue.isNotBlank() && index < otpValues.size - 1) {
+                                    focusRequesters[index + 1].requestFocus()
+                                } else if (newValue.isEmpty() && index > 0) {
+                                    focusRequesters[index - 1].requestFocus()
+                                }
+                            }
+                        },
+                        focusRequester = focusRequesters[index]
+                    )
+                }
+
+
+
+
+
+
+
+
+
+
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Validate OTP Button
+            val otp = otpValues.joinToString("")
+          //  Log.d("otp", "is enabled button  $isEnabled")
+
+            Button(
+
+                onClick = onSubmitClick, // Report click up
+              //  enabled = !isLoading, // Disable button when loading
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
+
+                )
+
+
+            {
+                Text("تایید کد", color = Color.White)
+            }
+
+
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Resend OTP Button
+            Button(
+                onClick = {  },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(text = "دریافت کد از طریق پیامک", color = Color.White)
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Edit Phone Number Option
+
+            Row()
+            {
+                Text(text = stringResource(R.string.reminding_time_string))
+                Spacer(modifier = Modifier.width(8.dp))
+               // Text(DigitHelper.formatMsToString(timer.toLong() * 1000L))
+
+
+            }
+
+
+
+
+
+               // modifier = Modifier.padding(top = 16.dp)
+
+                Text(
+                    text = "ویرایش شماره همراه", color = Color.Red,
+                    modifier = Modifier.clickable {
+
+
+                      //  navController.navigate(Screen.SignUp.route)
+
+
+                    }
+
+
+                )
+
+
+
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
 @SuppressLint("UnrememberedMutableState")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OtpValidationScreen(
+fun OtpValidationScreen1(
     navController: NavController,
     refNumber: String,
     profileId: Int,
@@ -547,6 +805,46 @@ suspend fun updateUserData(
 
 
 }
+
+
+
+@Composable
+private fun OtpInputField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    focusRequester: FocusRequester
+) {
+    // A simple, stateless text field for a single OTP digit.
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = Modifier
+            .size(60.dp)
+            .focusRequester(focusRequester),
+        textStyle = TextStyle(fontSize = 20.sp, textAlign = TextAlign.Center, color = Color.White),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        // ... other styling
+    )
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 @SuppressLint("UnrememberedMutableState")

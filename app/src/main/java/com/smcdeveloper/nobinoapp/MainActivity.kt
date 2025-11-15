@@ -1,6 +1,7 @@
 package com.smcdeveloper.nobinoapp
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.util.Log
@@ -70,6 +71,9 @@ class MainActivity : ComponentActivity() {
 
 
 
+
+
+
         WindowCompat.setDecorFitsSystemWindows(window, false) // Extend content into the status bar
 
         enableEdgeToEdge()
@@ -98,6 +102,7 @@ class MainActivity : ComponentActivity() {
 
 
             AppTheme {
+                val context: Context = LocalContext.current
                 ChangeStatusBarColor()
 
                 val status by connectivityObserver.observe().collectAsState(
@@ -317,7 +322,7 @@ class MainActivity : ComponentActivity() {
 
                                {
                                    SetupNavGraph(
-                                       navController )
+                                       navController,context )
 
 
 

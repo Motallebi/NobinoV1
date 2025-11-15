@@ -1,6 +1,7 @@
 package com.smcdeveloper.nobinoapp.viewmodel
 
 import android.util.Log
+import androidx.compose.animation.core.copy
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +30,7 @@ import com.smcdeveloper.nobinoapp.ui.screens.profile.EditingField
 
 import com.smcdeveloper.nobinoapp.ui.screens.profile.ProfileScreenState
 import com.smcdeveloper.nobinoapp.ui.screens.profile.ProfileUiState
+import com.smcdeveloper.nobinoapp.ui.screens.profile.RegisterUiState
 import com.smcdeveloper.nobinoapp.ui.screens.profile.UserInformation
 import com.smcdeveloper.nobinoapp.ui.screens.profile.ValidationStatus
 import com.smcdeveloper.nobinoapp.util.Constants.DEFAULT_REQUEST_ID
@@ -134,6 +136,74 @@ class ProfileViewModel @Inject constructor(
 
     // Initial state
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
+
+
+    ///Register.....
+
+    private val _registerUiState = MutableStateFlow(RegisterUiState())
+    val registerUiState: StateFlow<RegisterUiState> = _registerUiState.asStateFlow()
+
+    // Called when the user types in the phone number field
+    fun onPhoneNumberChange(newNumber: String) {
+        Log.d("navhost", "onPhoneNumberChange ${newNumber}")
+       val phone= DigitHelper.digitByLocateFaToEn(newNumber)
+        val isValid = phone.length == 11 && phone.startsWith("09")
+        _registerUiState.update {
+            it.copy(
+                DigitHelper.digitByLocateFaToEn(newNumber),
+             //   phoneNumber = newNumber,
+
+                isPhoneValid = isValid)
+        }
+    }
+
+
+    // Called when the "Get OTP" button is clicked
+    fun getOtp() {
+        // Get the phone number FROM OUR OWN STATE
+        val currentPhoneNumber = _registerUiState.value.phoneNumber
+        if (!_registerUiState.value.isPhoneValid || _registerUiState.value.isLoading) {
+            return
+        }
+
+        viewModelScope.launch {
+            _registerUiState.update { it.copy(isLoading = true) }
+
+            val result = repository.getOtp(mobile = currentPhoneNumber)
+
+            when (result) {
+                is NetworkResult.Success -> {
+                    _registerUiState.update {
+                        it.copy(isLoading = false, refNumber = result.data?.refNumber)
+                    }
+                }
+                is NetworkResult.Error -> {
+                    _registerUiState.update {
+                        it.copy(isLoading = false, error = result.message)
+                    }
+                }
+                else -> {}
+            }
+        }
+    }
+
+    // Called after navigation to prevent re-triggering
+    fun onOtpNavigationComplete() {
+        _registerUiState.update { it.copy(refNumber = null) }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
     //  private val _userProfile = MutableStateFlow<UserInfo?>(null)
@@ -680,7 +750,7 @@ class ProfileViewModel @Inject constructor(
     }
 
 
-    fun getOtp(phoneNumber: String) {
+    fun getOtp1(phoneNumber: String) {
        // getUserPhone()
 
         viewModelScope.launch {
