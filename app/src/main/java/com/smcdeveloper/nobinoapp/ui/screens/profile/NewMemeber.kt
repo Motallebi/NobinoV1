@@ -48,6 +48,9 @@ import com.smcdeveloper.nobinoapp.ui.component.NobinoExpandableCardWithList
 import com.smcdeveloper.nobinoapp.ui.component.NobinoMainTitleHeader
 import com.smcdeveloper.nobinoapp.ui.theme.ageSelectedButton
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoSmall
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoSmall_12
+import com.smcdeveloper.nobinoapp.ui.theme.roundedShape
 import com.smcdeveloper.nobinoapp.util.AgeSelection
 import com.smcdeveloper.nobinoapp.util.Constants.AGEF_10_15
 import com.smcdeveloper.nobinoapp.util.Constants.AGEF_15_18
@@ -56,12 +59,18 @@ import com.smcdeveloper.nobinoapp.util.Constants.AGEF_ABOVE_18
 
 
 @Composable
-fun NewMemberPage(navController: NavHostController) {
+fun NewMemberPage(
+    navController:
+    NavHostController
+
+
+) {
     val ageGroupOptions = listOf(
         AGEF_3_10, AGEF_10_15, AGEF_15_18, AGEF_ABOVE_18
 
 
     )
+
 
 
 
@@ -87,10 +96,10 @@ fun NewMemberPage(navController: NavHostController) {
 
         Column (
             modifier = Modifier
-                .padding(16.dp)
+                .padding(horizontal = 8.dp)
                 .fillMaxSize()
-               //  .background(Color(0xFFF5F5F5))
-                .padding(16.dp),
+              //  .background(Color(0xFFF5F5F5))
+                .padding(8.dp),
           //  contentAlignment = Alignment.TopCenter
           //  verticalArrangement = Arrangement.spacedBy(24.dp),
           //  horizontalAlignment = Alignment.CenterHorizontally
@@ -99,97 +108,76 @@ fun NewMemberPage(navController: NavHostController) {
 
         {
 
-                NobinoMainTitleHeader("ایجاد عضو جدد", navController, modifier = Modifier.fillMaxWidth())
-                Spacer(modifier = Modifier.height(32.dp))
-                Text(
-                    text = "لطفا بازه سنی خود را جهت تماشای فیلم انتخاب کنید",
-                    style = MaterialTheme.typography.nobinoMedium,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
+            NobinoMainTitleHeader(
+                "ایجاد عضو جدد",
+                navController,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(32.dp))
 
 
-                )
 
-
-                Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             Text(
                 text = "لطفا نام خود را اتنخاب کنید",
                 style = MaterialTheme.typography.nobinoMedium,
-                textAlign = TextAlign.Center,
+                //  textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+
+
+            )
+            Spacer(modifier = Modifier.height(20.dp))
+
+            TextField(
+                modifier = Modifier.fillMaxWidth(),
+                textStyle = MaterialTheme.typography.nobinoMedium,
+                shape = MaterialTheme.roundedShape.medium,
+                colors = TextFieldDefaults.colors(
+                    unfocusedIndicatorColor = Color.Transparent,
+                    unfocusedTextColor = MaterialTheme.colorScheme.ageSelectedButton,
+                    unfocusedContainerColor =  MaterialTheme.colorScheme.ageSelectedButton,
+                    focusedContainerColor =  MaterialTheme.colorScheme.ageSelectedButton
+
+
+
+
+
+                ),
+
+                value = userName,
+                onValueChange = {
+                    userName = it
+
+                }
+
+
+            )
+            Spacer(modifier = Modifier.height(20.dp))
+
+
+
+
+
+            Text(
+                text = "لطفا بازه سنی خود را جهت تماشای فیلم انتخاب کنید",
+                style = MaterialTheme.typography.nobinoSmall,
+                //   textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
 
 
             )
 
-            TextField(
-                value = userName,
-                onValueChange = {
-                    userName=it
-
-                }
-
-
-
-            )
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            Spacer(modifier = Modifier.height(20.dp))
 
 
             // Instruction Text
 
 
-
-
-
-
-
-
-
-
-
-
-
             // Dropdown Menu
-            Box(modifier = Modifier.fillMaxSize()
-              //  .background(Color.Blue),
-               // contentAlignment = Alignment.TopCenter
 
 
-
-
-
-            )
-
-
-
-
-
-            {
-
-
-
-
-
-                    /*  CustomComboBoxRTL2(ageGroupOptions) {
+            /*  CustomComboBoxRTL2(ageGroupOptions) {
 
                         activeButton = true
 
@@ -199,42 +187,43 @@ fun NewMemberPage(navController: NavHostController) {
 
                     }*/
 
-                    //    Text("SELECT AGE")
+            //    Text("SELECT AGE")
 
-                    //  ShowAgeSelection()
-
-
+            //  ShowAgeSelection()
 
 
-
-                    Box(Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-
-
-
-                    )
-                    {
+            Column(
+                modifier = Modifier.fillMaxSize()
+                   // .background(Color.Blue)
 
 
+            )
+            {
 
+
+                //   Spacer(modifier = Modifier.height(32.dp))
+
+                Box()
+                {
+                    Column() {
 
 
                         Button(
+                            modifier = Modifier.padding(top = 96.dp)
+                                .fillMaxWidth(),
                             enabled = activeButton,
 
                             onClick = {
 
+
                                 navController.navigate(
-                                   Screen.NewMemberSelection.withNewMemberSelectionArgs(
+                                    Screen.NewMemberSelection.withNewMemberSelectionArgs(
                                         name = userName,
-                                        age = ageGroupSelectionToEnum(selectedAgeGroup.value).value)
-
-
+                                        age = ageGroupSelectionToEnum(selectedAgeGroup.value).value
                                     )
 
 
-
-
+                                )
 
 
                             },
@@ -245,7 +234,7 @@ fun NewMemberPage(navController: NavHostController) {
 
 
                             ),
-                            modifier = Modifier.fillMaxWidth().height(48.dp),
+                           // modifier = Modifier.fillMaxWidth().height(48.dp),
                             shape = RoundedCornerShape(8.dp)
                         )
                         {
@@ -258,17 +247,10 @@ fun NewMemberPage(navController: NavHostController) {
                                 )
                             )
                         }
-
-
-
-
-
-
                     }
 
-                Box()
-                {
-                    NobinoExpandableCardWithList(title = "به عنوان مثال: ۱۸ سال به بالا",
+                    NobinoExpandableCardWithList(
+                        title = "به عنوان مثال: ۱۸ سال به بالا",
                         data = ageGroupOptions,
                         onItemClick = {
                             activeButton = true
@@ -277,7 +259,29 @@ fun NewMemberPage(navController: NavHostController) {
 
                         }
                     )
+
                 }
+
+
+            }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -392,7 +396,7 @@ fun NewMemberPage(navController: NavHostController) {
 
 
 
-            }
+
 
 
         }

@@ -10,6 +10,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 import javax.inject.Inject
@@ -31,7 +32,7 @@ class LoginViewModel @Inject constructor():ViewModel() {
          timerJob?.cancel()
          _loginTimer.value=initialTimeSeconds
 
-            while (_loginTimer.value>0)
+            while (isActive )
             {
 
                 Log.d("timer","timer is ...${_loginTimer.value}")
@@ -69,7 +70,10 @@ class LoginViewModel @Inject constructor():ViewModel() {
     fun stopLoginTimer()
     {
         timerJob?.cancel()
+
         timerJob=null
+
+
 
 
 

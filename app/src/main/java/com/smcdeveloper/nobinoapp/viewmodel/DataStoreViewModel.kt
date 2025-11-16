@@ -4,8 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smcdeveloper.nobinoapp.data.datastore.DataStoreRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
@@ -35,6 +39,13 @@ class DataStoreViewModel @Inject constructor(
         const val USER_EMAIL_KEY = "USER_EMAIL_KEY"
         const val USER_BD_KEY = "USER_BD_KEY"
         const val USER_LOGIN_STATUS_KEY = "USER_LOGIN_STATUS_KEY"
+        const val FLOW_USER_LOGIN_STATUS_KEY = "FLOW_USER_LOGIN_STATUS_KEY"
+        const val FLOW_USER_PROFILE_ENABLED_STATUS_KEY = "FLOW_USER_PROFILE_ENABLED_STATUS_KEY"
+        const val FLOW_USER_TOKEN_KEY = "FLOW_USER_TOKEN_KEY"
+        const val FLOW_USER_PROFILE_ID_KEY = "FLOW_USER_PROFILE_ID_KEY"
+        const val FLOW_USER_PHONE = "FLOW_USER_PHONE"
+
+
 
 
 
@@ -78,8 +89,44 @@ class DataStoreViewModel @Inject constructor(
     private val _userLoginStatus = MutableStateFlow<Boolean?>(null)
     val userLoginStatus: StateFlow<Boolean?> get() =  _userLoginStatus
 
-    private val _userProfileIdKey = MutableStateFlow<String?>(null)
-    val userProfileIdKey: StateFlow<String?> get() =  _userProfileIdKey
+    private val _userProfileIdKey = MutableStateFlow<Int?>(1)
+    val userProfileIdKey: StateFlow<Int?> get() =  _userProfileIdKey
+
+
+
+    // into a "hot" StateFlow that the UI can collect safely.
+    val userLoginStatusFlow: StateFlow<Boolean> = repository.getBooleanFlow(FLOW_USER_LOGIN_STATUS_KEY)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = false // Provide a sensible default
+        )
+
+
+    val userTokenFlow: StateFlow<String> = repository.getStringFlow(FLOW_USER_TOKEN_KEY)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = "" // Provide a sensible default
+        )
+
+
+
+    val userProfileIdFlow: StateFlow<Int> = repository.getIntFlow(FLOW_USER_PROFILE_ID_KEY)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 1 // Provide a sensible default
+        )
+
+
+
+    val userPhoneFlow: StateFlow<String> = repository.getStringFlow(FLOW_USER_PHONE)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = "" // Provide a sensible default
+        )
 
 
 
@@ -90,14 +137,11 @@ class DataStoreViewModel @Inject constructor(
 
 
 
-
-
-    init {
-        // Load initial values
+    fun setDefaultValues() {
         viewModelScope.launch {
             _userToken.value = repository.getString(USER_TOKEN_KEY)
             _userId.value = repository.getString(USER_ID_KEY)
-            _userProfileIdKey.value = repository.getString(USER_PROFILE_ID_KEY)
+            _userProfileIdKey.value = repository.getInt(USER_PROFILE_ID_KEY)
 
             _userPhone.value = repository.getString(USER_PHONE_KEY)
             _userFirstName.value = repository.getString(USER_FIRST_NAME_KEY)
@@ -120,6 +164,28 @@ class DataStoreViewModel @Inject constructor(
 
 
 
+    init {
+      /*  viewModelScope.launch {
+            _userToken.value = repository.getString(USER_TOKEN_KEY)
+            _userId.value = repository.getString(USER_ID_KEY)
+            _userProfileIdKey.value = repository.getInt(USER_PROFILE_ID_KEY)
+
+            _userPhone.value = repository.getString(USER_PHONE_KEY)
+            _userFirstName.value = repository.getString(USER_FIRST_NAME_KEY)
+            _userLastName.value = repository.getString(USER_LAST_NAME_KEY)
+
+            _userAddress.value = repository.getString(USER_ADDRESS_KEY)
+            _userRefKey.value = repository.getString(USER_REF_KEY)
+            _userEmailKey.value=repository.getString(USER_EMAIL_KEY)
+            _userBdateKey.value=repository.getString(USER_BD_KEY)
+            _userLoginStatus.value=repository.getBoolean(USER_LOGIN_STATUS_KEY)
+
+
+
+
+        }*/
+
+    }
 
 
 
@@ -137,12 +203,36 @@ class DataStoreViewModel @Inject constructor(
 
 
 
+
+
+
+
+
+
+
+
+
+  /*  fun getUserLoginStatusFlow()=
+        viewModelScope.launch {
+             repository.isUserLoggedInFlow(USER_LOGIN_STATUS_KEY_FLOW)
+        }*/
+
+
+
+
+
+
+    fun getUserProfileEnabledFlow(): Flow<Boolean?> {
+        return repository.getBooleanFlow(FLOW_USER_PROFILE_ENABLED_STATUS_KEY)
+
+    }
 
 
 
     fun saveUserPhone(value: String) {
         viewModelScope.launch {
             repository.putString(USER_PHONE_KEY, value)
+
         }
     }
 
@@ -161,15 +251,35 @@ class DataStoreViewModel @Inject constructor(
         }
     }
 
-    fun saveUserProfileIdKey(value: String) {
+    fun saveUserProfileIdKey(value: Int) {
         viewModelScope.launch {
-            repository.putString(USER_PROFILE_ID_KEY, value)
+            repository.putInt(USER_PROFILE_ID_KEY, value)
+            //_userProfileIdKey.value = value
         }
     }
 
-    fun getUserCurrentProfileId(): String? = runBlocking {
-        repository.getString(USER_PROFILE_ID_KEY)
+    fun getUserCurrentProfileId(): Int= runBlocking {
+      val profileId=  repository.getInt(USER_PROFILE_ID_KEY) ?: 1
+      _userProfileIdKey.value=profileId
+        profileId
     }
+
+
+    fun getUserCurrentProfileId1() = flow{
+
+        val  profileId=  repository.getString(USER_PROFILE_ID_KEY) ?: "1"
+         emit(profileId)
+
+
+
+
+    }
+
+
+
+
+
+
 
 
 
@@ -246,8 +356,8 @@ class DataStoreViewModel @Inject constructor(
 
 
 
-    fun getUserLoginStatus(): Boolean? = runBlocking {
-        repository.getBoolean(USER_LOGIN_STATUS_KEY)
+    fun getUserLoginStatus(): Boolean = runBlocking {
+        repository.getBoolean(USER_LOGIN_STATUS_KEY) ?: false
     }
 
 
@@ -256,6 +366,54 @@ class DataStoreViewModel @Inject constructor(
             repository.putBoolean(USER_LOGIN_STATUS_KEY, value)
         }
     }
+
+
+    ///FlowFunctions
+
+
+
+    fun saveUserLoginStatusFlow(value: Boolean) {
+        viewModelScope.launch {
+            repository.putBoolean(FLOW_USER_LOGIN_STATUS_KEY, value)
+        }
+    }
+
+
+    fun saveUserTokenFlow(value: String) {
+        viewModelScope.launch {
+            repository.putString(FLOW_USER_TOKEN_KEY, value)
+        }
+    }
+
+    fun saveUserProfileIdFlow(value: Int) {
+        viewModelScope.launch {
+            repository.putInt(FLOW_USER_PROFILE_ID_KEY, value)
+        }
+    }
+
+
+    fun saveUserPhoneFlow(value: String) {
+        viewModelScope.launch {
+            repository.putString(FLOW_USER_PHONE, value)
+        }
+    }
+
+
+    fun logout() {
+        viewModelScope.launch {
+            // Call all the individual save functions to reset the data
+            repository.putString(FLOW_USER_TOKEN_KEY, "")
+            repository.putBoolean(FLOW_USER_LOGIN_STATUS_KEY, false)
+            repository.putInt(FLOW_USER_PROFILE_ID_KEY, 1) // Reset to a default/invalid ID
+            repository.putBoolean(FLOW_USER_PROFILE_ENABLED_STATUS_KEY, false)
+            repository.putString(FLOW_USER_PHONE, "")
+
+            // Clear any other user data you have stored
+            // repository.putString("USER_FIRST_NAME_KEY", "")
+            // repository.putString("USER_LAST_NAME_KEY", "")
+        }
+    }
+
 
 
 

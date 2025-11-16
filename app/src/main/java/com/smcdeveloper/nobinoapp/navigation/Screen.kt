@@ -55,8 +55,19 @@ sealed class Screen(val route: String) {
     data object OtpValidation : Screen("Otp_Validation_Screen")
     {
 
-        fun withArgs(refNumber: String="",name: String="test1",username: String="test2",avatarId: Int=1): String {
-            return "Otp_Validation_Screen/$refNumber?name=$name&username=$username&avatarId=$avatarId"
+        fun withArgs(
+            mode: String ="",
+            phone: String="",
+            refNumber: String="",
+            name: String="test1",
+            username: String="test2",
+            avatarId: Int=1,
+            profileid:String="1",
+            selectedAge:String="1",
+
+        ): String {
+            return "Otp_Validation_Screen/$mode/$refNumber?userPhone=$phone&profileId=$profileid&name=$name&username=$username&avatarId=$avatarId" +
+                    "&selectedAge=$selectedAge"
         }
 
 

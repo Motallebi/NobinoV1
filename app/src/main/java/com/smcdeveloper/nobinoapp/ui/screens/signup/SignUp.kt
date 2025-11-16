@@ -19,6 +19,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +30,7 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,9 +56,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import com.google.common.base.Strings.isNullOrEmpty
 import com.smcdeveloper.nobinoapp.R
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.navigation.Screen
+import com.smcdeveloper.nobinoapp.ui.screens.profile.RegisterUiState
 import com.smcdeveloper.nobinoapp.ui.theme.disabledButtonColor
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
@@ -65,67 +69,283 @@ import com.smcdeveloper.nobinoapp.util.Constants.NOBINO_LOG_TAG
 import com.smcdeveloper.nobinoapp.util.DigitHelper
 import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.ProfileViewModel
+import okhttp3.Response
 
 
 @Composable
 fun RegisterScreen(
-    navController: NavHostController,
-    profileViewModel: ProfileViewModel = hiltViewModel(),
-    dataStoreViewModel: DataStoreViewModel = hiltViewModel()
+
+    // State to display
+    uiState: RegisterUiState,
+    //isAgreementChecked: Boolean,// Events to report up
+    onPhoneNumberChange: (String) -> Unit,
+    onAgreementCheckedChange: (Boolean) -> Unit,
+    onGetOtpClick: () -> Unit
+
+)
+{
+    var isAgreementChecked by remember { mutableStateOf(false) }
 
 
-) {
-    val context = LocalContext.current
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        //  .background(Color.Green),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
+    )
+    {
 
-    // Observe loginResponse from ProfileViewModel
-    LaunchedEffect(Unit) {
-        profileViewModel.loginResponse.collect { loginResponse ->
-            when (loginResponse) {
-                is NetworkResult.Success -> {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
 
-                    Log.d(NOBINO_LOG_TAG, "refnun is" + loginResponse.data?.refNumber.toString())
-                    Log.d(NOBINO_LOG_TAG, "data is" + loginResponse.data?.toString())
-                    loginResponse.data?.let { user ->
-                        val refNumber =
-                            user.refNumber // Assuming `refNumber` is part of the response
-                        if (refNumber.isNotEmpty()) {
-                            // Navigate to OTP validation screen
-                            navController.navigate(Screen.OtpValidation.withArgs(refNumber))
-                        }
+                //  .background(Color.Blue)
+                .padding(horizontal = 16.dp)
+                .padding(vertical = 16.dp),
+
+
+            horizontalAlignment = Alignment.Start
+
+
+        )
+        {
+
+
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                //  .background(Color.Green),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
+            )
+
+            {
+
+
+
+
+
+                // Top Bar
+
+
+                // Logo and title
+
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+
+                        //  .background(Color.Blue)
+                        .padding(horizontal = 16.dp)
+                        .padding(vertical = 16.dp),
+
+
+                    horizontalAlignment = Alignment.Start
+
+
+                )
+
+                {
+
+                    Row(
+                        modifier = Modifier.padding(bottom = 8.dp, start = 16.dp)
+
+
+                    )
+
+                    {
+
+                        Text(
+                            "ورود", style = MaterialTheme.typography.nobinoLarge
+
+
+                        )
+
+
                     }
-                    Toast.makeText(context, "RefNumber retrieved successfully!", Toast.LENGTH_SHORT)
-                        .show()
-                    profileViewModel.loadingState = false
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 10.dp, top = 10.dp, bottom = 10.dp)
+
+                    ) {
+
+                        Text(
+                            DigitHelper.digitByLocate(stringResource(R.string.input_phone_please)),
+                            style = MaterialTheme.typography.nobinoMedium
+
+
+                        )
+
+
+                    }
+
+                    // Pass state and events down
+                    ShowInputForms(
+                        uiState = uiState,
+                        isAgreementChecked = isAgreementChecked,
+                        onPhoneNumberChange = onPhoneNumberChange,
+                        onGetOtpClick = onGetOtpClick
+                    )
+
+
+
+                    // ShowInputForms(profileViewModel, dataStoreViewModel, isUserCheckedAgreement)
+
+
                 }
 
-                is NetworkResult.Error -> {
-                    Toast.makeText(
-                        context, loginResponse.message ?: "Error occurred", Toast.LENGTH_LONG
-                    ).show()
-                    profileViewModel.loadingState = false
+
+                // Phone input and buttons
+
+
+                Text(
+                    text = "کاربر گرامی شما می‌توانید پس از تکمیل ثبت‌نام، از سایر محصولات شرکت ارمغان راه طلایی نیز بدون نیاز به ثبت‌نام مجدد، استفاده نمایید.",
+                    color = Color.White,
+                    fontSize = 12.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(16.dp)
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                )
+                {
+                    Checkbox(
+                        checked = isAgreementChecked,
+                        onCheckedChange = {
+                            isAgreementChecked = it
+
+
+
+                        },
+                        colors = CheckboxDefaults.colors(
+                            checkedColor = Color.Red,
+
+
+
+
+                            )
+
+
+
+                    )
+
+                    Agreement()
+
+
                 }
 
-                is NetworkResult.Loading -> {
-                    // Optionally handle loading state
-                }
             }
+
+
         }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     }
 
+
+
+
+
+
+
+}
+
+
+
+
+
+
+@Composable
+fun RegisterScreen1(
+    navController: NavHostController,
+    profileViewModel: ProfileViewModel ,
+    dataStoreViewModel: DataStoreViewModel
+
+
+)
+{
+    val context = LocalContext.current
+    val getOtpResponse by profileViewModel.loginResponse.collectAsState()
+   // val phoneNumber by dataStoreViewModel.userPhoneFlow.collectAsState(initial = "")
+
+
+
+    // Observe loginResponse from ProfileViewModel
+
+         LaunchedEffect(getOtpResponse) {
+             when (val loginResponse = getOtpResponse) {
+                 is NetworkResult.Success -> {
+
+                     Log.d(NOBINO_LOG_TAG, "refnun is" + loginResponse.data?.refNumber.toString())
+                     Log.d(NOBINO_LOG_TAG, "data is" + loginResponse.data?.toString())
+                     if (loginResponse.data?.refNumber.isNullOrEmpty())
+                         return@LaunchedEffect
+
+
+
+                     loginResponse.data?.let { user ->
+                         val refNumber =
+                             user.refNumber // Assuming `refNumber` is part of the response
+                         if (refNumber.isNotEmpty() && refNumber.isNotBlank() && refNumber != "")
+                             refNumber.let {
+                                 navController.navigate(Screen.OtpValidation.withArgs(refNumber))
+                                 {
+                                     launchSingleTop = true
+                                 }
+                             }
+
+                     }
+                     Toast.makeText(
+                         context,
+                         "RefNumber retrieved successfully!",
+                         Toast.LENGTH_SHORT
+                     )
+
+                         .show()
+                     profileViewModel.loadingState = false
+                 }
+
+                 is NetworkResult.Error -> {
+                     Toast.makeText(
+                         context, loginResponse.message ?: "Error occurred", Toast.LENGTH_LONG
+                     ).show()
+                     profileViewModel.loadingState = false
+                 }
+
+                 is NetworkResult.Loading -> {
+                     // Optionally handle loading state
+                 }
+
+             }
+         }
+
+
+
     // Display Login UI
-    LoginScreen(profileViewModel, navController)
+    LoginScreen(profileViewModel, navController, dataStoreViewModel = dataStoreViewModel)
 }
 
 @Composable
 fun LoginScreen(
     profileViewModel: ProfileViewModel,
     navController: NavHostController,
-    dataStoreViewModel: DataStoreViewModel = hiltViewModel()
+    dataStoreViewModel: DataStoreViewModel
 )
 
 {
     // Main container
-    var isUserCheckedAgreement by remember { mutableStateOf(false) }
+  //  var isUserCheckedAgreement by remember { mutableStateOf(false) }
 
 
 
@@ -197,7 +417,7 @@ fun LoginScreen(
             }
 
 
-            ShowInputForms(profileViewModel, dataStoreViewModel, isUserCheckedAgreement)
+          //  ShowInputForms(profileViewModel, dataStoreViewModel, isUserCheckedAgreement)
 
 
         }
@@ -217,7 +437,7 @@ fun LoginScreen(
             verticalAlignment = Alignment.CenterVertically,
         )
         {
-            Checkbox(
+           /* Checkbox(
                 checked = isUserCheckedAgreement,
                 onCheckedChange = {
                     isUserCheckedAgreement = it
@@ -234,7 +454,7 @@ fun LoginScreen(
 
 
 
-            )
+            )*/
 
               Agreement()
 
@@ -316,15 +536,28 @@ fun Agreement()
 
 @Composable
 fun ShowInputForms(
-    profileViewModel: ProfileViewModel,
-    dataStoreViewModel: DataStoreViewModel,
-    isUserCheckedValidation: Boolean = false
-) {
+    uiState: RegisterUiState,
+    isAgreementChecked: Boolean,
+    onPhoneNumberChange: (String) -> Unit,
+    onGetOtpClick: () -> Unit
+)
+{
 
 
-    var isPhoneValid by remember { mutableStateOf(false) }
+   // var isPhoneValid by remember { mutableStateOf(false) }
+  //  val phoneNumber by dataStoreViewModel.userPhoneFlow.collectAsState(initial = "")
+    PhoneInputField(
+        phoneNumber = uiState.phoneNumber,
+        isPhoneValid = uiState.isPhoneValid,
+        onPhoneNumberChange = onPhoneNumberChange
+    )
 
 
+
+
+
+
+/*
     PhoneInputField(
         profileViewModel = profileViewModel,
         dataStoreViewModel = dataStoreViewModel,
@@ -334,10 +567,11 @@ fun ShowInputForms(
             isPhoneValid=it
 
         },
-        isUserCheckedValidation = true
+        isUserCheckedValidation = true,
+        phoneNumber = phoneNumber
 
 
-    )
+    )*/
 
 
     Spacer(modifier = Modifier.height(16.dp))
@@ -345,19 +579,11 @@ fun ShowInputForms(
     Button(
 
 
-        onClick = {
-
-            if (isPhoneValid) {
-
-                profileViewModel.getOtp() // Trigger OTP retrieval
-            }
-
-
-        },
+        onClick =onGetOtpClick,
 
         shape = MaterialTheme.roundedShape.medium,
 
-        enabled = isPhoneValid && isUserCheckedValidation,
+        enabled = uiState.isPhoneValid && isAgreementChecked && !uiState.isLoading,
 
         modifier = Modifier
             .fillMaxWidth()
@@ -370,8 +596,19 @@ fun ShowInputForms(
 
 
         )
-    ) {
-        Text(text = "دریافت کد از طریق پیامک", color = Color.White, fontSize = 16.sp)
+    )
+
+
+    {
+        if (uiState.isLoading)
+        {
+            CircularProgressIndicator(modifier = Modifier.size(24.dp), color = Color.White)
+        }
+        else {
+
+
+            Text(text = "دریافت کد از طریق پیامک", color = Color.White, fontSize = 16.sp)
+        }
     }
 
     Spacer(modifier = Modifier.height(16.dp))
@@ -403,23 +640,27 @@ fun validate(phoneNumber: String): Boolean = phoneNumber.length == 11
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PhoneInputField(
-    isUserCheckedValidation: Boolean = false,
-    profileViewModel: ProfileViewModel,
-    dataStoreViewModel: DataStoreViewModel,
-    onPhoneDataChanged: (Boolean) -> Unit
+    phoneNumber: String,
+    isPhoneValid: Boolean,
+    onPhoneNumberChange: (String) -> Unit
 
 )
 {
     CompositionLocalProvider(LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
 
-        var isPhoneValid by remember { mutableStateOf(false) }
+      //  var isPhoneValid by remember { mutableStateOf(false) }
+      //  val phoneNumber by dataStoreViewModel.userPhoneFlow.collectAsState(initial = "")
 
 
+        // profileViewModel.inputPhoneState
 
         OutlinedTextField(
-            enabled = isUserCheckedValidation,
+           // enabled = isUserCheckedValidation,
 
-            value = DigitHelper.digitByLocate(profileViewModel.inputPhoneState),
+           // value = DigitHelper.digitByLocate(profileViewModel.inputPhoneState),
+            value = DigitHelper.digitByLocate(phoneNumber),
+
+
 
             keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number),
 
@@ -435,22 +676,14 @@ fun PhoneInputField(
                 { // ✅ Only digits, max 11
 
                     Log.d("phone", "phone is: " + newValue)
+                    onPhoneNumberChange(newValue)
 
-                    profileViewModel.inputPhoneState = newValue
-                    dataStoreViewModel.saveUserPhone(newValue)
-                onPhoneDataChanged(
-                       newValue.length == 11 && newValue.startsWith(
-                            DigitHelper.digitByLocate(
-                                "09"
-                            )
-                        )
-                    )
+                  //  profileViewModel.inputPhoneState = newValue
+                   // dataStoreViewModel.saveUserPhoneFlow(newValue)
 
-                    isPhoneValid=newValue.length == 11 && newValue.startsWith(
-                        DigitHelper.digitByLocate(
-                            "09"
-                        )
-                    )
+
+
+
 
 
 

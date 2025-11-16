@@ -1,5 +1,7 @@
 package com.smcdeveloper.nobinoapp.data.datastore
 
+import kotlinx.coroutines.flow.Flow
+
 interface DataStoreRepository {
 
  //   abstract val IV: String
@@ -12,13 +14,19 @@ interface DataStoreRepository {
     suspend fun putBoolean(key: String,value:Boolean)
     suspend fun clearData()
 
-
-
-
-
-
-
-
-
+    fun readIsProfileEnabledFlow(key:String): Flow<Boolean>
+    fun getBooleanFlow(key:String):Flow<Boolean>
+    fun getIntFlow(key:String):Flow<Int>
+    fun getStringFlow(key:String):Flow<String>
 
 }
+
+
+
+
+
+
+
+
+
+

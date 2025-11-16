@@ -33,7 +33,7 @@ val primaryDark = Color(0xFF111111)
 
 
 
-val onPrimaryDark = Color(0xFF00BCD4)
+val onPrimaryDark = Color(0xFFFFFFFF)
 val primaryContainerDark = Color(0xFFCDDC39)
 val onPrimaryContainerDark = Color(0xFFEADDFF)
 val secondaryDark = Color(0xFFCCC2DC)
@@ -131,3 +131,12 @@ val ColorScheme.iconColor: Color
     get() = if (isSystemInDarkTheme()) Color(0x80FFFFFF) else Color(0x80FFFFFF)
 
 
+
+val ColorScheme.tablecell: Color
+    @Composable
+    get() = if (isSystemInDarkTheme()) Color(0xFFC7C7C7) else Color(0xFFC7C7C7)
+
+
+val ColorScheme.OtpValidationBoxColor: Color
+    @Composable
+    get() = if (isSystemInDarkTheme()) Color(0xFF46464B) else Color(0xFF46464B)

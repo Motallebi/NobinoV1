@@ -162,7 +162,9 @@ suspend fun getUserProfile(auth:String) :NetworkResult<UserInfo> {
 
 
 
-    suspend fun makeNewProfile(auth: String,profileRequest: NewUserProfileRequest ) :NetworkResult<ProfileResponse> =
+    suspend fun makeNewProfile(
+        //auth: String,
+        profileRequest: NewUserProfileRequest ) :NetworkResult<ProfileResponse> =
 
         safeApiCall {
 
@@ -195,6 +197,16 @@ suspend fun getUserProfile(auth:String) :NetworkResult<UserInfo> {
 
 
         }
+
+
+    suspend fun deleteCurrentProfile(profileId: Int ):NetworkResult<Unit> =
+        safeApiCall {
+            api.deleteUserProfile(profileId)
+        }
+
+
+
+
 
 
 

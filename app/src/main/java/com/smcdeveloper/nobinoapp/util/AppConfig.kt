@@ -27,11 +27,16 @@ fun AppConfig(
 
 )
 {
-    Log.d("net","Appconfig $USER_TOKEN" )
+    Log.d("net","Appconfig is running.....")
+
+    Log.d("net","Appconfig $USER_TOKEN")
+   // dataStore.setDefaultValues()
 
     getDataStoreVariables(dataStore)
 
     profileViewModel.fetchUserProfile(auth ="Bearer "+ dataStore.getUserToken().toString())
+
+
 
 
     Log.d("auth",dataStore.getUserToken().toString())
@@ -53,6 +58,7 @@ fun AppConfig(
 
                     USER_LOGIN_STATUS=true
                     dataStore.saveUserLoginStatus(true)
+                    getDataStoreVariables(dataStore)
 
 
 
@@ -79,6 +85,7 @@ fun AppConfig(
 
                        USER_LOGIN_STATUS =false
                        dataStore.saveUserToken("")
+                       getDataStoreVariables(dataStore)
 
 
 
@@ -161,10 +168,11 @@ private fun getDataStoreVariables(dataStore: DataStoreViewModel) {
 
     USER_PHONE = DigitHelper.digitByLocate(dataStore.getUserPhoneNumber().toString())
    // USER_PASSWORD = dataStore.getUserPassword().toString()
-    USER_TOKEN = dataStore.getUserToken() ?:"USER_TOKEN"
+    USER_TOKEN = dataStore.getUserToken() ?:""
     USER_ID = dataStore.getUserId().toString()
     USER_FIRST_NAME = dataStore.getUserFirstName().toString()
     USER_LAST_NAME = (dataStore.getUserLastName()?: "")
-    USER_LOGIN_STATUS =dataStore.getUserLoginStatus()?:false
-    USER_PROFILE_ID= dataStore.getUserCurrentProfileId() ?: "USER_PROFILE_ID"
+    USER_LOGIN_STATUS =dataStore.getUserLoginStatus()
+
+    USER_PROFILE_ID= dataStore.getUserCurrentProfileId() ?: 1
 }

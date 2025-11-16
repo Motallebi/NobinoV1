@@ -24,19 +24,22 @@ import com.smcdeveloper.nobinoapp.util.ConnectivityObserver
 import com.smcdeveloper.nobinoapp.util.Constants
 import com.smcdeveloper.nobinoapp.util.LocalelUtils
 import com.smcdeveloper.nobinoapp.util.NetworkConnectivityObserver
+import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
 
 @Composable
-fun HomeScreen(navController: NavHostController)
+fun HomeScreen(navController: NavHostController,dataStoreViewModel: DataStoreViewModel)
 
 {
-    Home(navController=navController)
+    Home(navController=navController,dataStoreViewModel = dataStoreViewModel)
 
 }
 
 @Composable
 fun Home(
     navController: NavHostController,
-    viewModel: HomeViewModel = hiltViewModel()
+    viewModel: HomeViewModel = hiltViewModel(),
+    dataStoreViewModel: DataStoreViewModel
+
 )
 
 
@@ -66,6 +69,11 @@ fun Home(
 
     LocalelUtils.setLocale(LocalContext.current, Constants.USER_LANGUAGE)
     val token by AppConfigManager.userToken.collectAsState()
+    val isLogin by dataStoreViewModel.userLoginStatusFlow.collectAsState()
+    Log.d("isLogin","is user logged in $isLogin")
+   // Log.d("token","Token is updated: $token"
+
+
 
     if (token != null) {
         // Your app now uses the updated token/config

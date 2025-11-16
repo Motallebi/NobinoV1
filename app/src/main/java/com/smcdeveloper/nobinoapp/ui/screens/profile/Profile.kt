@@ -2,11 +2,13 @@ package com.smcdeveloper.nobinoapp.ui.screens.profile
 
 
 import android.annotation.SuppressLint
+import android.content.Context
+import android.content.Intent
 import android.util.Base64
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -22,6 +24,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.Scaffold
@@ -31,11 +34,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -57,7 +58,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
@@ -72,8 +72,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.datastore.dataStore
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.ui.window.DialogProperties
+import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import coil3.ImageLoader
@@ -91,42 +94,41 @@ import com.smcdeveloper.nobinoapp.ui.theme.divider
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMediumLight
-import com.smcdeveloper.nobinoapp.util.Constants.USER_LOGIN_STATUS
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoMediumLightWithColor
+import com.smcdeveloper.nobinoapp.ui.theme.roundedShape
+import com.smcdeveloper.nobinoapp.util.Constants.DEFAULT_REQUEST_ID
 import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
-import com.smcdeveloper.nobinoapp.viewmodel.LoginViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.ProfileViewModel
 import kotlinx.coroutines.launch
 
 @Composable
 fun ProfileScreen(
     navController: NavHostController,
-    profileViewModel: ProfileViewModel= hiltViewModel(),
-    dataStore: DataStoreViewModel= hiltViewModel(),
-    loginViewModel: LoginViewModel
+    profileViewModel: ProfileViewModel ,
+    dataStore: DataStoreViewModel
+  //  loginViewModel: LoginViewModel
 
 
-
-
-)
-
-
-
+) {
 
 
 
 
 
-
-
-{
-
-    //profileViewModel.updateState(ProfileScreenState.LOGIN_STATE)
-    ProfilePage(navController = navController, dataStore = dataStore, viewModel = profileViewModel, loginViewModel =loginViewModel )
 
 
 
-    fun test(): Boolean
-    {
+    //profileViewModel.updateState(ProfileScreenState.LOGIN_STATE)
+    ProfilePage(
+        navController = navController,
+        dataStore = dataStore,
+        viewModel = profileViewModel,
+       // loginViewModel = loginViewModel
+    )
+
+
+
+    fun test(): Boolean {
         return false
 
     }
@@ -147,87 +149,183 @@ fun ProfileScreen(
     {
 
 
-
-
-
     }
 
 
+}
 
+
+@Composable
+fun GetProfileId(
+    profileViewModel: ProfileViewModel, context: Context,
+    dataStore: DataStoreViewModel
+)
+{
+   // val scope = rememberCoroutineScope()
+
+    profileViewModel.fetchUserProfile("")
+
+   LaunchedEffect(Unit) {
+
+       profileViewModel.userProfile.collect { profileResponse ->
+
+           if (profileResponse is NetworkResult.Success) {
+
+
+               val profileId =
+                   profileResponse.data?.profileData?.activeProfile?.id
+               if (profileId != null && profileId != 1) {
+                   // STEP 3a: Save the Profile ID
+                   dataStore.saveUserProfileIdFlow(profileId)
+
+                   // STEP 4: EVERYTHING IS SAVED. NOW, AND ONLY NOW, NAVIGATE.
+                   // The timer's job is done. It's okay that its scope is cancelled now.
+                   /* navController.navigate(Screen.Profile.route) {
+                        popUpTo(navController.graph.startDestinationId) {
+                            inclusive = true
+                        }
+                        launchSingleTop = true
+                    }*/
+
+                   return@collect // Stop collecting after successful navigation
+               } else {
+                   Toast.makeText(
+                       context,
+                       "Login successful, but no active profile found.",
+                       Toast.LENGTH_LONG
+                   ).show()
+                   return@collect
+
+               }
+           }
+           else if (profileResponse is NetworkResult.Error) {
+               Toast.makeText(
+                   context,
+                   "Login successful, but could not load profile data.",
+                   Toast.LENGTH_LONG
+               ).show()
+               return@collect
+
+           }
+
+       }
+
+   }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@Composable
+fun Profile1() {
 }
 
 @Composable
-fun Profile1(){
+fun ProfilePage2() {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(modifier = Modifier.height(16.dp))
 
-    @Composable
-    fun ProfilePage2() {
-        Column(
+        // Profile Picture
+        Image(
+            painter = painterResource(id = R.drawable.profile_image),
+            contentDescription = "Profile Picture",
             modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black)
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .size(120.dp)
+                .clip(CircleShape)
+                .border(2.dp, Color.Gray, CircleShape),
+            contentScale = ContentScale.Crop
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Name
+        Text(
+            text = "John Doe",
+            style = MaterialTheme.typography.nobinoLarge.copy(
+                fontWeight = FontWeight.Bold
+            )
+        )
+
+        // Bio/Description
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = "Android Developer | Tech Enthusiast | Open Source Contributor",
+            style = MaterialTheme.typography.nobinoLarge,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Buttons
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Profile Picture
-            Image(
-                painter = painterResource(id = R.drawable.profile_image),
-                contentDescription = "Profile Picture",
-                modifier = Modifier
-                    .size(120.dp)
-                    .clip(CircleShape)
-                    .border(2.dp, Color.Gray, CircleShape),
-                contentScale = ContentScale.Crop
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Name
-            Text(
-                text = "John Doe",
-                style = MaterialTheme.typography.nobinoLarge.copy(
-                    fontWeight = FontWeight.Bold
-                )
-            )
-
-            // Bio/Description
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "Android Developer | Tech Enthusiast | Open Source Contributor",
-                style = MaterialTheme.typography.nobinoLarge,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Buttons
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Button(onClick = { /* Follow Action */ }) {
-                    Text("Follow")
-                }
-                OutlinedButton(onClick = { /* Message Action */ }) {
-                    Text("Message")
-                }
+            Button(onClick = { /* Follow Action */ }) {
+                Text("Follow")
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Details List
-            Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                ProfileDetailItem(icon = Icons.Default.LocationOn, detail = "San Francisco, CA")
-                ProfileDetailItem(icon = Icons.Default.Face, detail = "Works at Google")
-                ProfileDetailItem(icon = Icons.Default.Email, detail = "johndoe@example.com")
+            OutlinedButton(onClick = { /* Message Action */ }) {
+                Text("Message")
             }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Details List
+        Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            ProfileDetailItem(icon = Icons.Default.LocationOn, detail = "San Francisco, CA")
+            ProfileDetailItem(icon = Icons.Default.Face, detail = "Works at Google")
+            ProfileDetailItem(icon = Icons.Default.Email, detail = "johndoe@example.com")
         }
     }
 }
-
 
 
 @Composable
@@ -248,19 +346,56 @@ fun ProfileDetailItem(icon: ImageVector, detail: String) {
 @Preview(showBackground = true)
 @Composable
 fun ProfilePagePreview() {
-   // ProfilePage()
+    // ProfilePage()
 }
 
 @Composable
-fun ProfilePage(navController: NavHostController,
-         viewModel: ProfileViewModel,
-          dataStore:DataStoreViewModel,
-          loginViewModel: LoginViewModel
-
-
+fun ProfilePage(
+    navController: NavHostController,
+    viewModel: ProfileViewModel,
+    dataStore: DataStoreViewModel,
+    //loginViewModel: LoginViewModel
 
 
 ) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val isUserLoggedIn by dataStore.userLoginStatusFlow.collectAsState()
+    val uiState by viewModel.uiState.collectAsState()
+   // val currentProfileId by dataStore.userProfileIdFlow.collectAsState()
+
+
+
+    // 2. Trigger data fetch every time the screen comes to the foreground
+    LaunchedEffect(lifecycleOwner.lifecycle) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            viewModel.getUserProfile()
+            viewModel.getGetCurrentProfileId()
+
+
+
+
+
+            // dataStore.getUserCurrentProfileId()
+           // dataStore.getUserCurrentProfileId()
+
+        }
+    }
+
+
+    if(uiState.activeProfileId==1 && isUserLoggedIn )
+    {
+        GetProfileId(viewModel, context = LocalContext.current, dataStore)
+
+
+    }
+
+
+
+
+
+
+
+
 
 
 
@@ -281,21 +416,56 @@ fun ProfilePage(navController: NavHostController,
     )
 
 
-
-
     {
-        ProfileSection(navController, viewModel =viewModel, loginViewModel = loginViewModel)
+        ProfileSection(
+            uiState,
+            viewModel::selectProfileId,
+            viewModel::deleteCurrentUserProfileWithState,
+
+            navController,
+            viewModel = viewModel,
+           // loginViewModel = loginViewModel,
+           // isUserLoggedIn = isUserLoggedIn,
+            dataStore = dataStore,
+          //  currentProfileId = uiState.activeProfileId
+
+        )
+
         HorizontalDivider(color = Color.Gray, thickness = 1.dp)
-        ProfileScreen1(navController = navController,dataStore=dataStore, loginViewModel = loginViewModel)
+        ProfileScreen1(
+            navController = navController,
+            dataStore = dataStore,
+          //  loginViewModel = loginViewModel,
+            profileViewModel = viewModel,
+            onLogoutClick =  viewModel::exitUserProfile,
+            state = uiState,
+            isUserLoggedIn = isUserLoggedIn
+
+
+        )
     }
 }
 
 @SuppressLint("UnrememberedMutableState")
 @Composable
 fun ProfileSection(
+
+
+    uiState: ProfileUiState,
+    onProfileClick: (Int) -> Unit,
+    onDeleteProfileClick: (Int) -> Unit,
+
     navController: NavHostController,
     viewModel: ProfileViewModel,
-    loginViewModel: LoginViewModel) {
+    //loginViewModel: LoginViewModel,
+    //isUserLoggedIn: Boolean,
+   // currentProfileId: Int,
+    dataStore: DataStoreViewModel
+
+)
+{
+
+
 
 
     var enableAddNewProfile = mutableStateOf(false)
@@ -303,50 +473,30 @@ fun ProfileSection(
     var isProfileActive by remember { mutableStateOf(false) }
     var selectedIndex by remember { mutableIntStateOf(-1) }
     var selectedActiveIndex by remember { mutableIntStateOf(-1) }
+  //  val datastore: DataStoreViewModel = hiltViewModel()
 
-
-
-    LaunchedEffect(Unit) {
-
-        viewModel.getUserProfile()
-
-
-    }
-
-     val profile by viewModel.activeUserProfile.collectAsState()
-      var profileData: List<ActiveUserProfile> = emptyList()
-    val loginstate = loginViewModel.isUserLogin.collectAsState()
-
-
-    when(profile)
-          {
-              is NetworkResult.Success ->
-              {
-                  profileData= profile.data!!
-                  if(profileData.size<3)
-                      enableAddNewProfile.value=true
-
-                  Log.d("active_profile", profileData.toString())
-                 Log.d("active_profile", "name is ${profileData[0].image.toString()}")
-                  Log.d("active_profile", loginstate.value.toString())
-                  Log.d("active_profile", USER_LOGIN_STATUS.toString())
+  val isUserLoggedIn by dataStore.userLoginStatusFlow.collectAsState()
+  val currentProfileId by dataStore.userProfileIdFlow.collectAsState()
 
 
 
 
-              }
-
-              is NetworkResult.Loading ->
-              {
-
-
-              }
-
-              is NetworkResult.Error ->
-              {
+    //val profile by viewModel.activeUserProfile.collectAsState()
+  //  var profileData: List<ActiveUserProfile> = emptyList()
+   // val loginstate = loginViewModel.isUserLogin.collectAsState()
+    val coroutineScope = rememberCoroutineScope()
+  //  val currentProfileId by datastore.userProfileIdFlow.collectAsState()
 
 
-              }
+    Log.d("active_profile", "currentProfileId: $currentProfileId")
+
+   /* LaunchedEffect(currentProfileId) {
+
+        //viewModel.getUserProfile()
+
+
+
+    }*/
 
 
 
@@ -354,15 +504,52 @@ fun ProfileSection(
 
 
 
-          }
+  /*  when (profile) {
+        is NetworkResult.Success -> {
+            profileData = profile.data!!
+            profileData.filter {
+                it.isMain
+
+
+            }.map {
+
+
+            }
+          *//*  if (profileData.size < 3)
+                enableAddNewProfile.value = true*//*
+            if(uiState.enableAddNewProfile)
+                enableAddNewProfile.value = true
+
+
+            Log.d("active_profile", profileData.toString())
+            Log.d("active_profile", "name is ${profileData[0].image.toString()}")
+            Log.d("active_profile", loginstate.value.toString())
+            Log.d("active_profile", USER_LOGIN_STATUS.toString())
+
+
+        }
+
+        is NetworkResult.Loading -> {
+
+
+        }
+
+        is NetworkResult.Error -> {
+
+
+        }
+
+
+    }*/
 
 
 
 
 
 
-
-
+    var profileData: List<ActiveUserProfile> =uiState.profileList
+    if(uiState.enableAddNewProfile)
+        enableAddNewProfile.value = true
 
 
 
@@ -370,42 +557,120 @@ fun ProfileSection(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
-    ) {
+    )
+    {
+
         // Existing Profiles
         Row(verticalAlignment = Alignment.CenterVertically) {
 
-            if (USER_LOGIN_STATUS)
-            {
-                if(showDialog)
+            if (isUserLoggedIn) {
+                if (showDialog)
                     ShowActiveProfileDialog(
                         index = selectedIndex,
                         onDismissRequest = {
-                            showDialog=false
+                            showDialog = false
 
                         },
                         onActiveClick = {
-                            isProfileActive=it
+
+                            Log.d("active_profile", "onActiveClick: ......")
+                            val currentId = profileData[selectedIndex].id
+                            onProfileClick(currentId)
+
+                            Log.d("active_profile", "onActiveClick: $currentId")
+
+                            coroutineScope.launch {
+
+                                viewModel.activeProfileFlow("", currentId).collect {
+                                    it
+
+                                    when (it) {
+                                        is NetworkResult.Error -> {
+                                            Log.d(
+                                                "active_profile",
+                                                "onActiveClick Error: ${it.message}"
+                                            )
+                                        }
+
+                                        is NetworkResult.Loading -> {
+                                            Log.d("active_profile", "onActiveClick Loading")
+
+                                        }
+
+                                        is NetworkResult.Success -> {
+                                            Log.d(
+                                                "active_profile",
+                                                "onActiveClick profile id: ${it.data?.profileId}"
+                                            )
+                                            Log.d(
+                                                "active_profile",
+                                                "onActiveClick request id: ${it.data?.requestId}"
+                                            )
+                                            val requestId = it.data?.requestId
+                                            requestId.let { requestIdResult ->
+
+                                                if (requestIdResult != DEFAULT_REQUEST_ID)
+                                                    navController.navigate("${Screen.OtpValidation.route}/Activation/${requestIdResult.toString()}?profileId=${it.data?.profileId.toString()}")
+                                                else {
 
 
+                                                  //  datastore.saveUserProfileIdKey(it.data?.profileId!!.toInt())
+                                                    dataStore.saveUserProfileIdFlow(it.data?.profileId!!.toInt())
+
+
+
+                                                    Log.d(
+                                                        "active_profile",
+                                                        " else onActiveClick profile id: ${it.data.profileId}"
+                                                    )
+
+                                                }
+
+                                            }
+
+
+                                        }
+                                    }
+
+
+                                    /* if(it.data?.requestId!=DEFAULT_REQUEST_ID)
+                                     {
+
+                                         navController.navigate("${Screen.OtpValidation.route}/Activation/${requestId}")
+
+
+
+
+
+
+
+
+                                     }*/
+
+
+                                }
+
+
+                            }
 
 
                         },
-                        onDeletClick = {
+                        onDeleteClick = {
+                            val currentId = profileData[selectedIndex].id
+                            viewModel.deleteCurrentUserProfile(currentId)
+                            //  viewModel.getUserProfile()
+                            onDeleteProfileClick(currentId)
 
+
+                            Log.d("active_profile", "onActiveClick: $currentId")
                         },
 
                         onProfileClick = {
 
 
-
                             Log.d("active_profile", "onProfileClick: $it")
-                            selectedActiveIndex=it
-                           // viewModel.
-
-
-
-
-
+                            selectedActiveIndex = it
+                            // viewModel.
 
 
                         }
@@ -417,192 +682,187 @@ fun ProfileSection(
                 profileData.forEachIndexed { index, activeUserProfile ->
 
 
+                }
+
+                uiState.profileList.forEachIndexed { index, activeUserProfile ->
+                    Log.d("active_profileid", "ProfileAvatar: ${profileData[index].id}")
+                    Log.d("active_profileid", "ProfileAvatar: $currentProfileId")
+                    Log.d("active_profileid", "ProfileAvatar: ${uiState.activeProfileId}")
 
 
                     ProfileAvatar(
                         name = activeUserProfile.name.toString(),
-                        image = if (profileData[index].image.isNullOrBlank()) "default" else profileData[index].image.toString() ,
-                        isActiveProfile =index==selectedActiveIndex,
+                        image = if (profileData[index].image.isNullOrBlank()) "default" else profileData[index].image.toString(),
+                        //  isActiveProfile = profileData[index].id == currentProfileId?.toInt(),
+                        // isActiveProfile = uiState.activeProfileId == currentProfileId?.toInt(),
+
+                        isActiveProfile = profileData[index].id == currentProfileId,
                         //activeUserProfile.isMain,
                         onProfileClick = {
-                            showDialog=true
-                            selectedIndex=index
-
-
+                            showDialog = true
+                            selectedIndex = index
 
 
                         }
                     )
 
 
-
-
-
                 }
-
-
 
 
                 /********/
 
-               /* if (profileData.size == 3) {
+                /* if (profileData.size == 3) {
 
 
-                    ProfileAvatar(
-                        name = "mainAccount",
-                        image = if (profileData[0].image.isNullOrBlank()) "default" else profileData[0].image.toString() ,
-                        isActiveProfile = isProfileActive,
-
-
-
-                    )
-                    {
+                     ProfileAvatar(
+                         name = "mainAccount",
+                         image = if (profileData[0].image.isNullOrBlank()) "default" else profileData[0].image.toString() ,
+                         isActiveProfile = isProfileActive,
 
 
 
-                        showDialog=true
-
-
-                    }
-
-
-
-                    ProfileAvatar(name = "18+ years",
-                        image =  if(profileData[2].image.isEmpty())"default" else profileData[2].image.toString(),
-                                isActiveProfile = isProfileActive,
-                    )
-
-
-                    {
-                        showDialog=true
-
-                    }
-
-                    Spacer(modifier = Modifier.width(16.dp))
-
-
-                    ProfileAvatar(name = "3-10 years",
-                        image = profileData[2].image,
-                                isActiveProfile = isProfileActive,
-                    )
-                    {
-                        showDialog=true
-
-
-                    }
-
-
-                }
-                else if (profileData.size == 2) {
-                    enableAddNewProfile.value = true
-
-                    ProfileAvatar(name = "mainAccount",
-                        image = profileData[0].image ?: "test",
-                        isActiveProfile = isProfileActive,
-                    )
-                    {
-                        showDialog=true
-
-                    }
+                     )
+                     {
 
 
 
-                    ProfileAvatar(name = "18+ years",
-                        image = profileData[1].image,
-                        isActiveProfile = isProfileActive,
-                        )
-                    {
-                        showDialog=true
-
-                    }
+                         showDialog=true
 
 
-                } else {
-                    enableAddNewProfile.value = true
-                    ProfileAvatar(name = "mainAccount",
-                        image ="default",
-                        isActiveProfile = isProfileActive,
+                     }
 
-                        )
-                    {
-                        showDialog=true
 
-                    }
-                }*/
 
-        }
+                     ProfileAvatar(name = "18+ years",
+                         image =  if(profileData[2].image.isEmpty())"default" else profileData[2].image.toString(),
+                                 isActiveProfile = isProfileActive,
+                     )
+
+
+                     {
+                         showDialog=true
+
+                     }
+
+                     Spacer(modifier = Modifier.width(16.dp))
+
+
+                     ProfileAvatar(name = "3-10 years",
+                         image = profileData[2].image,
+                                 isActiveProfile = isProfileActive,
+                     )
+                     {
+                         showDialog=true
+
+
+                     }
+
+
+                 }
+                 else if (profileData.size == 2) {
+                     enableAddNewProfile.value = true
+
+                     ProfileAvatar(name = "mainAccount",
+                         image = profileData[0].image ?: "test",
+                         isActiveProfile = isProfileActive,
+                     )
+                     {
+                         showDialog=true
+
+                     }
+
+
+
+                     ProfileAvatar(name = "18+ years",
+                         image = profileData[1].image,
+                         isActiveProfile = isProfileActive,
+                         )
+                     {
+                         showDialog=true
+
+                     }
+
+
+                 } else {
+                     enableAddNewProfile.value = true
+                     ProfileAvatar(name = "mainAccount",
+                         image ="default",
+                         isActiveProfile = isProfileActive,
+
+                         )
+                     {
+                         showDialog=true
+
+                     }
+                 }*/
+
+            }
 
 
         }
 
         // Add New Profile
 
-        if(enableAddNewProfile.value)
-        {
+        if (enableAddNewProfile.value) {
 
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.clickable { /* Handle click */ }
-        ) {
-
-
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .background(Color.Transparent, shape = CircleShape),
-                contentAlignment = Alignment.Center
-            )
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.clickable { /* Handle click */ }
+            ) {
 
 
-            {
-                Image(painterResource(R.drawable.add_member), "",
-                    Modifier.clip(CircleShape)
+                Box(
+                    modifier = Modifier
                         .size(56.dp)
-                        .clickable {
-
-                            navController.navigate(Screen.NewMember.route)
-
-
-                        }
-
-
+                        .background(Color.Transparent, shape = CircleShape),
+                    contentAlignment = Alignment.Center
                 )
 
-                Text("+", style = TextStyle(fontSize = 24.sp, color = Color.White))
+
+                {
+                    Image(
+                        painterResource(R.drawable.add_member), "",
+                        Modifier
+                            .clip(CircleShape)
+                            .size(56.dp)
+                            .clickable {
+
+                                navController.navigate(Screen.NewMember.route)
+
+
+                            }
+
+
+                    )
+
+                    Text("+", style = TextStyle(fontSize = 24.sp, color = Color.White))
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Text("New Account", fontSize = 12.sp)
             }
-            Spacer(modifier = Modifier.height(8.dp))
-            Text("New Account", fontSize = 12.sp)
-        }
         }
     }
 }
 
 @Composable
-fun ProfileAvatar2(name: String,image:String?,onProfileClick:()->Unit) {
-
-
-
-
-
-
-
-
+fun ProfileAvatar2(name: String, image: String?, onProfileClick: () -> Unit) {
 
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
                 .size(80.dp),
-              //  .background(Color.LightGray, shape = CircleShape),
+            //  .background(Color.LightGray, shape = CircleShape),
             contentAlignment = Alignment.Center
         ) {
 
 
-            Canvas (modifier =Modifier.size(150.dp)) {
+            Canvas(modifier = Modifier.size(150.dp)) {
 
 
                 val colors = listOf(Color.Red, Color.Red, Color.Red, Color.Blue, Color.Red)
-                val colors1 = listOf(Color.Red, Color.Black,Color.Red)
+                val colors1 = listOf(Color.Red, Color.Black, Color.Red)
 
 
                 val brush = Brush.linearGradient(colors1)
@@ -615,50 +875,25 @@ fun ProfileAvatar2(name: String,image:String?,onProfileClick:()->Unit) {
             }
 
 
-
-
-
-
-
-
-
-
-
             // Placeholder for Avatar Image
-            if(image!!.isBlank() || image.isEmpty())
+            if (image!!.isBlank() || image.isEmpty())
 
 
-            Image(
-                painter = painterResource(id = android.R.drawable.ic_menu_gallery),
-                contentDescription = null,
-                modifier = Modifier.size(40.dp)
-            )
-            else{
+                Image(
+                    painter = painterResource(id = android.R.drawable.ic_menu_gallery),
+                    contentDescription = null,
+                    modifier = Modifier.size(40.dp)
+                )
+            else {
 
-                SvgImage(image,false)
+                SvgImage(image, false)
                 {
-
-
-
-
-
-
 
 
                 }
 
 
-
-
-
-
-
-
             }
-
-
-
-
 
 
         }
@@ -670,92 +905,131 @@ fun ProfileAvatar2(name: String,image:String?,onProfileClick:()->Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShowActiveProfileDialog(
-    index:Int=0,
+    index: Int = 0,
     onDismissRequest: () -> Unit,
-    onActiveClick:(Boolean)->Unit,
+    onActiveClick: () -> Unit,
 
-    onProfileClick:(Int)->Unit,
-    onDeletClick:()->Unit,
-
-
+    onProfileClick: (Int) -> Unit,
+    onDeleteClick: () -> Unit,
 
 
-) {
+    ) {
 
     Log.d("active_profile", "ShowActiveProfileDialog")
 
     BasicAlertDialog(
         onDismissRequest = {
 
-             onDismissRequest()
+            onDismissRequest()
 
 
         },
+        properties = DialogProperties(),
 
-    )
+        )
     {
         Box(
             modifier = Modifier
-                .size(width = 300.dp, height = 200.dp)
-                .fillMaxWidth()
-                .background(Color.White)
-                .padding(16.dp)
+                .wrapContentSize()
+                .background(MaterialTheme.colorScheme.background)
+                .padding(horizontal = 10.dp),
+            contentAlignment = Alignment.Center
 
         )
 
 
-
         {
-            Row(modifier = Modifier.fillMaxWidth(),
 
 
-                horizontalArrangement = Arrangement.SpaceAround)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 16.dp, horizontal = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+
+
+
+                )
+
+
+
             {
 
-                Button(
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.Red,
-                        contentColor = Color.White
-                    ),
-                    onClick = {
+                Image(
+                    painter = painterResource(id = R.drawable.exit_icon),
+                    modifier = Modifier.size(78.dp),
+                    contentDescription = ""
+
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    "مدیریت حساب کاربر",
+                    style = MaterialTheme.typography.nobinoMediumLightWithColor,
+                    textAlign = TextAlign.Center,
 
 
-                        onDismissRequest()
-                        onActiveClick(false)
-                        onProfileClick(index)
+                    )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                      horizontalArrangement = Arrangement.spacedBy(8.dp)
+
+                )
+                {
 
 
-                    },
+                    Button(
+                        modifier = Modifier.weight(1f),
+                        shape = MaterialTheme.roundedShape.large,
 
-                    ) {
-                    Text("Active")
 
 
-                }
 
-                Button(
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.Red,
-                        contentColor = Color.White
-                    ),
-                    onClick = {
-                        onDismissRequest()
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.Red,
+                            contentColor = Color.White
+                        ),
+                        onClick = {
+
+
+                            onDismissRequest()
+                            onActiveClick()
+                            onProfileClick(index)
+
+
+                        },
+
+                        ) {
+                        Text("فعال کردن")
+
+                        Spacer(modifier = Modifier.width(8.dp))
 
 
                     }
 
-                ) {
-                    Text("Delete User")
+                    Button(
+                        modifier = Modifier.weight(1f),
+                        border =( BorderStroke(1.dp, Color.Red)),
+
+                        colors = ButtonDefaults.buttonColors(
+                            // containerColor = Color.Red,
+                            contentColor = Color.Red
+                        ),
+                        onClick = {
+                            onDismissRequest()
+                            onDeleteClick()
 
 
+                        }
+
+                    ) {
+                        Text("حذف این حساب")
+
+
+                    }
                 }
 
             }
-
-
-
 
 
         }
@@ -764,42 +1038,26 @@ fun ShowActiveProfileDialog(
     }
 
 
-
-
-
-
-
-
 }
-
 
 
 @Composable
 fun ProfileAvatar(
     name: String,
-    image:String,
-    isActiveProfile:Boolean=false,
-    onProfileClick:()->Unit,
+    image: String,
+    isActiveProfile: Boolean = false,
+    onProfileClick: () -> Unit,
 
 
-) {
-
-
-
-
-
-
-
-
+    ) {
 
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
                 .size(80.dp)
-             .background(Color.Black, shape = CircleShape)
-                .clickable { onProfileClick() }
-            ,
+                .background(Color.Black, shape = CircleShape)
+                .clickable { onProfileClick() },
             contentAlignment = Alignment.Center
 
         )
@@ -807,28 +1065,20 @@ fun ProfileAvatar(
         {
 
 
-
-
-
-
-
-
-
-
-
-
-
-
             // Placeholder for Avatar Image
-            if(image=="default")
+            if (image == "default")
 
 
                 Image(
                     painter = painterResource(id = android.R.drawable.ic_menu_gallery),
                     contentDescription = null,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier
+                        .fillMaxSize()
                         .border(
-                            border = if(isActiveProfile) BorderStroke(3.dp, Color.Red) else BorderStroke(0.dp, Color.Transparent),
+                            border = if (isActiveProfile) BorderStroke(
+                                3.dp,
+                                Color.Red
+                            ) else BorderStroke(0.dp, Color.Transparent),
                             shape = CircleShape
 
 
@@ -836,35 +1086,19 @@ fun ProfileAvatar(
                     contentScale = ContentScale.Crop
 
 
-
                 )
-            else{
+            else {
 
-                SvgImage(image,isActiveProfile)
+                SvgImage(image, isActiveProfile)
                 {
 
                     onProfileClick()
 
 
-
-
-
-
-
                 }
 
 
-
-
-
-
-
-
             }
-
-
-
-
 
 
         }
@@ -874,37 +1108,18 @@ fun ProfileAvatar(
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
 @Composable
-fun SvgImage(base64Svg: String
-             ,isSelected:Boolean =false,
+fun SvgImage(
+    base64Svg: String, isSelected: Boolean = false,
 
-             onClick:()->Unit
-
-
+    onClick: () -> Unit
 
 
 ) {
     val context = LocalContext.current
 
 
-
-
-
-
 // Use Coil to load the byte array into the ImageView
-
-
 
 
     // Create an ImageLoader with SVG support using Coil 3
@@ -921,9 +1136,6 @@ fun SvgImage(base64Svg: String
     val imageByteArray = Base64.decode(base64Svg, Base64.DEFAULT)
 
 
-
-
-
     // Build the ImageRequest
     val imageRequest = ImageRequest.Builder(context)
 
@@ -932,8 +1144,14 @@ fun SvgImage(base64Svg: String
         .build()
 
     Box(
-        Modifier.clip(CircleShape)
-            .border( if(isSelected) BorderStroke(2.dp, Color.Red) else BorderStroke(0.dp, Color.Blue), CircleShape)
+        Modifier
+            .clip(CircleShape)
+            .border(
+                if (isSelected) BorderStroke(2.dp, Color.Red) else BorderStroke(
+                    0.dp,
+                    Color.Blue
+                ), CircleShape
+            )
 
 
     )
@@ -945,18 +1163,19 @@ fun SvgImage(base64Svg: String
             modifier =
 
                 //.border(width = 5.dp, shape = RectangleShape, color = if(isSelected) Color.Red else Color.Gray)
-                Modifier.size(64.dp)
-                .border(
-                    if(isSelected) BorderStroke(2.dp, Color.Red) else BorderStroke(0.dp, Color.Blue),)
+                Modifier
+                    .size(64.dp)
+                    .border(
+                        if (isSelected) BorderStroke(2.dp, Color.Red) else BorderStroke(
+                            0.dp,
+                            Color.Blue
+                        ),
+                    )
 
-                .clickable(onClick = onClick)
-
-            ,
+                    .clickable(onClick = onClick),
 
             // clipToBounds = true,
             contentScale = ContentScale.FillBounds,
-
-
 
 
             imageLoader = imageLoader
@@ -966,31 +1185,22 @@ fun SvgImage(base64Svg: String
     }
 
 
+}
+
+
+fun openUrl(context: Context, url: String) {
+
+    val intent = Intent(Intent.ACTION_VIEW, url.toUri())
+    context.startActivity(intent)
+
+
+
+
+
 
 
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1024,7 +1234,8 @@ fun MenuOptions() {
                     modifier = Modifier.size(24.dp),
                     tint = Color.White
                 )
-                Spacer(modifier = Modifier.width(16.dp)
+                Spacer(
+                    modifier = Modifier.width(16.dp)
 
                 )
                 Text(label, fontSize = 16.sp, fontWeight = FontWeight.Medium)
@@ -1032,11 +1243,6 @@ fun MenuOptions() {
         }
     }
 }
-
-
-
-
-
 
 
 @Composable
@@ -1058,20 +1264,23 @@ fun ProfileItem1(title: String, onClick: () -> Unit) {
 }
 
 
-
-
-
-
-
-
-
-
 @SuppressLint("UnusedMaterialScaffoldPaddingParameter")
 @Composable
-fun ProfileScreen1(navController: NavController,dataStore: DataStoreViewModel,loginViewModel: LoginViewModel) {
+fun ProfileScreen1(
+    navController: NavController,
+    dataStore: DataStoreViewModel,
+   // loginViewModel: LoginViewModel,
+    profileViewModel: ProfileViewModel,
+    onLogoutClick: () -> Unit,
+    isUserLoggedIn: Boolean ,
+    state:ProfileUiState
+
+
+) {
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    var showExitDialog by remember { mutableStateOf(false) }
 
     val profileItems = mapOf(
         stringResource(id = R.string.edit_profile) to Screen.EditProfile,
@@ -1083,201 +1292,210 @@ fun ProfileScreen1(navController: NavController,dataStore: DataStoreViewModel,lo
 
         )
 
+    LaunchedEffect(Unit) {
 
+        profileViewModel.message.collect {
+            snackbarHostState.showSnackbar(it.toString())
 
-   Scaffold(
-       snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-       backgroundColor = Color.Black
 
+        }
+    }
 
-   ) {
 
+    Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        backgroundColor = Color.Black
 
-       LazyColumn(
-           modifier = Modifier
-               .fillMaxSize()
-               .padding(16.dp)
-       )
 
+    ) {
 
-       {
+        if (showExitDialog) {
 
+            ShowExitDialog(
+                onExitClick = {
+                    onLogoutClick()
+                    dataStore.logout()
+                   // dataStore.saveUserToken("")
+                  // dataStore.saveUserTokenFlow("")
+                   // dataStore.saveUserFirstName("")
+                  //  dataStore.saveUserPhone("")
+                 //   dataStore.saveUserLastName("")
+                  //  dataStore.saveUserLoginStatus(false)
+                //    dataStore.saveUserLoginStatusFlow(false)
 
-           item {
+                   // dataStore.saveUserProfileIdKey(1)
+                 //   dataStore.saveUserProfileIdFlow(1)
 
+                   // loginViewModel.updateLoging(false)
 
-               ProfileItem2 (
-                   title = if(USER_LOGIN_STATUS)  stringResource(R.string.edit_profile) else "Login/Register",
-                   icon = painterResource(R.drawable.edit_profile)
 
 
-               )
-               {
-                   if(USER_LOGIN_STATUS) {
-                       navController.navigate(Screen.EditProfile.route)
-                       {
-                           launchSingleTop = true
-                       }
-                   }
 
-                   else
-                   {
 
-                       navController.navigate(Screen.SignUp.route)
+                    showExitDialog = false
+                },
+                onCancelClick = {
+                    showExitDialog = false
 
 
-                     /*  coroutineScope.launch {
-                           snackbarHostState.showSnackbar("ابتدا وارد شوید")
+                }
 
-                       }*/
 
+            )
+        }
 
-                   }
 
 
-               }
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
+        )
 
-           }
 
+        {
 
 
-           item {
+            item {
 
 
-               ProfileItem2 (
-                   title = stringResource(R.string.buy_subscription),
-                   icon = painterResource(R.drawable.buy_subscription)
+                ProfileItem2(
+                    title = if (state.isProfileEnabled) stringResource(R.string.edit_profile) else "ورود/ثبت نام",
+                    icon = painterResource(R.drawable.edit_profile)
 
 
-               )
-               {
-                   navController.navigate(Screen.BuySubscription.route)
-                   {
-                       launchSingleTop = true
-                   }
+                )
+                {
+                    if (isUserLoggedIn) {
+                        navController.navigate(Screen.EditProfile.route)
+                        {
+                            launchSingleTop = true
+                        }
+                    } else {
 
+                        navController.navigate(Screen.SignUp.route)
 
-               }
 
-           }
-           item {
+                        /*  coroutineScope.launch {
+                              snackbarHostState.showSnackbar("ابتدا وارد شوید")
 
+                          }*/
 
-               ProfileItem2 (
-                   title = stringResource(R.string.payment_history),
-                   icon = painterResource(R.drawable.payment_history)
 
+                    }
 
-               )
-               {
-                   navController.navigate(Screen.PaymentHistory.route)
-                   {
-                       launchSingleTop = true
-                   }
 
+                }
 
-               }
+            }
 
-           }
 
-           item {
 
+            item {
 
-               ProfileItem2 (
-                   title = stringResource(R.string.faq),
-                   icon = painterResource(R.drawable.faq)
 
+                ProfileItem2(
+                    title = stringResource(R.string.buy_subscription),
+                    icon = painterResource(R.drawable.buy_subscription)
 
-               )
-               {
-                   navController.navigate(Screen.FAQ.route)
-                   {
-                       launchSingleTop = true
-                   }
 
+                )
+                {
+                    navController.navigate(Screen.BuySubscription.route)
+                    {
+                        launchSingleTop = true
+                    }
 
-               }
 
-           }
+                }
 
-           item {
+            }
+            item {
 
 
-               ProfileItem2 (
-                   title = stringResource(R.string.terms_conditions),
-                   icon = painterResource(R.drawable.terms)
+                ProfileItem2(
+                    title = stringResource(R.string.payment_history),
+                    icon = painterResource(R.drawable.payment_history)
 
 
-               )
-               {
-                   navController.navigate(Screen.TermsAndConditions.route)
-                   {
-                       launchSingleTop = true
-                   }
+                )
+                {
+                    navController.navigate(Screen.PaymentHistory.route)
+                    {
+                        launchSingleTop = true
+                    }
 
 
-               }
+                }
 
-           }
+            }
 
-           item {
+            item {
 
 
-               ProfileItem2 (
-                   title = stringResource(R.string.terms_conditions),
-                   icon = painterResource(R.drawable.terms)
+                ProfileItem2(
+                    title = stringResource(R.string.faq),
+                    icon = painterResource(R.drawable.faq)
 
 
-               )
-               {
-                   navController.navigate(Screen.TermsAndConditions.route)
-                   {
-                       launchSingleTop = true
-                   }
+                )
+                {
+                    navController.navigate(Screen.FAQ.route)
+                    {
+                        launchSingleTop = true
+                    }
 
 
-               }
+                }
 
-           }
+            }
 
+            item {
 
-           item {
 
+                ProfileItem2  (
 
-               ProfileItem2 (
-                   title = stringResource(R.string.contact_us),
-                   icon = painterResource(R.drawable.contact_us)
+                    title = stringResource(R.string.terms_conditions),
+                    icon = painterResource(R.drawable.terms)
 
 
-               )
-               {
-                   navController.navigate(Screen.ContactUs.route)
-                   {
-                       launchSingleTop = true
-                   }
+                )
+                {
 
+                   openUrl(context = context, url = "https://nobino.ir/terms")
 
-               }
 
-           }
 
 
+                }
 
+            }
 
+            item {
 
 
 
 
+            }
 
 
+            item {
 
 
+                ProfileItem2(
+                    title = stringResource(R.string.contact_us),
+                    icon = painterResource(R.drawable.contact_us)
 
 
+                )
+                {
+                    openUrl(context = context, url = "https://nobino.ir/terms#contactUs")
 
 
 
+                }
 
+            }
 
 
 
@@ -1294,79 +1512,240 @@ fun ProfileScreen1(navController: NavController,dataStore: DataStoreViewModel,lo
 
 
 
-           item {
-               ProfileItem(stringResource(id = R.string.logout))
-               {
 
 
-                   dataStore.saveUserToken("")
-                   dataStore.saveUserFirstName("")
-                   dataStore.saveUserPhone("")
-                   dataStore.saveUserLastName("")
-                   dataStore.saveUserLoginStatus(false)
-                   loginViewModel.updateLoging(false)
 
 
 
-               }
 
 
-           }
-       }
 
 
 
 
-   }
 
 
 
 
+
+
+
+            item {
+
+
+                if (state.isProfileEnabled)
+                    ProfileItem(stringResource(id = R.string.logout))
+                    {
+                        showExitDialog = true
+
+
+                    }
+
+
+            }
+        }
 
 
     }
 
 
+}
 
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ShowExitDialog(
+    onExitClick: () -> Unit,
+    onCancelClick: () -> Unit,
 
 
+    ) {
+    BasicAlertDialog(
+
+        onDismissRequest = {
+            onCancelClick()
 
 
+        },
+        properties = DialogProperties(),
+        content = {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-    @Composable
-    fun ProfileItem(title: String, onClick: () -> Unit) {
-
-
-        Column(
-
-        ) {
-
-            //   Icon(icon,"")
-            Row(
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp)
-                    .clickable { onClick() },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .wrapContentSize()
+                    .background(MaterialTheme.colorScheme.background)
+                    .padding(horizontal = 10.dp),
+                contentAlignment = Alignment.Center
+
 
             )
 
+
             {
+
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+
+
+
+                ) {
+
+                    Image(
+                        painter = painterResource(id = R.drawable.exit_icon),
+                        modifier = Modifier.size(78.dp),
+                        contentDescription = ""
+                    )
+                    Text(
+                        "آیا مطمئن هستید که می\u200Cخواهید خارج شوید؟",
+                        style = MaterialTheme.typography.nobinoMediumLightWithColor,
+                        textAlign = TextAlign.Center,
+
+
+                        )
+
+                    Row(
+                      //  horizontalArrangement = Arrangement.spacedBy(8.dp)
+
+                    )
+                    {
+                        Button(
+                            modifier = Modifier.weight(1f),
+                            shape = MaterialTheme.roundedShape.large,
+
+
+
+
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color.Red,
+                                contentColor = Color.White
+                            ),
+                            onClick = { onExitClick() }) {
+
+                            Text("Yes")
+
+
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        Button(
+                            modifier = Modifier.weight(1f),
+                            border =( BorderStroke(1.dp, Color.Red)),
+
+                            colors = ButtonDefaults.buttonColors(
+                               // containerColor = Color.Red,
+                                contentColor = Color.Red
+                            ),
+                            onClick = { onCancelClick() }) {
+                            Text("No")
+
+
+                        }
+
+
+                    }
+
+
+                }
+
+
+            }
+
+
+        }
+
+
+    )
+
+
+}
+
+
+@Composable
+fun ProfileItem(title: String, onClick: () -> Unit) {
+
+
+    Column(
+
+    ) {
+
+        //   Icon(icon,"")
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp)
+                .clickable { onClick() },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+
+        )
+
+        {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.nobinoMediumLight,
+
+
+                modifier = Modifier.padding(start = 16.dp),
+                fontSize = 18.sp,
+                //color = Color.White
+            )
+
+        }
+
+
+    }
+
+}
+
+
+@Composable
+fun ProfileItem2(
+
+    title: String,
+    icon: Painter,
+    onClick: () -> Unit,
+
+
+) {
+
+  // val context = LocalContext.current
+
+
+
+    Column(
+
+    ) {
+
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp)
+                .clickable { onClick() },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+
+        )
+
+
+        {
+
+            Row()
+            {
+
+                Icon(
+                    icon, "",
+                    tint = Color.White,
+                    modifier = Modifier.size(24.dp)
+
+
+                )
+
+
                 Text(
                     text = title,
                     style = MaterialTheme.typography.nobinoMediumLight,
@@ -1377,94 +1756,129 @@ fun ProfileScreen1(navController: NavController,dataStore: DataStoreViewModel,lo
                     //color = Color.White
                 )
 
+
             }
 
 
 
 
-        }
-
-    }
-
-
-    @Composable
-    fun ProfileItem2(title: String, icon:Painter, onClick: () -> Unit) {
+            Icon(
+                painterResource(R.drawable.left),
 
 
-        Column(
+                tint = Color.White.copy(alpha = 0.3f),
+                modifier = Modifier.size(32.dp),
 
-        ) {
 
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp)
-                    .clickable { onClick() },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-
+                contentDescription = ""
             )
 
 
+        }
 
+        Spacer(
+            Modifier
+                .height(1.dp)
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.divider)
+
+        )
+
+
+    }
+
+}
+
+
+@Composable
+fun ProfileItemWithContext(
+   // url: String,
+    title: String,
+    icon: Painter,
+    onClick: () -> Unit,
+
+
+    ) {
+
+   //  val context = LocalContext.current
+
+
+
+    Column(
+
+    ) {
+
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp)
+                .clickable { onClick() },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+
+        )
+
+
+        {
+
+            Row()
             {
 
-                Row()
-                {
-
-                    Icon(icon,"",
-                        tint = Color.White,
-                        modifier = Modifier.size(24.dp)
-
-
-
-
-                    )
-
-
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.nobinoMediumLight,
-
-
-                        modifier = Modifier.padding(start = 16.dp),
-                        fontSize = 18.sp,
-                        //color = Color.White
-                    )
-
-
-                }
-
-
-
-
                 Icon(
-                    painterResource(R.drawable.left),
+                    icon, "",
+                    tint = Color.White,
+                    modifier = Modifier.size(24.dp)
 
 
-                    tint = Color.White.copy(alpha = 0.3f),
-                    modifier = Modifier.size(32.dp),
+                )
 
 
-                    contentDescription = ""
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.nobinoMediumLight,
+
+
+                    modifier = Modifier.padding(start = 16.dp),
+                    fontSize = 18.sp,
+                    //color = Color.White
                 )
 
 
             }
 
-            Spacer(
-                Modifier
-                    .height(1.dp)
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.divider)
 
+
+
+            Icon(
+                painterResource(R.drawable.left),
+
+
+                tint = Color.White.copy(alpha = 0.3f),
+                modifier = Modifier.size(32.dp),
+
+
+                contentDescription = ""
             )
 
 
         }
 
+        Spacer(
+            Modifier
+                .height(1.dp)
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.divider)
+
+        )
+
+
     }
 
+}
 
-    data class ProfileItemData(val titleResId: Int, val icon: ImageVector, val screen: Screen)
+
+
+
+
+data class ProfileItemData(val titleResId: Int, val icon: ImageVector, val screen: Screen)

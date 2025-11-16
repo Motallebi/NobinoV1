@@ -24,6 +24,27 @@ val nobino_fonts= FontFamily(
 )
 
 
+
+val nobino_vazir_fonts= FontFamily(
+
+    Font(R.font.vazirmatnbold)
+
+
+)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 val font_bold = FontFamily(
     Font(R.font.iransans_bold)
 )
@@ -131,6 +152,16 @@ val Typography.nobinoMediumLight: TextStyle
         )
 
 
+val Typography.nobinoMediumLightWithColor: TextStyle
+    @Composable
+    get() = TextStyle(
+        fontFamily = nobino_fonts,
+        fontWeight = FontWeight.Bold,
+        fontSize =16.sp,
+        color = Color.White
+
+
+    )
 
 
 

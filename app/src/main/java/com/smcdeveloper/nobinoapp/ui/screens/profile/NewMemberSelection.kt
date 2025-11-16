@@ -1,20 +1,15 @@
 package com.smcdeveloper.nobinoapp.ui.screens.profile
 
 import android.annotation.SuppressLint
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.util.Base64
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.*
@@ -30,19 +25,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
-import coil3.ComponentRegistry
 import coil3.ImageLoader
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -50,14 +41,14 @@ import coil3.request.crossfade
 import coil3.svg.SvgDecoder
 import coil3.util.DebugLogger
 import coil3.util.Logger
-import com.smcdeveloper.nobinoapp.R
 import com.smcdeveloper.nobinoapp.data.model.avatar.Avatar
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.navigation.Screen
 import com.smcdeveloper.nobinoapp.ui.component.NobinoMainTitleHeader
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoSmall
 import com.smcdeveloper.nobinoapp.util.AES
+import com.smcdeveloper.nobinoapp.viewmodel.ProfileAvatarViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.ProfileViewModel
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 
 
@@ -65,10 +56,15 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun ProfilePictureSelectionPage(
+    state: AvatarScreenState,
+    onAvatarClicked: (Int) -> Unit,
     navController: NavHostController,
-    viewModel: ProfileViewModel = hiltViewModel(),
-    name: String = "",
-    selectedAge: String = "",
+   // viewModel: ProfileViewModel = hiltViewModel(),
+      name: String = "",
+     selectedAge: String = "",
+ //   onAddProfileClicked: (name: String, age: String, avatarId: Int,userName:String) -> Unit
+     onConfirmClick: ()->Unit,
+     onBackPressed: () -> Unit
 
 
 
@@ -76,6 +72,9 @@ fun ProfilePictureSelectionPage(
 
 
 {
+  // val profileAvatarViewModel: ProfileAvatarViewModel=hiltViewModel()
+  //  val state by profileAvatarViewModel.uiState.collectAsState()
+
 
     Log.d("ProfilePictureSelectionPage", "ProfilePictureSelectionPage: $name $selectedAge")
 
@@ -113,7 +112,7 @@ fun ProfilePictureSelectionPage(
 
     Column(modifier = Modifier.fillMaxSize()
 
-       .background(Color.Green)
+     //  .background(Color.Green)
     )
 
     {
@@ -123,10 +122,16 @@ fun ProfilePictureSelectionPage(
       //  TestHeavyTaskScreen(base64Svg)
 
        ShowContent(
-           viewModel = viewModel ,
+           state= state,
+           onAvatarClicked = onAvatarClicked,
+
+           //viewModel = viewModel ,
            navController = navController,
            name=name,
            selectedAge=selectedAge,
+           onConfirmClick = onConfirmClick,
+          // onBackPressed = onBackPressed,
+        //   onAddProfileClicked = onAddProfileClicked
 
 
        )
@@ -243,7 +248,7 @@ fun ProfilePictureSelectionPage(
 
 
 
-          viewModel.getAvatars()
+        //  viewModel.getAvatars()
 
 
 
@@ -404,12 +409,14 @@ fun Base64SvgImage(base64Svg: String,isSelected:Boolean =false) {
         .build()
 
     AsyncImage(
+        alpha = if(isSelected) 1f else 0.5f,
         model = imageRequest,
         contentDescription = "SVG Image",
         modifier = Modifier.clip(CircleShape
         )
-            .border(width = 5.dp, shape = CircleShape, color = if(isSelected) Color.Red else Color.Gray)
-            .size(96.dp),
+           // .border(width = 5.dp, shape = CircleShape, color = if(isSelected) Color.Red else Color.Gray)
+            .size(
+                width = 48.dp, height = 64.dp),
         clipToBounds = true,
         contentScale = ContentScale.FillBounds,
 
@@ -508,7 +515,7 @@ fun DisplaySvgScreen1() {
 fun PreviewDisplaySvgScreen() {
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
-            DisplaySvgScreen()
+          //  DisplaySvgScreen()
         }
     }
 }
@@ -547,7 +554,7 @@ fun MakeNewUserProfile(viewModel: ProfileViewModel,navController: NavHostControl
 
                // viewModel.initiateProfileCreation(auth = "Bearer $USER_TOKEN", name = "mas1", username = "mas2")
               //  viewModel.setProfileData(name = "mass1", username = "mas2")
-                navController.navigate(Screen.OtpValidation.route+ "/SubProfile?name=mas?username?test")
+                navController.navigate(Screen.OtpValidation.route+ "/SubProfile/SubProfile?name=mas?username?test")
 
 
 
@@ -583,10 +590,16 @@ fun MakeNewUserProfile(viewModel: ProfileViewModel,navController: NavHostControl
 
 @Composable
 fun ShowContent(
-    viewModel: ProfileViewModel,
+    state: AvatarScreenState,
+    onAvatarClicked:(Int)->Unit,
+    onConfirmClick:()->Unit,
+   // onBackPressed:()->Unit,
+   // viewModel: ProfileViewModel,
     navController: NavHostController,
     name: String,
     selectedAge: String,
+
+   // onAddProfileClicked: (name:String, username:String, avatarId:Int, selectedAge:String) -> Unit
 
 )
 {
@@ -603,10 +616,10 @@ fun ShowContent(
         android.R.drawable.ic_menu_mylocation
     )
 
-    var selectedAvatar = remember { mutableStateOf<Int?>(null) }
-    val avatar by viewModel.avatar.collectAsState()
-    val profileState by viewModel.profileState.collectAsState()
-    val otp = viewModel.otpCode.value
+  //  var selectedAvatar = remember { mutableStateOf<Int?>(null) }
+   // val avatar by viewModel.avatar.collectAsState()
+   // val profileState by viewModel.profileState.collectAsState()
+   // val otp = viewModel.otpCode.value
 
     //var selectedImage by remember { mutableStateOf<Int?>(null) }
 
@@ -614,18 +627,18 @@ fun ShowContent(
     LaunchedEffect(Unit) {
 
 
-        viewModel.getAvatars()
+      //  viewModel.getAvatars()
 
 
     }
 
 
 
-      when(avatar)
-      {
+      /*when(avatar) {
           is NetworkResult.Error -> {}
           is NetworkResult.Loading -> {}
-          is NetworkResult.Success -> {
+          is NetworkResult.Success -> {}
+      }*/
 
 
               Column(
@@ -654,19 +667,15 @@ fun ShowContent(
 
               {
 
-                  NobinoMainTitleHeader("",navController,modifier = Modifier.fillMaxWidth())
+                  NobinoMainTitleHeader("ایجاد عضو جدید",navController,modifier = Modifier.fillMaxWidth())
                   // Instruction Text
                   Text(
                       text = "لطفا تصویری برای پروفایل خود انتخاب کنید",
-                      style = TextStyle(
-                          fontSize = 18.sp,
-                          fontWeight = FontWeight.Bold,
-                          color = Color.Black
-                      ),
-                      textAlign = TextAlign.Center
+                      style = androidx.compose.material3.MaterialTheme.typography.nobinoSmall,
+                     // textAlign = TextAlign.Center
                   )
 
-                  Spacer(modifier = Modifier.height(16.dp))
+              //    Spacer(modifier = Modifier.height(16.dp))
 
                   // Avatar Grid
                   Box(
@@ -695,17 +704,22 @@ fun ShowContent(
                           {
 
                               items(
-                                  avatar.data?.avatarData!!,
+                                  state.avatarList,
+                                  //avatar.data?.avatarData!!,
+
 
                                   itemContent = { avatar->
 
-                                      AvatarItem(avatar!!,
+                                      AvatarItem(avatar,
 
 
 
                                           onClick =  {
 
-                                                  clickedId -> selectedAvatar.value = clickedId
+                                                  avatarId ->
+                                                //  selectedAvatar.value = clickedId
+                                                  onAvatarClicked(avatarId)
+
 
 
                                            //   it*5
@@ -717,7 +731,8 @@ fun ShowContent(
 
                                           },
 
-                                                  isSelected = selectedAvatar.value==avatar.id,
+                                                  isSelected = state.avatarId==avatar.id,
+                                                   //   if(state.avatarId==7) false else state.avatarId==avatar.id,
 
                                           )
 
@@ -748,15 +763,19 @@ fun ShowContent(
 
                               onClick = {
                                   Log.d("subProfile","subProfile continue")
+                                  onConfirmClick()
 
-                                (
-                                      navController.navigate(
-                                          "${Screen.OtpValidation.route}/SubProfile?name=$name&username=avatar&avatarId=2&selectedAge=$selectedAge")
-
-
+                                     // navController.navigate(
+                                       //   "${Screen.OtpValidation.route}/SubProfile/SubProfile?name=$name&username=avatar&avatarId=${state.avatarId}&selectedAge=$selectedAge")
 
 
-                                  )
+
+
+
+
+
+
+
 
 
                               },
@@ -791,7 +810,7 @@ fun ShowContent(
 
 
 
-                          Button(modifier = Modifier.fillMaxWidth(),
+                     /*     Button(modifier = Modifier.fillMaxWidth(),
                               onClick = {
                                   Log.d("subProfile","subProfile")
 
@@ -804,7 +823,7 @@ fun ShowContent(
                                       // viewModel.initiateProfileCreation(auth = "Bearer $USER_TOKEN", name = "mas1", username = "mas2")
                                       //  viewModel.setProfileData(name = "mass1", username = "mas2")
                                    //   navController.navigate(Screen.OtpValidation.route+"/SubProfile?name=mas?username?avatar&avatarId=4")
-                                      navController.navigate("${Screen.OtpValidation.route}/SubProfile?name=mas1g&username=avatar&avatarId=2")
+                                      navController.navigate("${Screen.OtpValidation.route}/SubProfile/SubProfile?name=mas1g&username=avatar&avatarId=2")
 
 
 
@@ -836,7 +855,7 @@ fun ShowContent(
 
 
 
-                          }
+                          }*/
 
 
                       }
@@ -899,8 +918,11 @@ fun ShowContent(
 
 
 
-          }
-      }
+
+
+
+
+
 
 
 
@@ -1072,16 +1094,16 @@ suspend fun performHeavyTask(image:String): ImageBitmap? {
 @Composable
 fun AvatarItem(avatar: Avatar.AvatarData, onClick: (Int) -> Unit,isSelected: Boolean=false) {
 
-    var selectedImage by remember { mutableStateOf<Int?>(null) }
+  //  var selectedImage by remember { mutableStateOf<Int?>(null) }
 
 
 
-
+/*
     var  isSelected1 by remember {
 
         mutableStateOf(false)
 
-    }
+    }*/
 
 
 
@@ -1092,7 +1114,7 @@ fun AvatarItem(avatar: Avatar.AvatarData, onClick: (Int) -> Unit,isSelected: Boo
 
     Box(
         modifier = Modifier
-           .size(96.dp)
+           .size(width = 48.dp, height = 96.dp)
 
             .clickable(onClick =
 
@@ -1106,12 +1128,8 @@ fun AvatarItem(avatar: Avatar.AvatarData, onClick: (Int) -> Unit,isSelected: Boo
 
 
 
-                avatar.id?.let {
-                    onClick(it)
+                onClick(avatar.id)
 
-
-
-                }
 
 
 

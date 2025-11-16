@@ -1,18 +1,29 @@
 package com.smcdeveloper.nobinoapp.navigation
 
 
+import OtpValidationRoute
 import OtpValidationScreen
 import RegisterScreen
 import SubscriptionSelectionPage
+import android.content.Context
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.runtime.Composable
-import androidx.navigation.NavArgument
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.hilt.navigation.compose.hiltViewModel
+
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.ui.screens.Actors.ActorScreen
 import com.smcdeveloper.nobinoapp.ui.screens.bs.BoxScreen
 import com.smcdeveloper.nobinoapp.ui.screens.categories.Categories
@@ -39,14 +50,31 @@ import com.smcdeveloper.nobinoapp.ui.screens.series.SeriesDetailPage
 import com.smcdeveloper.nobinoapp.ui.screens.series.SeriesScreen
 import com.smcdeveloper.nobinoapp.ui.screens.splash.SplashScreen
 import com.smcdeveloper.nobinoapp.ui.screens.training.TrainingScreen
-import com.smcdeveloper.nobinoapp.util.AgeSelection
+import com.smcdeveloper.nobinoapp.util.DigitHelper
+import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.LoginViewModel
+import com.smcdeveloper.nobinoapp.viewmodel.ProfileAvatarViewModel
+import com.smcdeveloper.nobinoapp.viewmodel.ProfileViewModel
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
 
 
 @Composable
-fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewModel) {
+fun SetupNavGraph(
+    navController: NavHostController,
+    context: Context
+    // loginViewModel: LoginViewModel,
+    //dataStoreViewModel: DataStoreViewModel
+
+
+) {
+
+    val sharedDataStoreViewModel: DataStoreViewModel = hiltViewModel()
+    val sharedProfileViewModel: ProfileViewModel = hiltViewModel()
+    val sharedLoginViewModel: LoginViewModel = hiltViewModel()
+    val sharedProfileAvatarViewModel: ProfileAvatarViewModel = hiltViewModel()
+
+    // val context=localContext.current
 
 
     NavHost(
@@ -55,7 +83,6 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
 
 
     )
-
 
 
     {
@@ -79,7 +106,73 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
 
         composable(route = Screen.SignUp.route) {
 
-            RegisterScreen(navController = navController)
+
+            // 2. Collect the UI state from the ViewModel.
+            val registerState by sharedProfileViewModel.registerUiState.collectAsState()
+            Log.d("navhost", "SignUp Screen..${registerState.phoneNumber}")
+            Log.d("navhost", "SignUp Screen..${registerState.isLoading}")
+            Log.d("navhost", "SignUp Screen..${registerState.isPhoneValid}")
+            Log.d("navhost", "SignUp Screen..${registerState.phoneNumber}")
+
+
+            // Local UI state (like a checkbox) can live here.
+            //  var isAgreementChecked by remember { mutableStateOf(false) }
+
+            // 3. Handle navigation and other side effects HERE.
+            LaunchedEffect(registerState.refNumber) {
+                registerState.refNumber?.let { refNum ->
+                    // Navigate to the OTP screen when refNumber appears
+                    //  "${Screen.OtpValidation.route}/SubProfile/SubProfile?name=$name&username=avatar&avatarId=${state.avatarId}&selectedAge=$selectedAge")
+
+                    //   navController.navigate(Screen.OtpValidation.withArgs(phone = registerState.phoneNumber,refNum))
+                    navController.navigate(
+
+                        route = "${Screen.OtpValidation.route}/mode/$refNum?userPhone=${registerState.phoneNumber}&profileId=1&name=1&username=1&avatarId=1&selectedAge=1",
+
+
+                        )
+
+
+                    // IMPORTANT: Tell the ViewModel we're done to prevent re-navigation
+                    sharedProfileViewModel.onOtpNavigationComplete()
+                }
+            }
+
+
+            LaunchedEffect(registerState.error) {
+                // Show a toast for any errors
+                registerState.error?.let { errorMessage ->
+                    // Toast.makeText(context, errorMessage, ...).show()
+                }
+            }
+
+            RegisterScreen(
+                uiState = registerState,
+                //  isAgreementChecked = isAgreementChecked,
+                onPhoneNumberChange = { newNumber ->
+                    // Event up -> Call ViewModel function
+                    sharedProfileViewModel.onPhoneNumberChange(newNumber)
+                },
+                onAgreementCheckedChange = { isChecked ->
+                    // Handle local UI state change
+                    //  isAgreementChecked = isChecked
+                },
+                onGetOtpClick = {
+                    // Event up -> Call ViewModel function
+                    sharedProfileViewModel.getOtp()
+                }
+            )
+
+
+            /*
+                        RegisterScreen1(
+                            navController = navController,
+                            dataStoreViewModel = sharedDataStoreViewModel,
+                            profileViewModel = sharedProfileViewModel,
+
+
+
+                        )*/
 
 
         }
@@ -95,14 +188,19 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
 
         }
         composable(route = Screen.Profile.route) {
-            Log.d("navhost","Profile Screen")
-            ProfileScreen(navController = navController, loginViewModel = loginViewModel)
+            Log.d("navhost", "Profile Screen")
+            ProfileScreen(
+                navController = navController,
+                //loginViewModel = loginViewModel,
+                dataStore = sharedDataStoreViewModel,
+                profileViewModel = sharedProfileViewModel,
+                // loginViewModel = sharedLoginViewModel
+            )
 
 
         }
         composable(route = Screen.Favorite.route) {
             FavoriteScreen(navController = navController)
-
 
 
         }
@@ -113,13 +211,14 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
 
         }
 
-        composable(route =
+        composable(
+            route =
 
-        Screen.Home.route
+                Screen.Home.route
 
         ) {
-            Log.d("navhost","Home Screen")
-            HomeScreen(navController = navController)
+            Log.d("navhost", "Home Screen")
+            HomeScreen(navController = navController, dataStoreViewModel = sharedDataStoreViewModel)
 
 
         }
@@ -142,7 +241,7 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
 
         composable(route = Screen.ContactUs.route) {
 
-            Log.d("navhost","Contact Us Scrren")
+            Log.d("navhost", "Contact Us Scrren")
             ContactUs(navController)
 
 
@@ -165,14 +264,13 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
         }
 
         composable(route = Screen.TermsAndConditions.route) {
-            HomeScreen(navController = navController)
+            HomeScreen(navController = navController, dataStoreViewModel = sharedDataStoreViewModel)
 
 
         }
 
         composable(route = Screen.Logout.route) {
-            HomeScreen(navController = navController)
-
+            HomeScreen(navController = navController, dataStoreViewModel = sharedDataStoreViewModel)
 
         }
 
@@ -214,41 +312,37 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
             arguments = listOf(
                 navArgument("tags")
 
-            {
-                type =NavType.StringType
+                {
+                    type = NavType.StringType
 
-            },
+                },
                 navArgument("categoryName")
 
                 {
-                    type =NavType.StringType
+                    type = NavType.StringType
 
                 },
                 navArgument("categoryId")
 
                 {
-                    type =NavType.IntType
+                    type = NavType.IntType
 
                 },
                 navArgument("sourceRequest")
 
                 {
-                    type =NavType.StringType
+                    type = NavType.StringType
 
                 },
-
-
-
-
 
 
                 )
 
 
-            )
+        )
 
 
-        { backStackEntry->
+        { backStackEntry ->
 
             val tags = backStackEntry.arguments?.getString("tags") ?: ""
 
@@ -266,7 +360,6 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
                 sourceRequest = sourceRequest
 
 
-
             )
 
         }
@@ -274,11 +367,11 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
 
 
         composable(
-            route = Screen.DemoScreen.route)
+            route = Screen.DemoScreen.route
+        )
 
 
         {
-
 
 
             BottomSheetSearch(navController = navController, tags = "")
@@ -286,60 +379,66 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
         }
 
 
-
-
-
-
-
-
-
-           // MovieScreen1()
-           // DemoDialogSearch(navController = navController)
-            //TestScreen(navController)
-           // test1(navController,viewModel)
-           // FavoriteScreen(navController)
-           // Search(navController)
-
-
-
-
-
-
-
-
-
+        // MovieScreen1()
+        // DemoDialogSearch(navController = navController)
+        //TestScreen(navController)
+        // test1(navController,viewModel)
+        // FavoriteScreen(navController)
+        // Search(navController)
 
 
         composable(
-          //  val otpRoute = "${Screen.OtpValidation.route}/{refNumber}?name={name}&username={username}&avatarId={avatarId}"
-          //  route = Screen.OtpValidation.route +"/{refNumber}?name={name}?username={username}&avatarId={avatarId}",
+            //  val otpRoute = "${Screen.OtpValidation.route}/{refNumber}?name={name}&username={username}&avatarId={avatarId}"
+            //  route = Screen.OtpValidation.route +"/{refNumber}?name={name}?username={username}&avatarId={avatarId}",
 
-            route = "${Screen.OtpValidation.route}/{refNumber}?name={name}&username={username}&avatarId={avatarId}&selectedAge={selectedAge}",
+            route = "${Screen.OtpValidation.route}/{mode}/{refNumber}?userPhone={userPhone}&profileId={profileId}&name={name}&username={username}&avatarId={avatarId}&selectedAge={selectedAge}",
+
 
             arguments = listOf(
+
+                navArgument("mode")
+                {
+                    type = NavType.StringType
+                },
+                navArgument("profileId")
+                {
+                    type = NavType.IntType
+                    defaultValue = 1
+
+
+                },
+
+
                 navArgument("refNumber")
-            {
-                type = NavType.StringType
-            },
+                {
+                    type = NavType.StringType
+                },
 
                 navArgument("name")
                 {
                     type = NavType.StringType
-                    defaultValue=""
-                    nullable=true
+                    defaultValue = ""
+                    nullable = true
+                },
+
+                navArgument("userPhone")
+                {
+                    type = NavType.StringType
+                    defaultValue = ""
+                    nullable = true
                 },
 
 
                 navArgument("username")
                 {
                     type = NavType.StringType
-                    defaultValue=""
-                    nullable=true
+                    defaultValue = ""
+                    nullable = true
                 },
                 navArgument("avatarId")
                 {
                     type = NavType.IntType
-                    defaultValue=1
+                    defaultValue = 1
 
                 },
                 navArgument("selectedAge")
@@ -351,36 +450,185 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
                 }
 
 
-
-                )
+            )
 
 
         )
 
 
-        {
-            backStackEntry->
+        { backStackEntry ->
 
+            val mode = backStackEntry.arguments?.getString("mode") ?: ""
             val refNumber = backStackEntry.arguments?.getString("refNumber") ?: ""
             val name = backStackEntry.arguments?.getString("name") ?: ""
             val selectedAge = backStackEntry.arguments?.getString("selectedAge") ?: ""
-            OtpValidationScreen(
+            val profileId = backStackEntry.arguments?.getInt("profileId") ?: 1
+            val avatarId = backStackEntry.arguments?.getInt("avatarId") ?: 1
+            val username = backStackEntry.arguments?.getString("username") ?: ""
+            // val age = backStackEntry.arguments?.getString("age") ?: ""
+            val phone = backStackEntry.arguments?.getString("userPhone") ?: ""
+         //   val otpState by sharedProfileViewModel.otpValidationState.collectAsState()
+
+           /* LaunchedEffect(otpState.isOtpInvalid) {
+                Log.d("navhost", "is otp valid  ${otpState.isOtpInvalid}")
+                // We trigger the clear action when the state goes from TRUE -> FALSE.
+                // This means the 2-second delay in the ViewModel has just finished.
+               *//* if (!otpState.isOtpInvalid && otpState.error == null) {
+                    otpValues = List(5) { "" }
+                }*//*
+            }
+
+
+            Log.d("navhost", "is otp invalid ${otpState.isOtpInvalid}")*/
+
+
+
+            // State for the OTP text fields is managed here at the top level.
+
+            /**
+            ///////OLD LAUNCHED EFFCTS
+
+            // 4. Handle ALL side-effects (API calls, navigation) in LaunchedEffects.
+            // This is where your `initiateProfileCreation` logic goes.
+            LaunchedEffect(key1 = refNumber, key2 = mode) {
+            if (mode == "SubProfile" && refNumber.isNotBlank()) {
+            val userToken = sharedDataStoreViewModel.userTokenFlow.first() // Get token once
+            sharedProfileViewModel.initiateProfileCreation(
+            auth = "Bearer $userToken",
+            name = name, // from nav args
+            username = username, // from nav args
+            avatarId = avatarId, // from nav args
+            age = age // from nav args
+            )
+            } else if (mode == "Activate") {
+
+            sharedProfileViewModel.completeProfileActivation(refNumber,profileId)
+            // dataStoreViewModel.saveUserProfileIdKey(profileId)
+            sharedDataStoreViewModel.saveUserProfileIdFlow(profileId)
+            navController.navigate(Screen.Profile.route)
+            {
+            popUpTo(Screen.Profile.route) {
+            inclusive = true
+            }
+
+
+            }
+
+
+
+
+
+
+
+
+
+            }
+            }
+
+            // This is the single, robust, sequential login flow.
+            LaunchedEffect(loginResponse) {
+            Log.d("navhost","Login Response..${loginResponse?.data.toString()}")
+            val response = loginResponse
+            if (response is NetworkResult.Success) {
+            val token = response.data?.access_token
+            if (token.isNullOrBlank()) {
+            /* Show toast */ return@LaunchedEffect
+            }
+
+            // Step 1: Save token
+            sharedDataStoreViewModel.saveUserTokenFlow(token)
+            sharedDataStoreViewModel.saveUserLoginStatusFlow(true)
+
+            // Step 2: Fetch profile
+            sharedProfileViewModel.fetchUserProfile("")
+            }
+            }
+
+            // This effect handles what happens AFTER the profile is fetched.
+            LaunchedEffect(userProfileResponse) {
+            val response = userProfileResponse
+            if (response is NetworkResult.Success) {
+            val profileId = response.data?.profileData?.activeProfile?.id
+
+
+            if (profileId != null && profileId != 0) {
+            // Path A: Existing user
+            sharedDataStoreViewModel.saveUserProfileIdKey(profileId)
+            navController.navigate(Screen.Profile.route) {
+            popUpTo(navController.graph.startDestinationId) { inclusive = true }
+            }
+            }
+            }
+            else if (response is NetworkResult.Error) {
+            Toast.makeText(
+            context,
+            "Login successful, but could not load profile data.",
+            Toast.LENGTH_LONG
+            ).show()
+            return@LaunchedEffect
+
+            }
+
+
+
+            }
+
+            LaunchedEffect(Unit) {
+            sharedLoginViewModel.setLoginTimer()
+            }
+
+            ////////
+             */
+
+
+            OtpValidationRoute(
                 navController = navController,
                 refNumber = refNumber,
-                name= name,
-                username= backStackEntry.arguments?.getString("username").toString(),
-                avatarId =  backStackEntry.arguments?.getInt("avatarId") ?: 1,
-                loginViewModel = loginViewModel,
-
-                selectedAge = selectedAge
+                mode = mode,
+                userPhone = phone,
+                profileId = profileId,
+                name = name,
+                username = username,
+                avatarId = avatarId,
+                selectedAge = selectedAge,
+                profileViewModel = sharedProfileViewModel,
+                loginViewModel = sharedLoginViewModel,
 
 
             )
 
 
-
-
         }
+
+
+        // 5. Call your new, stateless UI. Pass state down and events up.
+
+
+
+
+
+
+
+            /*  OtpValidationScreen1(
+                  mode = mode,
+                  navController = navController,
+                  refNumber = refNumber,
+                  name= name,
+                  username= backStackEntry.arguments?.getString("username").toString(),
+                  avatarId =  backStackEntry.arguments?.getInt("avatarId") ?: 1,
+                //  loginViewModel = loginViewModel,
+                  profileId = profileId,
+                  dataStoreViewModel = sharedDataStoreViewModel,
+                  profileViewModel = sharedProfileViewModel,
+                //  loginViewModel = sharedLoginViewModel,
+
+                  selectedAge = selectedAge
+
+
+              )
+
+
+        }*/
 
 
 
@@ -408,10 +656,6 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
             )
 
 
-
-
-
-
         )
 
 
@@ -424,7 +668,7 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
 
 
 
-            PaymentResultScreen(planId = planId, discountCode = discountCode,id=id)
+            PaymentResultScreen(planId = planId, discountCode = discountCode, id = id)
 
 
         }
@@ -450,9 +694,8 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
 
 
 
-        composable(route = Screen.Product.route + "/{tags}/{category}/{categoryName}",
-
-
+        composable(
+            route = Screen.Product.route + "/{tags}/{category}/{categoryName}",
 
 
             arguments = listOf(
@@ -467,7 +710,7 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
                 },
                 navArgument("categoryName")
                 {
-                    type=NavType.StringType
+                    type = NavType.StringType
 
                 }
 
@@ -482,13 +725,12 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
 
 
             val tagsJson = it.arguments?.getString("tags")
-          //  val tagsList: List<String> = Gson().fromJson(tagsJson, object : TypeToken<List<String>>() {}.type)
-
+            //  val tagsList: List<String> = Gson().fromJson(tagsJson, object : TypeToken<List<String>>() {}.type)
 
 
             val tag = it.arguments?.getString("tags")
             val category = it.arguments?.getString("category")
-            val categoryTitle =it.arguments?.getString("categoryName")
+            val categoryTitle = it.arguments?.getString("categoryName")
 
 
 
@@ -501,7 +743,6 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
                     categoryTitle = categoryTitle.orEmpty()
 
 
-
                 )
             }
 
@@ -509,7 +750,8 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
         }
 
 
-        composable(route = Screen.ProductDetails.route + "/{productId}",
+        composable(
+            route = Screen.ProductDetails.route + "/{productId}",
             arguments = listOf(
                 navArgument("productId")
                 {
@@ -528,7 +770,8 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
                     navController = navController,
 
                     productId = productId,
-                    loginViewModel = loginViewModel
+                    // dataStoreViewModel = dataStoreViewModel,
+                    // loginViewModel = loginViewModel
 
 
                 )
@@ -538,7 +781,8 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
         }
 
 
-        composable(route = Screen.SeriesDetailScreen.route + "/{productId}",
+        composable(
+            route = Screen.SeriesDetailScreen.route + "/{productId}",
             arguments = listOf(
                 navArgument("productId")
                 {
@@ -553,11 +797,12 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
         {
             val productId = it.arguments?.getInt("productId")
             if (productId != null) {
-               SeriesDetailPage(
+                SeriesDetailPage(
                     navController = navController,
 
                     productId = productId,
-                   loginViewModel = loginViewModel
+                    // dataStoreViewModel = dataStoreViewModel
+                    // loginViewModel = loginViewModel
 
 
                 )
@@ -566,56 +811,122 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
 
         }
 
-        composable(route=Screen.Kids.route)
+        composable(route = Screen.Kids.route)
         {
-            KidsScreen(navController=navController)
+            KidsScreen(navController = navController)
 
         }
 
 
 
-        composable(route=Screen.NewMember.route)
+        composable(route = Screen.NewMember.route)
         {
-            NewMemberPage(navController= navController)
+            NewMemberPage(navController = navController)
 
         }
 
 
-        composable(route="${Screen.NewMemberSelection.route}?name={name}&age={age}",
-           arguments = listOf(
-               navArgument("name")
-               {
-                   type=NavType.StringType
-                   defaultValue=""
+        composable(
+            route = "${Screen.NewMemberSelection.route}?name={name}&age={age}",
+            arguments = listOf(
+                navArgument("name")
+                {
+                    type = NavType.StringType
+                    defaultValue = ""
 
 
-               },
+                },
 
-               navArgument("age")
-               {
-                   type=NavType.StringType
-                   defaultValue=""
-
-
-               }
+                navArgument("age")
+                {
+                    type = NavType.StringType
+                    defaultValue = ""
 
 
+                }
 
-           ))
 
+            ))
 
 
         {
 
 
+            val name = it.arguments?.getString("name") ?: ""
+            val age = it.arguments?.getString("age") ?: ""
+            val avatarState by sharedProfileAvatarViewModel.uiState.collectAsState()
 
-           val name = it.arguments?.getString("name")
-           val age = it.arguments?.getString("age")
+            LaunchedEffect(avatarState.navigateToOtpRequestId) {
+                avatarState.navigateToOtpRequestId?.let { refNum ->
+                    // Navigate to the OTP screen, passing all necessary info
+                    Log.d("navhost", "NewMemberSelection Screen $refNum")
+                    Log.d("navhost", "NewMemberSelection Screen $name")
+                    Log.d("navhost", "NewMemberSelection Screen $age")
+
+                    navController.navigate(
+                        Screen.OtpValidation.withArgs(
+                            mode = "SubProfile",
+                            phone = "",
+                            refNumber = refNum,
+
+                            name = name,
+                            username = "test2",
+                            avatarId = avatarState.avatarId,
+                            profileid = "1",
+                            selectedAge = age,
+                        )
+                    )
+
+                    // Tell the ViewModel we're done navigating to prevent loops
+
+
+                    // Tell the ViewModel we're done navigating to prevent loops.
+                    sharedProfileAvatarViewModel.onNavigationComplete()
+                }
+            }
+
+
+            // Handle error toasts
+            // val context = LocalContext.current
+            LaunchedEffect(avatarState.errorMessage) {
+                avatarState.errorMessage?.let { error ->
+                    Toast.makeText(context, error, Toast.LENGTH_LONG).show()
+                    sharedProfileAvatarViewModel.onNavigationComplete() // Also clear the error
+                }
+            }
+
+
+
+
 
             ProfilePictureSelectionPage(
-                navController= navController,
-                name = name.toString(),
-                selectedAge = age.toString()
+                state = avatarState,
+                onAvatarClicked = {
+                    sharedProfileAvatarViewModel.activeAvatarClicked(it)
+
+
+                },
+                navController = navController,
+                name = name,
+                selectedAge = age.toString(),
+
+                onConfirmClick = {
+                    sharedProfileAvatarViewModel.initiateSubProfileCreation(
+                        name = name,
+                        username = "",
+                        avatarId = avatarState.avatarId,
+                        age = age
+
+
+                    )
+
+
+                },
+                onBackPressed = {
+                    navController.popBackStack()
+
+
+                }
 
 
             )
@@ -646,7 +957,8 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
 
 
 
-        composable(route = Screen.VideoPlayerScreen.route + "/{videoUrl}/{productId}",
+        composable(
+            route = Screen.VideoPlayerScreen.route + "/{videoUrl}/{productId}",
             arguments = listOf(
                 navArgument("videoUrl")
                 {
@@ -654,7 +966,7 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
 
                 },
 
-                  navArgument("productId")
+                navArgument("productId")
                 {
                     type = NavType.StringType
 
@@ -674,19 +986,12 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
             Log.d("ProductBanner", "Navigating to video player with DECODED_URL: $videoUrlDecode")
 
 
-
-         //   VideoPlay(videoUrl=videoUrlDecode, productId = productId)
+            //   VideoPlay(videoUrl=videoUrlDecode, productId = productId)
             VideoPlay(productId = productId)
-          //  VideoPlay(videoUrl=videoUrl, productId = productId)
-
+            //  VideoPlay(videoUrl=videoUrl, productId = productId)
 
 
         }
-
-
-
-
-
 
 
         /////
@@ -697,33 +1002,32 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
         }
 
 
-        composable(route = Screen.Actors.route+"/{id}",
+        composable(
+            route = Screen.Actors.route + "/{id}",
 
-            arguments = listOf(navArgument("id")
-            {
-                type=NavType.IntType
-
-
-            }
-
+            arguments = listOf(
+                navArgument("id")
+                {
+                    type = NavType.IntType
 
 
-
-
-        )
-        )
-
-            {
-
-                val id = it.arguments?.getInt("id")
-
-
-
-
-
-                if (id != null) {
-                    ActorScreen(navController = navController, actorId = id)
                 }
+
+
+            )
+        )
+
+        {
+
+            val id = it.arguments?.getInt("id")
+
+
+
+
+
+            if (id != null) {
+                ActorScreen(navController = navController, actorId = id)
+            }
 
 
         }
@@ -749,52 +1053,33 @@ fun SetupNavGraph(navController: NavHostController,loginViewModel: LoginViewMode
 
         }
 
-        composable(route = Screen.SubscriptionConfirmation.route+"/{id}",
+        composable(
+            route = Screen.SubscriptionConfirmation.route + "/{id}",
 
-            arguments = listOf(navArgument("id")
-            {
-                type=NavType.StringType
+            arguments = listOf(
+                navArgument("id")
+                {
+                    type = NavType.StringType
 
 
-            }
+                }
 
             )
 
         )
 
 
-            {
+        {
 
             val id = it.arguments?.getString("id")
 
 
 
 
-                SubscriptionConfirmationPage(navController=navController, planid = id.toString())
-
-
-
-
-
-
-
-
-
-
-
-
-
+            SubscriptionConfirmationPage(navController = navController, planid = id.toString())
 
 
         }
-
-
-
-
-
-
-
-
 
 
     }
