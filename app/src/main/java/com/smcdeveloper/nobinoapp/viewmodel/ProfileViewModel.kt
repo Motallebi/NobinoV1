@@ -25,8 +25,10 @@ import com.smcdeveloper.nobinoapp.data.model.profile.UpdateUserProfileRequest
 import com.smcdeveloper.nobinoapp.data.model.profile.UserInfo
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.data.repository.ProfileRepository
+import com.smcdeveloper.nobinoapp.navigation.Screen
 import com.smcdeveloper.nobinoapp.ui.screens.profile.EditProfileScreenState
 import com.smcdeveloper.nobinoapp.ui.screens.profile.EditingField
+import com.smcdeveloper.nobinoapp.ui.screens.profile.OtpValidationState
 
 import com.smcdeveloper.nobinoapp.ui.screens.profile.ProfileScreenState
 import com.smcdeveloper.nobinoapp.ui.screens.profile.ProfileUiState
@@ -38,6 +40,7 @@ import com.smcdeveloper.nobinoapp.util.DigitHelper
 import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel.Companion.FLOW_USER_LOGIN_STATUS_KEY
 import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel.Companion.FLOW_USER_PHONE
 import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel.Companion.FLOW_USER_PROFILE_ID_KEY
+import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel.Companion.FLOW_USER_TOKEN_KEY
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -232,6 +235,223 @@ class ProfileViewModel @Inject constructor(
 
     val message: SharedFlow<String?> get() = _message.asSharedFlow()
     // val message: SharedFlow<String?> =_message
+
+
+    ///OTP ValidationFlow
+
+    private val _otpValidationState = MutableStateFlow(OtpValidationState())
+    val otpValidationState: StateFlow<OtpValidationState> = _otpValidationState.asStateFlow()
+
+
+
+
+
+
+
+
+
+    fun clearOtpInvalidFlag() {
+        if (_otpValidationState.value.isOtpInvalid) {
+            _otpValidationState.update { it.copy(isOtpInvalid = false) }
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+    // --- THIS IS THE "BRAIN" FUNCTION ---
+    // It handles the entire complex, sequential flow for all modes.
+    fun submitOtpAndProceed(
+        refNumber: String,
+        otp: String,
+        mobile: String,
+        mode: String,
+        profileIdToActivate: Int, // From nav args
+        subProfileName: String, // From nav args
+        subProfileUsername: String, // From nav args
+        subProfileAvatarId: Int, // From nav args
+        subProfileAge: String // From nav args
+    ) {
+        if (_otpValidationState.value.isLoading) return // Prevent multiple clicks
+
+        viewModelScope.launch {
+            // 1. Update state to show loading
+            _otpValidationState.update { it.copy(isLoading = true, error = null) }
+
+            // --- ALL YOUR LOGIC LIVES HERE, SAFELY INSIDE THE VIEWMODEL ---
+
+            // A. Handle different modes first
+            if (mode == "Activation") {
+                Log.d("active_profile", "Activation Mode.. ${profileIdToActivate}")
+                Log.d("active_profile", "Activation Mode.. uistateid ${_uiState.value.activeProfileId}")
+
+
+
+                handleProfileActivation(refNumber, _uiState.value.activeProfileId,otp)
+                return@launch
+            } else if (mode == "SubProfile") {
+                Log.d("active_profile", "SubProfile Creation Mode.. ${profileIdToActivate}")
+                Log.d("active_profile", "SubProfile Creation Name.. ${subProfileName}")
+                Log.d("active_profile", "SubProfile Creation AGE.. ${subProfileAge}")
+                Log.d("active_profile", "SubProfile Creation AVATAR_ID.. ${subProfileAvatarId}")
+                Log.d("active_profile", "SubProfile Creation AVATAR_ID.. ${otp}")
+                completeProfileCreationNew(
+                    auth = "",
+                    otp = otp,
+                    name = subProfileName,
+                    username = subProfileUsername,
+                    avatarId = subProfileAvatarId,
+                    age = subProfileAge,
+                    requestId = refNumber
+                )
+                _otpValidationState.update { it.copy(isLoading = false, navigateToScreen = Screen.Profile) }
+
+
+
+
+
+
+
+
+
+                // This logic would go here if needed, for now we focus on the main login
+
+
+               // val userToken = dataStoreRepository.getStringFlow(FLOW_USER_TOKEN_KEY) // Get token once
+              /*  initiateProfileCreation(
+                    //auth = "Bearer $userToken",
+                    name = subProfileName, // from nav args
+                    username = subProfileUsername, // from nav args
+                    avatarId = subProfileAvatarId, // from nav args
+                    age = subProfileAge // from nav args
+                )
+*/
+
+
+
+
+
+
+
+
+
+
+
+
+            }
+
+            // B. Handle the main Login/OTP Validation Flow
+            val loginResult = repository.validateOtp(ref_number = refNumber, otp = otp, mobile = mobile, token = "")
+
+            if (loginResult is NetworkResult.Success) {
+                val token = loginResult.data?.access_token
+                if (token.isNullOrBlank()) {
+                    _otpValidationState.update { it.copy(isLoading = false, error = "Login failed: Token not provided.") }
+                    return@launch
+                }
+
+                // Save token & status
+                dataStoreRepository.putString(FLOW_USER_TOKEN_KEY, token)
+                dataStoreRepository.putBoolean(FLOW_USER_LOGIN_STATUS_KEY, true)
+
+                // Fetch Profile
+                val profileResult = repository.getUserProfile("Bearer $token")
+                if (profileResult is NetworkResult.Success) {
+                    val profileId = profileResult.data?.profileData?.activeProfile?.id
+                    if (profileId != null && profileId != 0) {
+                        dataStoreRepository.putInt(DataStoreViewModel.USER_PROFILE_ID_KEY, profileId)
+                        // Update state to navigate to Profile
+                        _otpValidationState.update { it.copy(isLoading = false, navigateToScreen = Screen.Profile) }
+                    } else {
+                        // Update state to navigate to Create Profile
+                      //  _otpValidationState.update { it.copy(isLoading = false, navigateToScreen = Screen.CreateProfile) }
+                    }
+                } else {
+                    val errorMessage = (profileResult as? NetworkResult.Error)?.message ?: "Could not load profile."
+                    _otpValidationState.update { it.copy(isLoading = false, error = errorMessage) }
+                }
+            } else {
+                val errorMessage = (loginResult as? NetworkResult.Error)?.message ?: "Invalid OTP."
+                _otpValidationState.update { it.copy(isLoading = false, error = errorMessage, isOtpInvalid = true) }
+
+                delay(2000L)
+                _otpValidationState.update { it.copy(isOtpInvalid = false, error = null) }
+            }
+        }
+    }
+
+
+
+
+
+    private suspend fun handleProfileActivation(refNumber: String, profileIdToActivate: Int, otp: String) {
+
+        val step1Request = ProfileActivationRequest(
+            id = profileIdToActivate,
+            step = 1,
+            requestId = refNumber,
+            otpCode = otp
+        )
+
+        viewModelScope.launch {
+
+            val activationResult = repository.activeCurrentProfile(step1Request)
+            if (activationResult is NetworkResult.Success) {
+                dataStoreRepository.putInt(
+                   FLOW_USER_PROFILE_ID_KEY,
+                    profileIdToActivate
+                )
+                _otpValidationState.update {
+                    it.copy(
+                        isLoading = false,
+                        navigateToScreen = Screen.Profile
+                    )
+                }
+
+
+            } else {
+                val errorMessage =
+                    (activationResult as? NetworkResult.Error)?.message ?: "Activation Failed"
+                _otpValidationState.update { it.copy(isLoading = false, error = errorMessage) }
+
+
+            }
+        }
+
+
+    }
+
+
+    fun onNavigationComplete() {
+        _otpValidationState.update { it.copy(navigateToScreen = null, error = null, isOtpInvalid = false) }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
     // Store profile details needed to complete creation
@@ -442,7 +662,9 @@ class ProfileViewModel @Inject constructor(
 
             )
 
-            val data1 = async { repository.makeNewProfile(auth, profileRequest) }
+            val data1 = async { repository.makeNewProfile(
+                //auth,
+                profileRequest) }
 
             profileRequest = NewUserProfileRequest(
 
@@ -454,7 +676,9 @@ class ProfileViewModel @Inject constructor(
             )
 
 
-            val data2 = async { repository.makeNewProfile(auth, profileRequest) }
+            val data2 = async { repository.makeNewProfile(
+                //auth,
+                profileRequest) }
 
             profileRequest = NewUserProfileRequest(
 
@@ -468,7 +692,9 @@ class ProfileViewModel @Inject constructor(
             )
 
 
-            val response = async { repository.makeNewProfile(auth, profileRequest) }
+            val response = async { repository.makeNewProfile(
+                //auth,
+                profileRequest) }
 
             val data1Response = data1.await()
             val data2Response = data2.await()
@@ -495,7 +721,9 @@ class ProfileViewModel @Inject constructor(
             step = 0,
             age = "AGE_3_TO_10"
         )
-        val step0Response = repository.makeNewProfile(auth, step0Request)
+        val step0Response = repository.makeNewProfile(
+            //auth,
+            step0Request)
         if (step0Response is NetworkResult.Error) {
             emit(NetworkResult.Error("Step 0 error: ${step0Response.message ?: "Unknown error"}"))
             return@flow
@@ -511,7 +739,9 @@ class ProfileViewModel @Inject constructor(
         )
 
 
-        val step1Response = repository.makeNewProfile(auth, step1Request)
+        val step1Response = repository.makeNewProfile(
+            //auth,
+            step1Request)
         if (step1Response is NetworkResult.Error) {
             emit(NetworkResult.Error("Step 1 error: ${step1Response.message ?: "Unknown error"}"))
             return@flow
@@ -525,7 +755,9 @@ class ProfileViewModel @Inject constructor(
             name = name,
             username = username
         )
-        val step2Response = repository.makeNewProfile(auth, step2Request)
+        val step2Response = repository.makeNewProfile(
+            //auth,
+            step2Request)
         if (step2Response is NetworkResult.Error) {
             emit(NetworkResult.Error("Step 2 error: ${step2Response.message ?: "Unknown error"}"))
             return@flow
@@ -636,6 +868,7 @@ class ProfileViewModel @Inject constructor(
                 if (result is NetworkResult.Success) {
                     _message.emit("Profile Activated")
 
+
                     Log.d("profile", "completeProfileActivation..${result.data?.profileId}")
                     Log.d("profile", "completeProfileActivation")
 
@@ -658,6 +891,59 @@ class ProfileViewModel @Inject constructor(
 
 
     }
+
+
+
+    fun completeProfileActivation1(requestId: String, profileId: Int) {
+        Log.d("profile", "completeProfileActivation.. ${requestId}")
+        Log.d(
+            "profile",
+            "completeProfileActivation..OTP  otpCode:${otpCode.value} otpState:${inputOtpState}"
+        )
+
+
+        val step1Request = ProfileActivationRequest(
+            id = profileId,
+            step = 1,
+            requestId = requestId,
+            otpCode = otpCode.value
+        )
+
+        viewModelScope.launch {
+            try {
+                val result =
+                    repository.activeCurrentProfile(profileActivationRequest = step1Request)
+                if (result is NetworkResult.Success) {
+                    _message.emit("Profile Activated")
+
+
+                    Log.d("profile", "completeProfileActivation..${result.data?.profileId}")
+                    Log.d("profile", "completeProfileActivation")
+
+                } else if (result is NetworkResult.Error) {
+                    Log.d("profile", "completeProfileActivation..${result.message} ${result.code} ")
+
+
+                }
+
+
+            } catch (e: Exception) {
+
+                _message.emit("Error " + e.message.toString())
+
+
+            }
+
+
+        }
+
+
+    }
+
+
+
+
+
 
 
     fun deleteCurrentUserProfile(profileId: Int) {
@@ -777,6 +1063,42 @@ class ProfileViewModel @Inject constructor(
 
 
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     fun validateOtp(
         refNumber: String,
@@ -1119,12 +1441,13 @@ class ProfileViewModel @Inject constructor(
      * This call sends the OTP to the user and saves the request ID.
      */
     fun initiateProfileCreation(
-        auth: String,
+       // auth: String,
         name: String,
         username: String,
         avatarId: Int = 1,
         age: String = "AGE_3_TO_10"
-    ) {
+    )
+    {
 
         Log.d("profile", "initialize State....")
         viewModelScope.launch {
@@ -1141,7 +1464,9 @@ class ProfileViewModel @Inject constructor(
 
 
             val step0Request = NewUserProfileRequest(step = 0, age = age)
-            val step0Response = repository.makeNewProfile(auth, step0Request)
+            val step0Response = repository.makeNewProfile(
+                //auth,
+                step0Request)
             if (step0Response is NetworkResult.Success) {
 
                 setProfileData(name, username, avatarId, age)
@@ -1172,7 +1497,9 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             _profileState.value = NetworkResult.Loading()
             val step0Request = NewUserProfileRequest(step = 0, age = "AGE_3_TO_10")
-            val step0Response = async { repository.makeNewProfile(auth, step0Request) }
+            val step0Response = async { repository.makeNewProfile(
+                //auth,
+                step0Request) }
 
 
             val step0ResponseResult = step0Response.await()
@@ -1216,7 +1543,9 @@ class ProfileViewModel @Inject constructor(
                 requestId = currentRequestId,
                 otpCode = otpCode.value
             )
-            val step1Response = repository.makeNewProfile(auth, step1Request)
+            val step1Response = repository.makeNewProfile(
+                //auth,
+                step1Request)
             if (step1Response is NetworkResult.Error) {
                 _profileState.value =
                     NetworkResult.Error("OTP Verification Error: ${step1Response.message}")
@@ -1230,7 +1559,9 @@ class ProfileViewModel @Inject constructor(
                 name = _name.value,
                 username = _username.value
             )
-            val step2Response = repository.makeNewProfile(auth, step2Request)
+            val step2Response = repository.makeNewProfile(
+                //auth,
+                step2Request)
             _profileState.value = step2Response
         }
     }
@@ -1247,7 +1578,9 @@ class ProfileViewModel @Inject constructor(
         // Step 0: Initiate Profile Creation (send OTP)
         emit(NetworkResult.Loading())  // Emit loading state
         val step0Request = NewUserProfileRequest(step = 0, age = age)
-        val step0Response = repository.makeNewProfile(auth, step0Request)
+        val step0Response = repository.makeNewProfile(
+            //auth,
+            step0Request)
         if (step0Response is NetworkResult.Error) {
             emit(NetworkResult.Error("Step 0 failed: ${step0Response.message}"))
             return@flow  // Stop if step 0 fails.
@@ -1264,7 +1597,9 @@ class ProfileViewModel @Inject constructor(
             age = age
 
         )
-        val step1Response = repository.makeNewProfile(auth, step1Request)
+        val step1Response = repository.makeNewProfile(
+            //auth,
+            step1Request)
         if (step1Response is NetworkResult.Error) {
             emit(NetworkResult.Error("Step 1 failed: ${step1Response.message}"))
             return@flow
@@ -1281,10 +1616,108 @@ class ProfileViewModel @Inject constructor(
             avatar = avatarId,
             age = age
         )
-        val step2Response = repository.makeNewProfile(auth, step2Request)
+        val step2Response = repository.makeNewProfile(
+            //auth,
+            step2Request)
         // Final emission (either Success or Error) will have the type NetworkResult<ProfileResponse>
         emit(step2Response)
     }.flowOn(Dispatchers.IO)
+
+
+    fun completeProfileCreationFlowNew(
+        auth: String,
+        otp: String,
+        name: String,
+        username: String,
+        avatarId: Int,
+        age: String = "AGE_3_TO_10",
+        requestId:String
+    ): Flow<NetworkResult<ProfileResponse>> = flow {
+        // Step 0: Initiate Profile Creation (send OTP)
+        emit(NetworkResult.Loading())  // Emit loading state
+
+
+
+        // Capture requestId from step 0
+
+
+        // Step 1: Verify OTP using the obtained requestId
+        emit(NetworkResult.Loading())  // Indicate next step is starting
+        val step1Request = NewUserProfileRequest(
+            step = 1,
+            requestId = requestId,
+            otpCode = otp,
+            age = age
+
+        )
+        val step1Response = repository.makeNewProfile(
+            //auth,
+            step1Request)
+        if (step1Response is NetworkResult.Error) {
+            emit(NetworkResult.Error("Step 1 failed: ${step1Response.message}"))
+            return@flow
+        }
+
+        // Step 2: Finalize Profile Creation with name & username
+        emit(NetworkResult.Loading())  // Indicate next step is starting
+        val step2Request = NewUserProfileRequest(
+            step = 2,
+          //  requestId = (step1Response as NetworkResult.Success).data?.requestId,
+            requestId =requestId,
+            otpCode = otp,
+            name = name,
+            username = username,
+            avatar = avatarId,
+            age = age
+        )
+        val step2Response = repository.makeNewProfile(
+            //auth,
+            step2Request)
+        // Final emission (either Success or Error) will have the type NetworkResult<ProfileResponse>
+        emit(step2Response)
+    }.flowOn(Dispatchers.IO)
+
+
+
+
+
+
+
+    fun completeProfileCreationNew(
+        auth: String,
+        otp:String,
+        name: String,
+        username: String,
+        avatarId: Int,age: String,
+        requestId:String) {
+
+        Log.d("profile", "username is:" + _username.value + "name is .." + _name.value)
+
+        viewModelScope.launch {
+            completeProfileCreationFlowNew(
+                auth, otp, name, username, avatarId, age,requestId
+            )
+                .collect { result ->
+                    _profileState.value = result
+                    //  getUserProfile()
+
+
+                }
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     fun completeProfileCreation(auth: String) {
 
@@ -1296,7 +1729,7 @@ class ProfileViewModel @Inject constructor(
             )
                 .collect { result ->
                     _profileState.value = result
-                    getUserProfile()
+                  //  getUserProfile()
 
 
                 }

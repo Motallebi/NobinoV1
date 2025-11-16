@@ -59,12 +59,18 @@ import com.smcdeveloper.nobinoapp.util.Constants.AGEF_ABOVE_18
 
 
 @Composable
-fun NewMemberPage(navController: NavHostController) {
+fun NewMemberPage(
+    navController:
+    NavHostController
+
+
+) {
     val ageGroupOptions = listOf(
         AGEF_3_10, AGEF_10_15, AGEF_15_18, AGEF_ABOVE_18
 
 
     )
+
 
 
 
@@ -208,6 +214,7 @@ fun NewMemberPage(navController: NavHostController) {
                             enabled = activeButton,
 
                             onClick = {
+
 
                                 navController.navigate(
                                     Screen.NewMemberSelection.withNewMemberSelectionArgs(

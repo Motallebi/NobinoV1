@@ -607,10 +607,10 @@ fun ProfileSection(
                                                 "onActiveClick request id: ${it.data?.requestId}"
                                             )
                                             val requestId = it.data?.requestId
-                                            requestId.let { id ->
+                                            requestId.let { requestIdResult ->
 
-                                                if (id != DEFAULT_REQUEST_ID)
-                                                    navController.navigate("${Screen.OtpValidation.route}/Activation/${id.toString()}?profileId=${it.data?.profileId.toString()}")
+                                                if (requestIdResult != DEFAULT_REQUEST_ID)
+                                                    navController.navigate("${Screen.OtpValidation.route}/Activation/${requestIdResult.toString()}?profileId=${it.data?.profileId.toString()}")
                                                 else {
 
 

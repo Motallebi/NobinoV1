@@ -2,7 +2,6 @@ package com.smcdeveloper.nobinoapp.ui.screens.profile
 
 import com.smcdeveloper.nobinoapp.data.model.avatar.Avatar
 import com.smcdeveloper.nobinoapp.data.model.profile.ActiveUserProfile
-import com.smcdeveloper.nobinoapp.data.model.profile.UserInfo
 
 
 data class ProfileUiState(
@@ -16,10 +15,13 @@ data class ProfileUiState(
 
 )
 
-data class UserAvatarUiState(
+data class AvatarScreenState(
+    val isLoading: Boolean = false,
     val avatarList:List<Avatar.AvatarData>,
     val avatarId:Int=7,
-    val errorMessage: String="Error"
+    val errorMessage: String?=null,
+    val navigateToOtpRequestId: String? = null // This will trigger navigation
+
 
 )
 

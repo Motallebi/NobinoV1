@@ -135,3 +135,8 @@ val ColorScheme.iconColor: Color
 val ColorScheme.tablecell: Color
     @Composable
     get() = if (isSystemInDarkTheme()) Color(0xFFC7C7C7) else Color(0xFFC7C7C7)
+
+
+val ColorScheme.OtpValidationBoxColor: Color
+    @Composable
+    get() = if (isSystemInDarkTheme()) Color(0xFF46464B) else Color(0xFF46464B)

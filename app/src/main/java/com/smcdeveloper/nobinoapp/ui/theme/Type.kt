@@ -24,6 +24,27 @@ val nobino_fonts= FontFamily(
 )
 
 
+
+val nobino_vazir_fonts= FontFamily(
+
+    Font(R.font.vazirmatnbold)
+
+
+)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 val font_bold = FontFamily(
     Font(R.font.iransans_bold)
 )

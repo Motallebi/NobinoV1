@@ -11,6 +11,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +32,7 @@ import androidx.compose.ui.geometry.isEmpty
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.core.text.isDigitsOnly
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -40,6 +43,13 @@ import com.smcdeveloper.nobinoapp.data.model.profile.ActiveUserProfile
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.navigation.Screen
 import com.smcdeveloper.nobinoapp.ui.screens.profile.ValidationStatus
+import com.smcdeveloper.nobinoapp.ui.theme.OtpValidationBoxColor
+import com.smcdeveloper.nobinoapp.ui.theme.font_bold
+import com.smcdeveloper.nobinoapp.ui.theme.font_standard
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
+import com.smcdeveloper.nobinoapp.ui.theme.nobino_fonts
+import com.smcdeveloper.nobinoapp.ui.theme.nobino_vazir_fonts
 import com.smcdeveloper.nobinoapp.util.AppConfigManager
 import com.smcdeveloper.nobinoapp.util.Constants.NOBINO_LOG_TAG
 import com.smcdeveloper.nobinoapp.util.Constants.USER_TOKEN
@@ -53,10 +63,164 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 
+@Composable
+fun OtpValidationRoute(
+    navController: NavController,
+    refNumber: String,
+    mode: String,
+    userPhone: String,
+    profileId: Int,
+    name: String,
+    username: String,
+    avatarId: Int,
+    selectedAge: String,
+
+
+// Inject the shared ViewModels using the hiltViewModel() with the NavController
+    profileViewModel: ProfileViewModel,
+    loginViewModel: LoginViewModel
+) {
+
+    val otpState by profileViewModel.otpValidationState.collectAsState()
+    val timer by loginViewModel.loginTimer.collectAsState()
+
+    // 2. Manage local UI state (like the text in the OTP fields).
+    var otpValues by remember { mutableStateOf(List(5) { "" }) }
+
+    // 3. Handle side-effects like showing Snackbars and navigating.
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    val context = LocalContext.current
+
+
+    // 3. Collect ALL state the UI needs from the ViewModels.
+    //val loginResponse by profileViewModel.loginResponse.collectAsState(initial = null)
+    //val userProfileResponse by profileViewModel.userProfile.collectAsState(initial = null)
+
+
+
+
+
+
+
+
+
+    LaunchedEffect(otpState.isOtpInvalid) {
+         Log.d("navhost", "is otp invalid ${otpState.isOtpInvalid}")
+        // We trigger the clear action when the state goes from TRUE -> FALSE.
+        // This means the 2-second delay in the ViewModel has just finished.
+        if (!otpState.isOtpInvalid && otpState.error == null) {
+            otpValues = List(5) { "" }
+        }
+    }
+
+
+
+
+    LaunchedEffect(otpState.navigateToScreen) {
+        otpState.navigateToScreen?.let { destinationScreen ->
+            navController.navigate(destinationScreen.route) {
+                popUpTo(navController.graph.startDestinationId) { inclusive = true }
+                launchSingleTop = true
+            }
+            // Tell the ViewModel we're done navigating to prevent loops
+            profileViewModel.onNavigationComplete()
+            loginViewModel.stopLoginTimer()
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        loginViewModel.setLoginTimer()
+
+
+    }
+
+    Scaffold(
+        snackbarHost = {SnackbarHost(hostState = snackbarHostState)}
+
+
+
+    ) {
+        Box(modifier = Modifier.padding(it))
+        {
+
+            OtpValidationScreen(
+                isOtpInvalid = otpState.isOtpInvalid,
+                timer = timer * 1000L,
+                userPhone = userPhone, // from nav args
+                otpValues = otpValues,
+              // isLoading = loginResponse is NetworkResult.Loading || userProfileResponse is NetworkResult.Loading,
+                isLoading = false,
+
+
+                onOtpValueChange = { index, value ->
+                    profileViewModel.clearOtpInvalidFlag()
+                    val newOtpValues = otpValues.toMutableList()
+                    newOtpValues[index] = value
+                    otpValues = newOtpValues
+
+                },
+                onSubmitClick = {
+
+                    val otpString = otpValues.joinToString("")
+
+                    // Event up -> Tell the ViewModel to act
+                    /*   sharedProfileViewModel.validateOtp(
+                       refNumber = refNumber,
+                       otp = otpString,
+                       mobile = phone,
+                       onValidate = { sharedProfileViewModel.status }
+
+
+                   )*/
+
+                    profileViewModel.submitOtpAndProceed(
+                        refNumber = refNumber,
+                        otp = otpString,
+                        mobile = userPhone,
+                        mode = mode,
+                        profileIdToActivate = profileId,
+                        subProfileName = name,
+                        subProfileUsername = username,
+                        subProfileAvatarId = avatarId,
+                        subProfileAge = selectedAge
+                    )
+
+
+                    //   /* if(sharedProfileViewModel.status== ValidationStatus.Success)
+
+                    /*  navController.navigate(Screen.Profile.route)
+                  {
+                      popUpTo(Screen.Profile.route) {
+                          inclusive = true
+                      }
+
+
+                  }*/
+
+
+                },
+                onResendOtpClick = {
+
+
+                },
+                onEditPhoneNumberClick = { navController.popBackStack() }
+            )
+        }
+
+    }
+
+
+
+
+
+}
+
 
 @Composable
 fun OtpValidationScreen(
-    timer: String,
+    isOtpInvalid: Boolean,
+    timer: Long,
     userPhone: String,
     otpValues: List<String>,
     isLoading: Boolean,
@@ -68,11 +232,8 @@ fun OtpValidationScreen(
     onEditPhoneNumberClick: () -> Unit
 
 
+) {
 
-
-
-)
-{
 
     // --- STATE passed down from the NavGraph ---
 
@@ -80,6 +241,8 @@ fun OtpValidationScreen(
     // It is simple, reusable, and easy to preview.
     val focusRequesters = remember { List(5) { FocusRequester() } }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+
+
 
 
         Column(
@@ -128,18 +291,20 @@ fun OtpValidationScreen(
 
             )
             {
-                // Instructions
-                Text(
-                    text = "لطفاً کد ارسال شده به    ${
-                        DigitHelper.digitByLocate(
-                            userPhone.toString()
-                        )
-                    }   را وارد نمایید",
-                    color = Color.Gray,
-                    fontSize = 14.sp,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(bottom = 32.dp)
-                )
+                if (userPhone !== "")// Instructions
+                {
+                    Text(
+                        text = "لطفاً کد ارسال شده به    ${
+                            DigitHelper.digitByLocate(
+                                userPhone.toString()
+                            )
+                        }   را وارد نمایید",
+                        color = Color.Gray,
+                        fontSize = 14.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(bottom = 32.dp)
+                    )
+                }
 
 
             }
@@ -157,7 +322,8 @@ fun OtpValidationScreen(
             {
                 otpValues.forEachIndexed { index, value ->
                     OtpInputField(
-                        value = value,
+                        isOtpInValid = isOtpInvalid,
+                        value = DigitHelper.digitByLocate(value),
                         onValueChange = { newValue ->
                             if (newValue.length <= 1) {
                                 onOtpValueChange(index, newValue) // Report change up
@@ -173,41 +339,18 @@ fun OtpValidationScreen(
                 }
 
 
-
-
-
-
-
-
-
-
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
             // Validate OTP Button
             val otp = otpValues.joinToString("")
-          //  Log.d("otp", "is enabled button  $isEnabled")
+            //  Log.d("otp", "is enabled button  $isEnabled")
 
             Button(
 
                 onClick = onSubmitClick, // Report click up
-              //  enabled = !isLoading, // Disable button when loading
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                //  enabled = !isLoading, // Disable button when loading
 
 
                 modifier = Modifier.fillMaxWidth(),
@@ -226,7 +369,7 @@ fun OtpValidationScreen(
 
             // Resend OTP Button
             Button(
-                onClick = {  },
+                onClick = { },
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(text = "دریافت کد از طریق پیامک", color = Color.White)
@@ -240,73 +383,33 @@ fun OtpValidationScreen(
             {
                 Text(text = stringResource(R.string.reminding_time_string))
                 Spacer(modifier = Modifier.width(8.dp))
-               // Text(DigitHelper.formatMsToString(timer.toLong() * 1000L))
+                Text(DigitHelper.formatMsToString(timer))
 
 
             }
 
 
+            // modifier = Modifier.padding(top = 16.dp)
+
+            Text(
+                text = "ویرایش شماره همراه", color = Color.Red,
+                modifier = Modifier.clickable {
 
 
-
-               // modifier = Modifier.padding(top = 16.dp)
-
-                Text(
-                    text = "ویرایش شماره همراه", color = Color.Red,
-                    modifier = Modifier.clickable {
+                    //  navController.navigate(Screen.SignUp.route)
 
 
-                      //  navController.navigate(Screen.SignUp.route)
+                }
 
 
-                    }
-
-
-                )
-
+            )
 
 
         }
     }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
-
-
-
-
-
-
-
-
 
 
 @SuppressLint("UnrememberedMutableState")
@@ -322,19 +425,17 @@ fun OtpValidationScreen1(
     avatarId: Int = 1,
     selectedAge: String = "",
     dataStoreViewModel: DataStoreViewModel,
-   // loginViewModel: LoginViewModel,
+    // loginViewModel: LoginViewModel,
     profileViewModel: ProfileViewModel,
 
 
- //   loginViewModel: LoginViewModel
+    //   loginViewModel: LoginViewModel
 
 
-
-)
-{
-   //  val profileViewModel: ProfileViewModel = hiltViewModel()
-  //  val  dataStoreViewModel: DataStoreViewModel = hiltViewModel()
-    val loginViewModel: LoginViewModel=hiltViewModel()
+) {
+    //  val profileViewModel: ProfileViewModel = hiltViewModel()
+    //  val  dataStoreViewModel: DataStoreViewModel = hiltViewModel()
+    val loginViewModel: LoginViewModel = hiltViewModel()
 
 
     Log.d("OTP_STEP", "refnumber is $refNumber ")
@@ -352,9 +453,6 @@ fun OtpValidationScreen1(
     var validationStatus = profileViewModel.status
     var errorTrigger by remember { mutableStateOf(0) }
     val uiState by profileViewModel.uiState.collectAsState()
-
-
-
 
 
     // Focus requesters for managing focus between fields
@@ -389,7 +487,7 @@ fun OtpValidationScreen1(
         Log.d("OTP_STEP", "refnumber is $refNumber ")
         if (refNumber == "SubProfile") {
             profileViewModel.initiateProfileCreation(
-                auth = "Bearer $USER_TOKEN",
+                //auth = "Bearer $USER_TOKEN",
                 name = name,
                 username = username,
                 avatarId = avatarId,
@@ -418,7 +516,6 @@ fun OtpValidationScreen1(
                     loginResponse.data?.let { response ->
 
 
-
                         val token = response.access_token
                         Log.d(NOBINO_LOG_TAG, "Token is $token")
                         Log.d(NOBINO_LOG_TAG, "Token is ${response.toString()} ")
@@ -438,7 +535,6 @@ fun OtpValidationScreen1(
                         dataStoreViewModel.saveUserTokenFlow(token)
                         // dataStoreViewModel.saveUserLoginStatus(true)
                         dataStoreViewModel.saveUserLoginStatusFlow(true)
-
 
 
                         //  dataStoreViewModel.saveUserProfileIdFlow(response.otp)
@@ -483,63 +579,60 @@ fun OtpValidationScreen1(
         // val state by profileViewModel.profileState.collectAsState()
 
 
-            //loginViewModel.setLoginTimer()
+        //loginViewModel.setLoginTimer()
+
+
+        /* profileViewModel.fetchUserProfile("")
 
 
 
 
+         profileViewModel.userProfile.collectLatest { response ->
 
-       /* profileViewModel.fetchUserProfile("")
-
-
-
-
-        profileViewModel.userProfile.collectLatest { response ->
-
-            when (response) {
-                is NetworkResult.Success -> {
-                    Log.d("valid2", "Status is Success")
-                    //  response.data?.profileId
-                    val profileId = response.data?.profileData?.activeProfile?.id
+             when (response) {
+                 is NetworkResult.Success -> {
+                     Log.d("valid2", "Status is Success")
+                     //  response.data?.profileId
+                     val profileId = response.data?.profileData?.activeProfile?.id
 
 
-                    Log.d("valid2", "Status is Success $profileId")
-                    profileId?.let {
-                       // dataStoreViewModel.saveUserProfileIdKey(profileId)
-                        dataStoreViewModel.saveUserProfileIdFlow(profileId)
-                    }
+                     Log.d("valid2", "Status is Success $profileId")
+                     profileId?.let {
+                        // dataStoreViewModel.saveUserProfileIdKey(profileId)
+                         dataStoreViewModel.saveUserProfileIdFlow(profileId)
+                     }
 
 
-                }
+                 }
 
-                is NetworkResult.Error -> {
+                 is NetworkResult.Error -> {
 
-                    Log.d("valid2", "Status is Network Error ${response.message}")
-                    Log.d("valid2", "Status is Network Error ${response.code}")
-                    isValid = false
-                    //  profileViewModel.status=ValidationStatus.Error
-                    //  errorTrigger++
-                    profileViewModel.triggerError()
-                    //   profileViewModel.setError()
-
-
-                    Toast.makeText(
-                        context,
-                        response.message ?: "Invalid OTP or refNumber",
-                        Toast.LENGTH_LONG
-                    ).show()
-
-                }
-
-                is NetworkResult.Loading -> {
-
-                    Log.d("valid2", "Status is Loading..")
-
-                }
-            }
+                     Log.d("valid2", "Status is Network Error ${response.message}")
+                     Log.d("valid2", "Status is Network Error ${response.code}")
+                     isValid = false
+                     //  profileViewModel.status=ValidationStatus.Error
+                     //  errorTrigger++
+                     profileViewModel.triggerError()
+                     //   profileViewModel.setError()
 
 
-        }*/
+                     Toast.makeText(
+                         context,
+                         response.message ?: "Invalid OTP or refNumber",
+                         Toast.LENGTH_LONG
+                     ).show()
+
+                 }
+
+                 is NetworkResult.Loading -> {
+
+                     Log.d("valid2", "Status is Loading..")
+
+                 }
+             }
+
+
+         }*/
 
 
     }
@@ -694,7 +787,10 @@ fun OtpValidationScreen1(
                         } else if (mode == "Activate") {
                             Log.d("OTP_STEP", "profile Active ")
                             profileViewModel.setOtpCode(DigitHelper.digitByLocateFaToEn(otp))
-                            profileViewModel.completeProfileActivation(profileViewModel.inputRefSates,profileId)
+                            profileViewModel.completeProfileActivation(
+                                profileViewModel.inputRefSates,
+                                profileId
+                            )
                             //dataStoreViewModel.saveUserProfileIdKey(profileId)
                             dataStoreViewModel.saveUserProfileIdFlow(profileId)
                         } else (mode == "SubProfile")
@@ -797,7 +893,7 @@ suspend fun updateUserData(
 
         val data = profile.data?.profileData?.activeProfile?.id
         Log.d("OTP_STEP", "profile id id is $data")
-       // dataStoreViewModel.saveUserProfileIdKey(data!!)
+        // dataStoreViewModel.saveUserProfileIdKey(data!!)
         dataStoreViewModel.saveUserProfileIdFlow(data!!)
 
 
@@ -807,44 +903,49 @@ suspend fun updateUserData(
 }
 
 
-
 @Composable
 private fun OtpInputField(
     value: String,
     onValueChange: (String) -> Unit,
-    focusRequester: FocusRequester
+    focusRequester: FocusRequester,
+    isOtpInValid: Boolean = false
+
 ) {
     // A simple, stateless text field for a single OTP digit.
     OutlinedTextField(
+        isError = isOtpInValid,
         value = value,
         onValueChange = onValueChange,
         modifier = Modifier
             .size(60.dp)
             .focusRequester(focusRequester),
-        textStyle = TextStyle(fontSize = 20.sp, textAlign = TextAlign.Center, color = Color.White),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = Color.White,
+            unfocusedContainerColor = MaterialTheme.colorScheme.OtpValidationBoxColor,
+            focusedContainerColor = MaterialTheme.colorScheme.OtpValidationBoxColor,
+
+
+            unfocusedTextColor = Color.White,
+
+            focusedBorderColor = Color.White,
+            errorTextColor = Color.Red,
+            errorBorderColor = Color.Red,
+            errorContainerColor = MaterialTheme.colorScheme.OtpValidationBoxColor
+
+
+        ),
+        textStyle = TextStyle(
+            fontFamily = nobino_vazir_fonts,
+            // fontWeight = FontWeight.Bold,
+            fontSize = 20.sp,
+
+
+            ),
+        // textStyle = MaterialTheme.typography.nobinoMedium,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         // ... other styling
     )
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 @SuppressLint("UnrememberedMutableState")
@@ -976,7 +1077,6 @@ private fun NobinoValidationText(
                     userPhone = userPhone
 
 
-
                 )
 
 
@@ -1033,19 +1133,14 @@ private fun NobinoValidationText(
                 profileViewModel.inputOtpState = DigitHelper.digitByLocateFaToEn(otp)
                 if (refNumber == "SubProfile") {
                     profileViewModel.setOtpCode(DigitHelper.digitByLocateFaToEn(otp))
-                   /* navController.navigate(Screen.Profile.route)
-                    {
-                        popUpTo(Screen.Profile.route) {
-                            inclusive = true
-                        }
+                    /* navController.navigate(Screen.Profile.route)
+                     {
+                         popUpTo(Screen.Profile.route) {
+                             inclusive = true
+                         }
 
 
-                    }*/
-
-
-
-
-
+                     }*/
 
 
                 }
@@ -1062,14 +1157,14 @@ private fun NobinoValidationText(
 
                     )
 
-                  /*  navController.navigate(Screen.Profile.route)
-                    {
+                    /*  navController.navigate(Screen.Profile.route)
+                      {
 
-                        popUpTo(Screen.Profile.route) {
-                            inclusive = true
-                        }
+                          popUpTo(Screen.Profile.route) {
+                              inclusive = true
+                          }
 
-                    }*/
+                      }*/
 
                 }
 
@@ -1133,14 +1228,12 @@ fun validateOtpCode(
         }
 
 
-
-
     } else if (mode == "Activation") {
         Log.d("profile", "profile Active ")
         Log.d("profile", "profile Active ${profileId}")
 
-        profileViewModel.completeProfileActivation(profileViewModel.inputRefSates,profileId)
-       // dataStoreViewModel.saveUserProfileIdKey(profileId)
+        profileViewModel.completeProfileActivation(profileViewModel.inputRefSates, profileId)
+        // dataStoreViewModel.saveUserProfileIdKey(profileId)
         dataStoreViewModel.saveUserProfileIdFlow(profileId)
         navController.navigate(Screen.Profile.route)
         {
@@ -1150,9 +1243,6 @@ fun validateOtpCode(
 
 
         }
-
-
-
 
 
     } else {

@@ -162,7 +162,9 @@ suspend fun getUserProfile(auth:String) :NetworkResult<UserInfo> {
 
 
 
-    suspend fun makeNewProfile(auth: String,profileRequest: NewUserProfileRequest ) :NetworkResult<ProfileResponse> =
+    suspend fun makeNewProfile(
+        //auth: String,
+        profileRequest: NewUserProfileRequest ) :NetworkResult<ProfileResponse> =
 
         safeApiCall {
 

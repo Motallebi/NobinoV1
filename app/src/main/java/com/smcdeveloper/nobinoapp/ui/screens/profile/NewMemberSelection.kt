@@ -1,20 +1,15 @@
 package com.smcdeveloper.nobinoapp.ui.screens.profile
 
 import android.annotation.SuppressLint
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.util.Base64
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.*
@@ -30,19 +25,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
-import coil3.ComponentRegistry
 import coil3.ImageLoader
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -50,17 +41,14 @@ import coil3.request.crossfade
 import coil3.svg.SvgDecoder
 import coil3.util.DebugLogger
 import coil3.util.Logger
-import com.smcdeveloper.nobinoapp.R
 import com.smcdeveloper.nobinoapp.data.model.avatar.Avatar
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.navigation.Screen
 import com.smcdeveloper.nobinoapp.ui.component.NobinoMainTitleHeader
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoSmall
-import com.smcdeveloper.nobinoapp.ui.theme.nobinoSmall_12
 import com.smcdeveloper.nobinoapp.util.AES
 import com.smcdeveloper.nobinoapp.viewmodel.ProfileAvatarViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.ProfileViewModel
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 
 
@@ -68,10 +56,15 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun ProfilePictureSelectionPage(
+    state: AvatarScreenState,
+    onAvatarClicked: (Int) -> Unit,
     navController: NavHostController,
-    viewModel: ProfileViewModel = hiltViewModel(),
-    name: String = "",
-    selectedAge: String = "",
+   // viewModel: ProfileViewModel = hiltViewModel(),
+      name: String = "",
+     selectedAge: String = "",
+ //   onAddProfileClicked: (name: String, age: String, avatarId: Int,userName:String) -> Unit
+     onConfirmClick: ()->Unit,
+     onBackPressed: () -> Unit
 
 
 
@@ -79,8 +72,8 @@ fun ProfilePictureSelectionPage(
 
 
 {
-   val profileAvatarViewModel: ProfileAvatarViewModel=hiltViewModel()
-    val state by profileAvatarViewModel.uiState.collectAsState()
+  // val profileAvatarViewModel: ProfileAvatarViewModel=hiltViewModel()
+  //  val state by profileAvatarViewModel.uiState.collectAsState()
 
 
     Log.d("ProfilePictureSelectionPage", "ProfilePictureSelectionPage: $name $selectedAge")
@@ -130,12 +123,15 @@ fun ProfilePictureSelectionPage(
 
        ShowContent(
            state= state,
-           onAvatarClicked = profileAvatarViewModel::activeAvatarClicked,
+           onAvatarClicked = onAvatarClicked,
 
-           viewModel = viewModel ,
+           //viewModel = viewModel ,
            navController = navController,
            name=name,
            selectedAge=selectedAge,
+           onConfirmClick = onConfirmClick,
+          // onBackPressed = onBackPressed,
+        //   onAddProfileClicked = onAddProfileClicked
 
 
        )
@@ -594,12 +590,16 @@ fun MakeNewUserProfile(viewModel: ProfileViewModel,navController: NavHostControl
 
 @Composable
 fun ShowContent(
-    state: UserAvatarUiState,
+    state: AvatarScreenState,
     onAvatarClicked:(Int)->Unit,
-    viewModel: ProfileViewModel,
+    onConfirmClick:()->Unit,
+   // onBackPressed:()->Unit,
+   // viewModel: ProfileViewModel,
     navController: NavHostController,
     name: String,
     selectedAge: String,
+
+   // onAddProfileClicked: (name:String, username:String, avatarId:Int, selectedAge:String) -> Unit
 
 )
 {
@@ -763,15 +763,19 @@ fun ShowContent(
 
                               onClick = {
                                   Log.d("subProfile","subProfile continue")
+                                  onConfirmClick()
 
-                                (
-                                      navController.navigate(
-                                          "${Screen.OtpValidation.route}/SubProfile/SubProfile?name=$name&username=avatar&avatarId=${state.avatarId}&selectedAge=$selectedAge")
-
-
+                                     // navController.navigate(
+                                       //   "${Screen.OtpValidation.route}/SubProfile/SubProfile?name=$name&username=avatar&avatarId=${state.avatarId}&selectedAge=$selectedAge")
 
 
-                                  )
+
+
+
+
+
+
+
 
 
                               },
