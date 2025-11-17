@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -33,6 +34,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.core.text.isDigitsOnly
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -48,8 +51,11 @@ import com.smcdeveloper.nobinoapp.ui.theme.font_bold
 import com.smcdeveloper.nobinoapp.ui.theme.font_standard
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoVazir_14
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoVazir_16
 import com.smcdeveloper.nobinoapp.ui.theme.nobino_fonts
 import com.smcdeveloper.nobinoapp.ui.theme.nobino_vazir_fonts
+import com.smcdeveloper.nobinoapp.ui.theme.roundedShape
 import com.smcdeveloper.nobinoapp.util.AppConfigManager
 import com.smcdeveloper.nobinoapp.util.Constants.NOBINO_LOG_TAG
 import com.smcdeveloper.nobinoapp.util.Constants.USER_TOKEN
@@ -262,14 +268,8 @@ fun OtpValidationScreen(
             )
             {
 
-                Text(
-                    text = "نوبینو",
-                    color = Color.White,
-                    fontSize = 40.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(bottom = 32.dp)
-                )
-                Image(painterResource(R.drawable.nobino_logo), "")
+
+                Image(painterResource(R.drawable.nobino_logo_title_large), "")
 
 
             }
@@ -278,16 +278,30 @@ fun OtpValidationScreen(
 
 
             // Title
-            Text(
-                text = "کد تایید",
-                color = Color.White,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(bottom = 16.dp)
-            )
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center
+                modifier = Modifier.fillMaxWidth()
+                    .padding(end = 16.dp),
+                horizontalArrangement = Arrangement.End
+
+
+
+
+            )
+            {
+                Text(
+                    text = "کد تایید",
+                    color = Color.White,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(bottom = 16.dp)
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .padding(end = 16.dp)
+                ,
+                horizontalArrangement = Arrangement.End
 
             )
             {
@@ -355,25 +369,53 @@ fun OtpValidationScreen(
 
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
+                shape = MaterialTheme.roundedShape.medium
 
                 )
 
 
             {
-                Text("تایید کد", color = Color.White)
+                Text(
+                    "تایید کد",
+                    color = Color.White,
+                    style = MaterialTheme.typography.nobinoVazir_14,
+                    modifier = Modifier.padding(16.dp)
+
+
+
+                )
             }
 
 
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Resend OTP Button
+            Text(
+                style = MaterialTheme.typography.nobinoVazir_14,
+                text = "ویرایش شماره همراه", color = Color.Red,
+                textDecoration = TextDecoration.Underline
+
+                ,
+
+                modifier = Modifier.clickable {
+
+
+                   onEditPhoneNumberClick()
+
+
+                }
+
+
+            )
+
+
+          /*  // Resend OTP Button
             Button(
                 onClick = { },
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(text = "دریافت کد از طریق پیامک", color = Color.White)
-            }
+            }*/
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -391,18 +433,7 @@ fun OtpValidationScreen(
 
             // modifier = Modifier.padding(top = 16.dp)
 
-            Text(
-                text = "ویرایش شماره همراه", color = Color.Red,
-                modifier = Modifier.clickable {
 
-
-                    //  navController.navigate(Screen.SignUp.route)
-
-
-                }
-
-
-            )
 
 
         }

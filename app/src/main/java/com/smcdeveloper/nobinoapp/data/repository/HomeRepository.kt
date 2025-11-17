@@ -5,6 +5,7 @@ import com.smcdeveloper.nobinoapp.data.model.Category
 import com.smcdeveloper.nobinoapp.data.model.prducts.Delimiter
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieCat
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
+import com.smcdeveloper.nobinoapp.data.model.prducts.ProductModel
 import com.smcdeveloper.nobinoapp.data.model.prducts.SpecialBanner
 import com.smcdeveloper.nobinoapp.data.model.search.Countries
 import com.smcdeveloper.nobinoapp.data.model.sliders.Slider
@@ -206,7 +207,7 @@ class HomeRepository @Inject constructor(private val api:HomeApiInterface):BaseA
 
         }
 
-    suspend fun getMovieDetails(id: Int): NetworkResult<MovieResult> =
+    suspend fun getMovieDetails(id: Int): NetworkResult<ProductModel> =
         safeApiCall {
             api.fetchMovieDetails(id)
         }
