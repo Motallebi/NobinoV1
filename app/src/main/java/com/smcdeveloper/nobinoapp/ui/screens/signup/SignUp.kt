@@ -45,9 +45,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
@@ -64,6 +67,10 @@ import com.smcdeveloper.nobinoapp.ui.screens.profile.RegisterUiState
 import com.smcdeveloper.nobinoapp.ui.theme.disabledButtonColor
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoSmall
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoSmall_12
+import com.smcdeveloper.nobinoapp.ui.theme.nobino_vazir_fonts
+import com.smcdeveloper.nobinoapp.ui.theme.productDescription
 import com.smcdeveloper.nobinoapp.ui.theme.roundedShape
 import com.smcdeveloper.nobinoapp.util.Constants.NOBINO_LOG_TAG
 import com.smcdeveloper.nobinoapp.util.DigitHelper
@@ -90,7 +97,8 @@ fun RegisterScreen(
     Column(
         modifier = Modifier.fillMaxSize(),
         //  .background(Color.Green),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     )
     {
 
@@ -113,7 +121,8 @@ fun RegisterScreen(
             Column(
                 modifier = Modifier.fillMaxSize(),
                 //  .background(Color.Green),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             )
 
             {
@@ -198,11 +207,18 @@ fun RegisterScreen(
 
 
                 Text(
-                    text = "کاربر گرامی شما می‌توانید پس از تکمیل ثبت‌نام، از سایر محصولات شرکت ارمغان راه طلایی نیز بدون نیاز به ثبت‌نام مجدد، استفاده نمایید.",
-                    color = Color.White,
-                    fontSize = 12.sp,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(16.dp)
+                    text = "کاربر گرامی شما می‌توانید پس از تکمیل ثبت‌نام، از سایر " +
+                            "محصولات شرکت ارمغان راه طلایی نیز بدون نیاز به ثبت‌نام مجدد،" +
+                            " استفاده نمایید.",
+                    color =   MaterialTheme.colorScheme.productDescription,
+                    fontSize = 14.sp,
+                  //  textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(16.dp),
+                    style = TextStyle(
+                       lineBreak = LineBreak.Simple // This strategy is good for most cases.
+                    ),
+                    fontFamily = nobino_vazir_fonts,
+
                 )
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -228,7 +244,11 @@ fun RegisterScreen(
 
                     )
 
-                    Agreement()
+                    Row(modifier = Modifier.fillMaxWidth()
+
+                    ){
+                        Agreement()
+                    }
 
 
                 }
@@ -253,6 +273,35 @@ fun RegisterScreen(
 
     }
 
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(200.dp)
+            .padding(top = 100.dp)
+
+        ,
+
+        // .background(Color.Green)
+
+
+        contentAlignment = Alignment.Center
+
+
+    )
+
+
+    {
+
+        Image(
+            painter = painterResource(id = R.drawable.nobino_logo_title_large), // Replace with your logo resource
+            contentDescription = null,
+            // tint = Color.Red,
+            // modifier = Modifier.size(64.dp)
+        )
+
+
+    }
 
 
 
@@ -383,7 +432,12 @@ fun LoginScreen(
         {
 
             Row(
-                modifier = Modifier.padding(bottom = 8.dp, start = 16.dp)
+                modifier = Modifier.padding(
+                    top = 16.dp,
+                    bottom = 8.dp,
+                    start = 16.dp
+
+                )
 
 
             )
@@ -428,7 +482,7 @@ fun LoginScreen(
 
         Text(
             text = "کاربر گرامی شما می‌توانید پس از تکمیل ثبت‌نام، از سایر محصولات شرکت ارمغان راه طلایی نیز بدون نیاز به ثبت‌نام مجدد، استفاده نمایید.",
-            color = Color.White,
+            color =  MaterialTheme.colorScheme.productDescription,
             fontSize = 12.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(16.dp)
@@ -456,9 +510,14 @@ fun LoginScreen(
 
             )*/
 
-              Agreement()
 
 
+
+        }
+        Row(modifier = Modifier.fillMaxWidth()
+            .background(Color.Gray)
+        ){
+            Agreement()
         }
 
     }
@@ -521,8 +580,8 @@ fun Agreement()
     }
 
     Text(text = annotatedString,
-        color = Color.Gray,
-        style = MaterialTheme.typography.nobinoMedium
+        color = MaterialTheme.colorScheme.productDescription,
+        style = MaterialTheme.typography.nobinoSmall
 
 
 

@@ -5,6 +5,7 @@ import com.smcdeveloper.nobinoapp.data.model.prducts.KidsBanner
 import com.smcdeveloper.nobinoapp.data.model.prducts.KidsBannerPics
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieCat
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
+import com.smcdeveloper.nobinoapp.data.model.prducts.ProductModel
 import com.smcdeveloper.nobinoapp.data.model.prducts.SpecialBanner
 
 import com.smcdeveloper.nobinoapp.data.model.search.Countries
@@ -117,10 +118,10 @@ interface HomeApiInterface {
 
 
 
-    @GET("movies/{id}")
+    @GET("api/products/{id}")
     suspend fun fetchMovieDetails(
         @Path("id") id: Int
-    ): Response<MovieResult>
+    ): Response<ProductModel>
 
     @GET("api/settings/mainPage/queries/{id}")
     suspend fun fetchMovieTags(

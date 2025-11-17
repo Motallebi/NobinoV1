@@ -18,6 +18,7 @@ import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.data.repository.HomeRepository
 import com.smcdeveloper.nobinoapp.data.source.ProductBySpecialCategoryDataSource
 import com.smcdeveloper.nobinoapp.navigation.Screen
+import com.smcdeveloper.nobinoapp.ui.screens.home.HomeScreenState
 import com.smcdeveloper.nobinoapp.util.Constants.NOBINO_LOG_TAG
 import com.smcdeveloper.nobinoapp.util.Constants.NOBINO_LOG_TAG1
 import com.smcdeveloper.nobinoapp.util.MovieDisplayData
@@ -43,6 +44,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -196,6 +198,11 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
         MutableStateFlow<PagingData<MovieResult.DataMovie.Item>>(PagingData.empty())
     val moviesFlow1: StateFlow<PagingData<MovieResult.DataMovie.Item>> = _moviesFlow1.asStateFlow()
     private var hasFetchedData = false
+
+
+    private val _homeScreenState = MutableStateFlow<HomeScreenState>(HomeScreenState("",1))
+    val homeScreenState: StateFlow<HomeScreenState> get() = _homeScreenState.asStateFlow()
+
 
 
 
@@ -370,11 +377,97 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
         viewModelScope.launch {
             _movieDetails.value = NetworkResult.Loading()
             val result = repository.getMovieDetails(id)
-            _movieDetails.value = result
+           // _movieDetails.value = result
         }
 
 
     }
+
+    fun getProductCategoryById(link: String) {
+        Log.d("MovieScreenHome","success click")
+        // --- STEP 1: EXTRACT THE ID FROM THE URL ---
+        // This is the simplest and most reliable way to get the number at the end.
+        val extractedId = link.substringAfterLast('/').toIntOrNull()
+        Log.d("MovieScreenHome","success click ${extractedId}")
+
+        // If the ID could not be extracted (e.g., the URL is malformed), do nothing.
+        if (extractedId == null) {
+            // Optionally, you can update the state with an error here.
+            _homeScreenState.update { it.copy(error = "Invalid link format: $link") }
+            return
+        }
+
+
+
+
+        viewModelScope.launch {
+            val result = repository.getMovieDetails(extractedId)
+
+            if (result is NetworkResult.Success) {
+                Log.d("MovieScreenHome","success click")
+                Log.d("MovieScreenHome","success ${result.data?.data.toString()}")
+
+
+                val productCategory = result.data?.data?.category.toString()
+                val productId= result.data?.data?.id
+
+
+
+                _homeScreenState.update { state ->
+                    Log.d("MovieScreenHome","category is $productCategory ")
+                    state.copy(productCategory = productCategory.toString(), productId =productId!! )
+
+
+                }
+
+
+            } else if (result is NetworkResult.Error) {
+
+
+                _homeScreenState.update { state ->
+
+                    state.copy(error = result.message.toString())
+                }
+
+            }
+
+
+        }
+
+    }
+
+
+
+
+ fun onNavigationHandled(){
+
+     _homeScreenState.update {
+         it.copy(productId = 0, productCategory = "")
+     }
+
+
+
+ }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
     fun getSlider() {

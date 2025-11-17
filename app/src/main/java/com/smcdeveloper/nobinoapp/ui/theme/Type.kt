@@ -223,6 +223,55 @@ val Typography.nobinosemiSmall: TextStyle
 
 
 
+
+val Typography.nobinoVazir_20 : TextStyle
+    @Composable
+    get() = TextStyle(
+        fontFamily = nobino_vazir_fonts,
+        fontWeight = FontWeight.Bold,
+        fontSize =20.sp,
+        color = Color.White
+    )
+
+
+
+val Typography.nobinoVazir_16 : TextStyle
+    @Composable
+    get() = TextStyle(
+        fontFamily = nobino_vazir_fonts,
+        fontWeight = FontWeight.Bold,
+        fontSize =16.sp,
+        color = Color.White
+    )
+
+
+
+
+
+val Typography.nobinoVazir_14 : TextStyle
+    @Composable
+    get() = TextStyle(
+        fontFamily = nobino_vazir_fonts,
+        fontWeight = FontWeight.Bold,
+        fontSize =16.sp,
+        color = Color.White
+    )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // Set of Material typography styles to start with
 val AppTypography = Typography(
         bodyLarge = TextStyle(

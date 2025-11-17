@@ -27,18 +27,34 @@ import com.smcdeveloper.nobinoapp.util.NetworkConnectivityObserver
 import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
 
 @Composable
-fun HomeScreen(navController: NavHostController,dataStoreViewModel: DataStoreViewModel)
+fun HomeScreen(
+    navController: NavHostController,
+    dataStoreViewModel: DataStoreViewModel,
+    homeViewModel: HomeViewModel = hiltViewModel()
+)
+
 
 {
-    Home(navController=navController,dataStoreViewModel = dataStoreViewModel)
+
+
+    Home(
+        navController=navController,
+        dataStoreViewModel = dataStoreViewModel,
+        viewModel = homeViewModel,
+
+        onItemClick = homeViewModel::getProductCategoryById
+
+    )
 
 }
 
 @Composable
 fun Home(
     navController: NavHostController,
-    viewModel: HomeViewModel = hiltViewModel(),
-    dataStoreViewModel: DataStoreViewModel
+    viewModel: HomeViewModel,
+    dataStoreViewModel: DataStoreViewModel,
+    onItemClick: (String) -> Unit
+
 
 )
 
@@ -54,13 +70,9 @@ fun Home(
 
 
 
-    LaunchedEffect(Unit) {
 
 
 
-
-
-    }
 
 
 
@@ -202,7 +214,14 @@ fun Home(
 
 
    // GetSlider()
-    MovieScreenHome( viewModel,navController,preferredOrder)
+    MovieScreenHome(
+        viewModel,
+        navController,
+        preferredOrder,
+         onBannerItemClick =  onItemClick
+
+
+    )
 
 
 

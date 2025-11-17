@@ -4,6 +4,7 @@ package com.smcdeveloper.nobinoapp.ui.screens.product
 
 import android.util.Log
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,8 +33,10 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
+import com.smcdeveloper.nobinoapp.navigation.Screen
 import com.smcdeveloper.nobinoapp.ui.component.NobinoSpecialRow
 import com.smcdeveloper.nobinoapp.ui.screens.home.CustomSlider
+import com.smcdeveloper.nobinoapp.ui.screens.home.HomeBannerSlider
 import com.smcdeveloper.nobinoapp.ui.screens.home.NobinoSectionSlider3
 import com.smcdeveloper.nobinoapp.ui.screens.home.ShowError
 import com.smcdeveloper.nobinoapp.ui.screens.home.ShowLoading
@@ -45,9 +48,19 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterialApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, tags:List<Int>) {
+fun MovieScreenHome(
+    viewModel: HomeViewModel,
+    navController: NavHostController,
+    tags:List<Int>,
+    onBannerItemClick: (link: String) -> Unit
+
+
+
+)
+{
     val sliderState by viewModel.slider2.collectAsState()
     val movieDataState by viewModel.movieDisplayData2.collectAsState()
+    val homeScreenState by viewModel.homeScreenState.collectAsState()
 
     val productState by viewModel.product.collectAsState()
     val relatedProductsState by viewModel.relatedProducts.collectAsState()
@@ -69,6 +82,7 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
 
 
 
+Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.productCategory}")
 
 
 
@@ -97,6 +111,60 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
 
         viewModel.resetBackground()
     }
+
+    LaunchedEffect(homeScreenState) {
+        if (homeScreenState.productId != 0 && homeScreenState.productCategory.isNotBlank()) {
+
+
+
+            if (homeScreenState.productCategory != "SERIES") {
+                Log.d("MovieScreenHome", "navigation: ${homeScreenState.productCategory}")
+
+
+
+                navController.navigate(
+                    Screen.ProductDetails.withArgs(
+                        homeScreenState.productId
+
+
+                    )
+                )
+
+
+            } else  {
+
+
+                navController.navigate(
+                    Screen.SeriesDetailScreen.withArgs(
+                        homeScreenState.productId
+                    )
+
+                )
+
+
+            }
+
+
+        }
+
+        viewModel.onNavigationHandled()
+
+
+
+
+
+
+
+
+
+
+
+
+    }
+
+
+
+
 
 
     // GetSlider()
@@ -230,6 +298,7 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
 
                      val sliderData = (sliderState as NetworkResult.Success).data?.sliderData
                       val productData = (bannerData as NetworkResult.Success).data?.data
+                      val bannerData = (bannerData as NetworkResult.Success).data?.data
                       Log.d("ProductViewModel", "MovieScreenHome: $productData")
 
 
@@ -289,11 +358,30 @@ fun MovieScreenHome(viewModel: HomeViewModel, navController: NavHostController, 
                           if (productState != null) {
 
                               // AnimatedImageSlider(sliderData)
-                              CustomSlider(
-                                  modifier = Modifier,
-                                  sliderList = sliderData,
+                              HomeBannerSlider (
+                                  modifier = Modifier.clickable{
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                  }
+
+                                  ,
+                                  sliderList = bannerData,
                                  navController = navController,
-                                  isClickble = true
+                                 // isClickble = true,
+                                onItemClick = onBannerItemClick
+
+
                               )
 
 
