@@ -276,7 +276,7 @@ val Typography.nobinoVazir_14 : TextStyle
     get() = TextStyle(
         fontFamily = nobino_vazir_fonts,
         fontWeight = FontWeight.Bold,
-        fontSize =16.sp,
+        fontSize =14.sp,
         color = Color.White
     )
 

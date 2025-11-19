@@ -98,6 +98,7 @@ import com.smcdeveloper.nobinoapp.ui.theme.font_bold
 import com.smcdeveloper.nobinoapp.ui.theme.iconColor
 import com.smcdeveloper.nobinoapp.ui.theme.imdbRating
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge_Kids
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMediumLight
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMediumLightWithColor
@@ -2316,7 +2317,11 @@ fun NobinoSpecialRowBySectionForKids(
     {
 
         Text(
-            title, color = Color.Black
+            title,
+            style = MaterialTheme.typography.nobinoVazir_16,
+            color = Color.Black
+
+
 
 
         )
@@ -2331,7 +2336,10 @@ fun NobinoSpecialRowBySectionForKids(
 
 
             Text(
-                stringResource(R.string.Show_More), color = Color.DarkGray.copy(alpha = 0.4f),
+                stringResource(R.string.Show_More),
+                style = MaterialTheme.typography.nobinoVazir_10,
+
+                color = MaterialTheme.colorScheme.productDescription,
 
                 modifier = Modifier.clickable {
                     Log.d("category", "Nobino Button Category is${category}")
@@ -2367,7 +2375,10 @@ fun NobinoSpecialRowBySectionForKids(
             )
 
             Icon(
-                painterResource(R.drawable.arrow_left), "", tint = Color.White
+                painterResource(R.drawable.left),
+                "",
+                tint = MaterialTheme.colorScheme.productDescription,
+                modifier = Modifier.size(32.dp)
 
 
             )

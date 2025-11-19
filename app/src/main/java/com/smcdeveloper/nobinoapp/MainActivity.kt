@@ -81,7 +81,7 @@ class MainActivity : ComponentActivity() {
 
         enableEdgeToEdge()
         setContent {
-            Log.d("theme", "dark theme" +isSystemInDarkTheme())
+            Log.d("theme", "dark theme" + isSystemInDarkTheme())
             navController = rememberNavController()
 
 
@@ -111,8 +111,8 @@ class MainActivity : ComponentActivity() {
                 val status by connectivityObserver.observe().collectAsState(
                     initial = ConnectivityObserver.Status.Available
                 )
-             //   val loginViewModel:LoginViewModel= hiltViewModel()
-               // val dataStoreViewModel: DataStoreViewModel = hiltViewModel()
+                //   val loginViewModel:LoginViewModel= hiltViewModel()
+                // val dataStoreViewModel: DataStoreViewModel = hiltViewModel()
 
                 var showInternetDialoge by remember { mutableStateOf(false) }
                 var selectedTopTab by remember { mutableStateOf("نوبینو") }
@@ -122,38 +122,38 @@ class MainActivity : ComponentActivity() {
                 // A single function to handle all navigation from the TopAppBar
                 val topBarNavigate: (String) -> Unit = { tabName ->
                     selectedTopTab = tabName
-                    var currentRoute:String?=null
+                    var currentRoute: String? = null
 
                     when (tabName) {
 
                         "نوبینو" -> {
-                            currentRoute=   Screen.Home.route
+                            currentRoute = Screen.Home.route
                             selectedTopTab = "فیلم"
                         }
 
 
                         "فیلم" -> {
-                         currentRoute=   Screen.Movies.route
+                            currentRoute = Screen.Movies.route
                             selectedTopTab = "فیلم"
                         }
 
                         "سریال" -> {
-                          currentRoute=  Screen.Series.route
+                            currentRoute = Screen.Series.route
                             selectedTopTab = "سریال"
                         }
 
                         "آموزش" -> {
-                          currentRoute=  Screen.Training.route
+                            currentRoute = Screen.Training.route
                             selectedTopTab = "آموزش"
                         }
 
                         "کودک" -> {
-                          currentRoute=  Screen.Kids.route
+                            currentRoute = Screen.Kids.route
                             selectedTopTab = "کودک"
                         }
 
                         else -> {
-                         currentRoute=   Screen.Home.route
+                            currentRoute = Screen.Home.route
                         }
 
                     }
@@ -174,15 +174,9 @@ class MainActivity : ComponentActivity() {
                 // 4. Decide which color to use based on the current route.
 
 
-
                 // CompositionLocalProvider(LocalLayoutDirection provides direction)
-                val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
-
-
-
-
-
-
+                val currentRoute =
+                    navController.currentBackStackEntryAsState().value?.destination?.route
 
 
                 val appBarColor = when (currentRoute) {
@@ -206,23 +200,19 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl)
 
 
-
-
-
-
                 {
 
                     Scaffold(
 
 
-                       // contentColor = Color.Red,
-                       // containerColor = Color.Green,
+                        // contentColor = Color.Red,
+                        // containerColor = Color.Green,
 
 
-                        contentWindowInsets =  WindowInsets(0.dp,0.dp,0.dp,0.dp),
+                        contentWindowInsets = WindowInsets(0.dp, 0.dp, 0.dp, 0.dp),
                         //modifier = Modifier.background(Color.Red),
 
-                      //  Modifier.consumeWindowInsets(WindowInsets.statusBars),
+                        //  Modifier.consumeWindowInsets(WindowInsets.statusBars),
 
 
                         bottomBar = {
@@ -230,36 +220,27 @@ class MainActivity : ComponentActivity() {
                                 isKidsPage = isKidsPage,
                                 navController = navController,
                                 onItemClick = {
-                               if (it.route== Screen.Home.route)
-                               selectedTopTab="نوبینو"
+                                    if (it.route == Screen.Home.route)
+                                        selectedTopTab = "نوبینو"
 
 
 
-                                navController.navigate(it.route)
+                                    navController.navigate(it.route)
 
 
+                                    {
+                                        launchSingleTop = true
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = true
+                                        }
 
-                                {
-                                    launchSingleTop = true
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
+                                        restoreState = true
+
+
                                     }
-
-                                    restoreState = true
-
 
 
                                 }
-
-
-
-
-
-
-
-
-
-                            }
 
                             )
 
@@ -270,233 +251,179 @@ class MainActivity : ComponentActivity() {
                         topBar = {
 
 
+                            Log.d("topbar", currentRoute.toString())
+                            if (
+
+                                !(currentRoute.toString().startsWith("Product_Detail_Screen") ||
+                                        currentRoute.toString().startsWith("SeriesDetail_Screen") ||
+                                        currentRoute.toString().startsWith("SignUp_screen")
+                                        || currentRoute.toString().startsWith("favorite")
+                                        || currentRoute.toString().startsWith("VideoPlayer_Screen")
+                                        || currentRoute.toString().startsWith("Demo_Screen")
+                                        || currentRoute.toString().startsWith("splash_screen")
 
 
-
-
-
-
-
-                            Log.d("topbar",currentRoute.toString())
-                            if(
-
-                               ! ( currentRoute.toString().startsWith("Product_Detail_Screen") ||
-                                currentRoute.toString().startsWith("SeriesDetail_Screen") ||
-                                       currentRoute.toString().startsWith("SignUp_screen")
-                                       || currentRoute.toString().startsWith("favorite")
-                                       || currentRoute.toString().startsWith("VideoPlayer_Screen")
-                                       || currentRoute.toString().startsWith("Demo_Screen")
-                                       || currentRoute.toString().startsWith("splash_screen")
-
-
-
-
-
-
-                                       )
-
-
+                                        )
 
 
                             )
 
 
+                                NobinoTop1(
+                                    navController,
+                                    topAppbarContentColor = appBarColor,
+                                    onTabSelected = topBarNavigate,
+                                    selectedTab = selectedTopTab, isKidsPage = isKidsPage
 
 
-
-
-
-
-
-                               NobinoTop1(
-                                   navController,
-                                   topAppbarContentColor = appBarColor,
-                                   onTabSelected = topBarNavigate,
-                                   selectedTab = selectedTopTab
-                                   ,isKidsPage=isKidsPage
-
-
-
-
-
-
-
-
-
-
-
-                               )
-
+                                )
 
 
                         },
 
 
+                        content = { it ->
 
-                       content =  {it->
 
+                            when (status) {
+                                ConnectivityObserver.Status.Available -> {
+                                    showInternetDialoge = false
+                                    Log.d(
+                                        "connect",
+                                        "Connection Status: ${ConnectivityObserver.Status.Available}"
+                                    )
 
-                           when(status)
-                           {
-                               ConnectivityObserver.Status.Available->{
-                                   showInternetDialoge=false
-                                   Log.d("connect","Connection Status: ${ConnectivityObserver.Status.Available}")
 
+                                }
 
-                               }
-                               ConnectivityObserver.Status.Unavailable->{
-                                   Log.d("connect","Connection Status: ${ConnectivityObserver.Status.Unavailable}")
+                                ConnectivityObserver.Status.Unavailable -> {
+                                    Log.d(
+                                        "connect",
+                                        "Connection Status: ${ConnectivityObserver.Status.Unavailable}"
+                                    )
 
-                                   Box(modifier = Modifier.fillMaxSize()
-                                       .background(Color.Red),
-                                       contentAlignment = Alignment.Center
-                                   )
-                                   {
-                                       Text("No Internet Connection.... ",
-                                           style = MaterialTheme.typography.nobinoLarge
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .background(Color.Red),
+                                        contentAlignment = Alignment.Center
+                                    )
+                                    {
+                                        Text(
+                                            "No Internet Connection.... ",
+                                            style = MaterialTheme.typography.nobinoLarge
 
 
-                                           )
+                                        )
 
 
+                                    }
 
-                                   }
 
+                                }
 
 
+                                else -> {
+                                    showInternetDialoge = true
 
-                               }
 
+                                    AlertDialog(
+                                        containerColor = Color.White,
+                                        onDismissRequest = { showInternetDialoge = false },
+                                        title = { Text("No InterNet") },
+                                        text = { Text("Are you sure you want to exit?") },
+                                        confirmButton = {
+                                            TextButton(
+                                                onClick = {
+                                                    showInternetDialoge = false
+                                                    // Exit the app by finishing the activity
+                                                    this.finish()
+                                                }
+                                            ) {
+                                                Text("Exit")
+                                            }
+                                        },
+                                        dismissButton = {
+                                            TextButton(onClick = { showInternetDialoge = false }) {
 
+                                                Text("Cancel")
+                                                Log.d(
+                                                    "connect",
+                                                    "dialog Status: $showInternetDialoge"
+                                                )
 
+                                            }
+                                        }
+                                    )
 
 
 
-                               else -> {
-                                   showInternetDialoge=true
 
 
-                                       AlertDialog(
-                                           containerColor =Color.White,
-                                           onDismissRequest = { showInternetDialoge = false },
-                                           title = { Text("No InterNet") },
-                                           text = { Text("Are you sure you want to exit?") },
-                                           confirmButton = {
-                                               TextButton(
-                                                   onClick = {
-                                                       showInternetDialoge = false
-                                                       // Exit the app by finishing the activity
-                                                      this.finish()
-                                                   }
-                                               ) {
-                                                   Text("Exit")
-                                               }
-                                           },
-                                           dismissButton = {
-                                               TextButton(onClick ={showInternetDialoge=false}) {
 
-                                                   Text("Cancel")
-                                                   Log.d("connect","dialog Status: $showInternetDialoge")
 
-                                               }
-                                           }
-                                       )
 
 
 
 
 
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .background(Color.Red),
+                                        contentAlignment = Alignment.Center
+                                    )
+                                    {
+                                        Text(
+                                            "No Internet Connection.... ",
+                                            style = MaterialTheme.typography.nobinoLarge
 
 
+                                        )
 
 
+                                    }
 
 
+                                }
+                            }
 
-                                   Box(modifier = Modifier.fillMaxSize()
-                                       .background(Color.Red),
-                                       contentAlignment = Alignment.Center
-                                   )
-                                   {
-                                       Text("No Internet Connection.... ",
-                                           style = MaterialTheme.typography.nobinoLarge
 
 
-                                       )
 
 
 
-                                   }
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
 
+                                    .padding(it)
+                                //.windowInsetsPadding(WindowInsets.statusBars)
+                                // .consumeWindowInsets(it)
 
+                                // .background(Color.Green)
 
-                               }
-                           }
+                            )
 
 
+                            {
+                                SetupNavGraph(
+                                    navController, context
+                                )
 
 
+                                //  ShowContent1()
+                                // ShowLAzy(navController)
+                                //ShowItems(navController)
 
 
-                           Box( modifier = Modifier
-                               .fillMaxSize()
+                            }
 
-                               .padding(it)
-                               //.windowInsetsPadding(WindowInsets.statusBars)
-                              // .consumeWindowInsets(it)
 
-                              // .background(Color.Green)
-
-                           )
-
-
-
-                               {
-                                   SetupNavGraph(
-                                       navController,context )
-
-
-
-
-
-
-
-
-                                   //  ShowContent1()
-                                    // ShowLAzy(navController)
-                               //ShowItems(navController)
-
-
-                               }
-
-
-
-                           }
-
-
-
-
-
-
-
-
-
-
-
-
+                        }
 
 
                     )
-
-
-
-
-
-
-
-
-
-
 
 
                 }
@@ -507,139 +434,75 @@ class MainActivity : ComponentActivity() {
     }
 
 
-
-
-
-
 }
 
 
 @Composable
-fun ShowItems(navController:NavHostController)
-{
+fun ShowItems(navController: NavHostController) {
     Column(
 
-       /* modifier = Modifier.verticalScroll(rememberScrollState())
-            .fillMaxSize()*/
+        /* modifier = Modifier.verticalScroll(rememberScrollState())
+             .fillMaxSize()*/
 
 
     ) {
-      //  SetupNavGraph(navController = navController, loginViewModel = )
+        //  SetupNavGraph(navController = navController, loginViewModel = )
 
     }
 
 }
 
 
-
-
-
-
 @Composable
-fun ShowLAzy(navController:NavHostController)
-{
+fun ShowLAzy(navController: NavHostController) {
 
 
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Gray)
+        // .padding(bottom = 60.dp)
+    )
+
+    {
 
 
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Gray)
-            // .padding(bottom = 60.dp)
-        )
-
-        {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            item {
-               // SetupNavGraph(navController = navController)
-
-
-
-            }
-
-
-
-
+        item {
+            // SetupNavGraph(navController = navController)
 
 
         }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
     }
-
-
-
-
-
-
-
-@Composable
-fun ShowContent(paddingValues: PaddingValues)
-
-{
-    Text("this test function!!",
-        modifier = Modifier
-            .background(Color.Red)
-            .padding(paddingValues)
-
-
-
-
-
-        )
 
 
 }
 
 
+@Composable
+fun ShowContent(paddingValues: PaddingValues) {
+    Text(
+        "this test function!!",
+        modifier = Modifier
+            .background(Color.Red)
+            .padding(paddingValues)
+
+
+    )
+
+
+}
+
 
 @Composable
-fun ShowContent1()
-
-{
-    Text("this test function!!",
+fun ShowContent1() {
+    Text(
+        "this test function!!",
         modifier = Modifier
             .fillMaxWidth()
             .background(Color.Red)
-           // .padding(15.dp)
-
-
-
+        // .padding(15.dp)
 
 
     )
