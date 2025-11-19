@@ -29,9 +29,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
+import com.smcdeveloper.nobinoapp.data.model.specialSerriesBanner
+import com.smcdeveloper.nobinoapp.data.model.specialSerriesProduct
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.navigation.Screen
 import com.smcdeveloper.nobinoapp.ui.component.NobinoSpecialRow
@@ -463,14 +466,49 @@ Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.pro
 
 
                               val size = relatedProducts.size
+                             val lastTwoProducts= relatedProducts.takeLast(2)
+                              val specialProductImages :List<String> = lastTwoProducts.map {product->
+                                  product?.images?.firstOrNull{it?.imageType == "POSTER"}
+                                      ?.src ?: ""
 
-                              val images = listOf(
-                                  productState.data?.bannerData?.get(0)?.imagePath.toString(),
 
-                                  relatedProducts.get(size - 1)?.images?.get(0)?.src.toString(),
-                                  relatedProducts.get(size - 2)?.images?.get(0)?.src.toString(),
+
+                              }
+                              // 3. Safely get the product IDs and image paths for your `specialSerriesProduct` list.
+                              val product1 = lastTwoProducts.getOrNull(0)
+                              val product2 = lastTwoProducts.getOrNull(1)
+                              val imagePath1 = specialProductImages.getOrNull(0) ?: ""
+                              val imagePath2 = specialProductImages.getOrNull(1) ?: ""
+
+
+                             val imagepath: String =  relatedProducts.get(size-1)?.images?.filter {
+                                  it?.imageType == "POSTER"
+                              }?.map {
+                                  it?.src.toString()
+                              }.toString()
+
+                              val specialproducs = listOf(
+                                  specialSerriesProduct(
+                                      productImagesPath =imagePath1   ,
+                                      productId = product1?.id.toString()
+
+                                  ),
+                                  specialSerriesProduct(
+                                      productImagesPath =   imagePath2,
+                                      productId = product2?.id.toString()
 
                                   )
+                              )
+
+
+                                val specialBanner = productState.data?.bannerData?.get(0)?.imagePath.toString()
+
+
+
+
+
+
+
 
 
 
@@ -550,8 +588,37 @@ Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.pro
 
 
 
+                              val banner = specialSerriesBanner(
+                                  products = specialproducs,
+                                  mainBannerImagePath = specialBanner,
+                                  numberOfImages = size)
 
-                              item { SpecialRow(images.toList()) }
+
+
+
+
+
+
+
+
+
+
+
+                              item { SpecialRow(banner) {productId->
+
+                                  navController.navigate(
+                                      Screen.ProductDetails.withArgs(
+                                          productId.toString()
+                                      )
+                                  )
+
+
+                              }
+
+
+
+
+                              }
 
 
                           }

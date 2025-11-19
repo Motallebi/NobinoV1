@@ -53,9 +53,11 @@ import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
 import com.smcdeveloper.nobinoapp.data.model.sliders.Slider
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.ui.component.NobinoSpecialRowBySection2
+import com.smcdeveloper.nobinoapp.ui.component.NobinoSpecialRowBySection3
 import com.smcdeveloper.nobinoapp.ui.screens.home.CustomSlider
 import com.smcdeveloper.nobinoapp.ui.screens.home.NobinoSectionSlider3
 import com.smcdeveloper.nobinoapp.ui.screens.home.SliderByMoveTag
+import com.smcdeveloper.nobinoapp.ui.screens.home.SpecialPageSlider
 import com.smcdeveloper.nobinoapp.ui.screens.series.SliderItemByTags
 
 
@@ -68,10 +70,10 @@ import kotlin.math.absoluteValue
 fun MovieScreen(navController: NavHostController) {
 
 
-
     // SectionTest()
 
-    SectionListScreen(navController = navController,
+    SectionListScreen(
+        navController = navController,
         onMovieClick = {}
     )
 
@@ -84,15 +86,11 @@ fun SectionListScreen(
     viewModel: SeriesViewModel = hiltViewModel(),
     onMovieClick: (Int) -> Unit, // Callback for navigating to movie details
     navController: NavHostController
-)
-{
+) {
     val sectionsResult by viewModel.sections.collectAsState()
     val moviesByTagsResult by viewModel.moviesByTags.collectAsState()
     val sectionTagsMap = mutableMapOf<String, List<String>>() // Map to hold section id and its tags
     val sliderResult by viewModel.slider.collectAsState()
-
-
-
 
 
     // Log the state of sectionsResult and moviesByTagsResult
@@ -100,9 +98,6 @@ fun SectionListScreen(
     Log.d("SectionListScreen", "moviesByTagsResult: $moviesByTagsResult")
     Log.d("SectionListScreen", "sliderResult: $sliderResult")
     Log.d("SectionListScreen", "sectionTagsMap: $sectionTagsMap")
-
-
-
 
 
     // Fetch sections when the screen loads
@@ -116,11 +111,7 @@ fun SectionListScreen(
         viewModel.getSlider("31")
 
 
-
     }
-
-
-
 
 
     // Fetch all movies once sections are loaded
@@ -129,16 +120,17 @@ fun SectionListScreen(
     if (sectionsResult is NetworkResult.Success) {
 
 
-
         val sections = (sectionsResult as NetworkResult.Success).data.orEmpty()
         Log.d("SectionListScreen", "Sections fetched successfully: ${sections.size} sections")
 
-        sections.forEach {section->
+        sections.forEach { section ->
 
-            Log.d("SectionListScreen", "Section data is : tags are: ${section.tags}  id is:  ${section.id} title is: ${section.title}")
-            sectionTagsMap[section.title] = section.tags // Assuming `section.id` uniquely identifies a section
-
-
+            Log.d(
+                "SectionListScreen",
+                "Section data is : tags are: ${section.tags}  id is:  ${section.id} title is: ${section.title}"
+            )
+            sectionTagsMap[section.title] =
+                section.tags // Assuming `section.id` uniquely identifies a section
 
 
         }
@@ -156,9 +148,13 @@ fun SectionListScreen(
 
     when {
         sectionsResult is NetworkResult.Loading || moviesByTagsResult is NetworkResult.Loading -> {
-            Log.d("SectionListScreen", "Loading state detected: Displaying global loading indicator")
+            Log.d(
+                "SectionListScreen",
+                "Loading state detected: Displaying global loading indicator"
+            )
             //CircularProgressIndicator(modifier = Modifier.fillMaxSize()) // Global loading indicator
         }
+
         sectionsResult is NetworkResult.Error -> {
             val errorMessage = (sectionsResult as NetworkResult.Error).message
             Log.e("SectionListScreen", "Error loading sections: $errorMessage")
@@ -168,6 +164,7 @@ fun SectionListScreen(
                 color = MaterialTheme.colorScheme.error
             )
         }
+
         moviesByTagsResult is NetworkResult.Error -> {
             Text(
                 text = "Error loading movies: ${(moviesByTagsResult as NetworkResult.Error).message}",
@@ -179,33 +176,34 @@ fun SectionListScreen(
         sectionsResult is NetworkResult.Success && moviesByTagsResult is NetworkResult.Success
                 && sliderResult is NetworkResult.Success
 
-                -> {
+            -> {
             val moviesBySection = (moviesByTagsResult as NetworkResult.Success).data.orEmpty()
             Log.d("SectionListScreen", "Movies fetched successfully for all sections")
 
-            LazyColumn {
-
-
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(vertical = 20.dp)
+            ) {
 
 
                 val sliderData = (sliderResult as? NetworkResult.Success)?.data?.sliderData
                 Log.d("slider", "slider data is $sliderData")
 
-                if(sliderData!=null && sliderData.isNotEmpty()) {
+                if (sliderData != null && sliderData.isNotEmpty()) {
                     item {
 
 
-                            // Log.d("slider", "not null" + sliderState.data?.data.toString())
+                        // Log.d("slider", "not null" + sliderState.data?.data.toString())
 
-                            CustomSlider(
-                                modifier = Modifier,
-                                sliderData,
-                                navController = navController
-                            )
+                        SpecialPageSlider(
+                            modifier = Modifier,
+                            sliderData,
+                            navController = navController
+                        )
 
-                            // AnimatedImageSlider(sliderData)
-                            Log.d("slider", "not null")
-
+                        // AnimatedImageSlider(sliderData)
+                        Log.d("slider", "not null")
 
 
                     }
@@ -217,49 +215,54 @@ fun SectionListScreen(
 
 
 
-                itemsIndexed (moviesBySection.entries.toList()) { index,entry ->
+                itemsIndexed(moviesBySection.entries.toList()) { index, entry ->
                     val sectionTitle = entry.key // The section title (key of the map)
                     val movies = entry.value.orEmpty().filterNotNull()
-                    val sectionTags = sectionTagsMap[sectionTitle].orEmpty() // Retrieve tags for this section
-                    Log.d("SectionListScreen", "Displaying section: $sectionTitle with ${movies.size} movies")
+                    val sectionTags =
+                        sectionTagsMap[sectionTitle].orEmpty() // Retrieve tags for this section
+                    Log.d(
+                        "SectionListScreen",
+                        "Displaying section: $sectionTitle with ${movies.size} movies"
+                    )
 
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                           // .background(Color.Red)
+                            .padding(start =10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        //   horizontalArrangement = Arrangement.Center
 
-                    NobinoSpecialRowBySection2(
-                        title = sectionTitle,
-                       navController= navController,
-                        tags = sectionTags,
-                        category = "MOVIE",
-                        modifier = Modifier.fillMaxWidth()
-                            .padding(horizontal = 20.dp)
+                    )
+
+                    {
+
+                        NobinoSpecialRowBySection3(
+                            title = sectionTitle,
+                            navController = navController,
+                            tags = sectionTags,
+                            category = "MOVIE",
+                          //  modifier = Modifier.fillMaxWidth()
+                            // .padding(horizontal = 20.dp)
                         )
 
+                    }
+                    /* SectionItemWithMovies(
+                         sectionTitle = sectionTitle,
+                         movies = movies,
+                         onMovieClick = onMovieClick,
+                         navController = navController
+                     )*/
 
-                   /* SectionItemWithMovies(
-                        sectionTitle = sectionTitle,
-                        movies = movies,
-                        onMovieClick = onMovieClick,
-                        navController = navController
-                    )*/
+                    ///Slider With Animation
+                    /* SectionItemWithMoviesNewSlider(
+                         sectionTitle = sectionTitle,
+                         movies = movies,
+                         onMovieClick = onMovieClick,
+                         navController = navController
+                     )*/
 
-                   ///Slider With Animation
-                   /* SectionItemWithMoviesNewSlider(
-                        sectionTitle = sectionTitle,
-                        movies = movies,
-                        onMovieClick = onMovieClick,
-                        navController = navController
-                    )*/
-
-                    SliderByMoveTag(items = movies,navController)
-
-
-
-
-
-
-
-
-
-
+                    SliderByMoveTag(items = movies, navController)
 
 
                 }
@@ -275,43 +278,36 @@ fun SectionItemWithMovies(
     movies: List<MovieResult.DataMovie.Item?>?,
     onMovieClick: (Int) -> Unit,
     navController: NavHostController
-)
-{
+) {
     Column(modifier = Modifier.padding(16.dp)) {
         // Section Title
-       // Text(text = sectionTitle, style = MaterialTheme.typography.titleSmall)
+        // Text(text = sectionTitle, style = MaterialTheme.typography.titleSmall)
 
         Spacer(modifier = Modifier.height(8.dp))
 
         // Movies LazyRow
         LazyRow(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
                 .padding(16.dp),
             contentPadding = PaddingValues(16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
 
 
-
-
         ) {
-
-
-
 
 
             items(movies.orEmpty().filterNotNull()) { movie ->
                 // MovieItem(movie = movie, onClick = { onMovieClick(movie.id ?: 0) })
-               // SliderItemByTags(movie, navController = navController)
-               // NobinoSectionSlider3()
+                // SliderItemByTags(movie, navController = navController)
+                // NobinoSectionSlider3()
 
             }
-
 
 
         }
     }
 }
-
 
 
 @Composable
@@ -320,8 +316,7 @@ fun SectionItemWithMoviesNewSlider(
     movies: List<MovieResult.DataMovie.Item?>?,
     onMovieClick: (Int) -> Unit,
     navController: NavHostController
-)
-{
+) {
     Column(modifier = Modifier.padding(16.dp)) {
         // Section Title
         // Text(text = sectionTitle, style = MaterialTheme.typography.titleSmall)
@@ -329,41 +324,23 @@ fun SectionItemWithMoviesNewSlider(
         Spacer(modifier = Modifier.height(8.dp))
 
         // Movies LazyRow
-         NobinoSectionSlider3(movies!!,navController)
+        NobinoSectionSlider3(movies!!, navController)
 
 
     }
 }
 
 
-
-
-
-
-
-
-
-
-
 @Composable
-fun  AnimatedImageSlider(
+fun AnimatedImageSlider(
     slider: List<Slider.Sliderinfo?>?,
     // viewModel:HomeViewModel= hiltViewModel()
 
-)
-
-
-
-
-
-
-{
-
-
+) {
 
 
     //  val sliderState by viewModel.slider.collectAsState()
-    val pagerState = rememberPagerState(initialPage = 0, pageCount =  {5})
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { 5 })
 
     // slider?.get(pagerState.currentPage)?.imageHorizontalPath.toString()
 
@@ -385,9 +362,6 @@ fun  AnimatedImageSlider(
         // HorizontalPager from Compose Foundation
 
 
-
-
-
         HorizontalPager(
             pageSize = PageSize.Fill,
             state = pagerState,
@@ -398,9 +372,10 @@ fun  AnimatedImageSlider(
         ) { page ->
             // Calculate the offset from the center for scaling effect.
             // Note: currentPageOffsetFraction is an experimental extension property.
-            val pageOffset = ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction)
-                .absoluteValue
-                .coerceIn(0f, 1f)
+            val pageOffset =
+                ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction)
+                    .absoluteValue
+                    .coerceIn(0f, 1f)
             // Interpolate between 0.85f (off-center) and 1f (center)
             val scale = lerp(0.7f, 1.2f, 1f - pageOffset)
 
@@ -415,10 +390,10 @@ fun  AnimatedImageSlider(
                     .aspectRatio(0.8f) // Adjust aspect ratio as needed.
             ) {
 
-                val data= slider?.get(page)?.imageHorizontalPath.toString()
-                val imagePath="https://vod.nobino.ir/vod/"+data
+                val data = slider?.get(page)?.imageHorizontalPath.toString()
+                val imagePath = "https://vod.nobino.ir/vod/" + data
 
-                Log.d("slider","slider data is $data")
+                Log.d("slider", "slider data is $data")
 
                 Image(
                     painter = rememberAsyncImagePainter(model = imagePath),
@@ -442,24 +417,7 @@ fun  AnimatedImageSlider(
     }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     // Create a PagerState using the official pager
-
 
 
 }

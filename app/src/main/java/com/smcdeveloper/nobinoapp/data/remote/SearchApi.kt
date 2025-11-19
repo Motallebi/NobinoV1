@@ -36,7 +36,7 @@ interface SearchApi {
         @Query("tags" ,encoded = true) tags: String?= null,
         @Query("offset") offset: Int = 0,
         @Query("countries") countries: String? = null,
-        @Query("name") name: String? = null,
+        @Query("name") name: String? ,
         @Query("persons") persons: String? = null,
         @Query("sounds") sounds: String? = null,
         @Query("subtitles") subtitles: String? = null

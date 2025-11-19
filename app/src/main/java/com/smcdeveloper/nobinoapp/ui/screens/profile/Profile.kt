@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Scaffold
 import androidx.compose.material.SnackbarHost
 import androidx.compose.material.SnackbarHostState
@@ -90,6 +91,7 @@ import com.smcdeveloper.nobinoapp.R
 import com.smcdeveloper.nobinoapp.data.model.profile.ActiveUserProfile
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.navigation.Screen
+import com.smcdeveloper.nobinoapp.ui.theme.ageSelectedButton
 import com.smcdeveloper.nobinoapp.ui.theme.divider
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
@@ -1572,8 +1574,10 @@ fun ShowExitDialog(
 
             Box(
                 modifier = Modifier
-                    .wrapContentSize()
-                    .background(MaterialTheme.colorScheme.background)
+                    .height(273.dp)
+                   // .wrapContentSize()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.ageSelectedButton)
                     .padding(horizontal = 10.dp),
                 contentAlignment = Alignment.Center
 
@@ -1606,6 +1610,7 @@ fun ShowExitDialog(
 
 
                         )
+                    Spacer(Modifier.height(16.dp))
 
                     Row(
                       //  horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -1625,7 +1630,7 @@ fun ShowExitDialog(
                             ),
                             onClick = { onExitClick() }) {
 
-                            Text("Yes")
+                            Text("تائید")
 
 
                         }
@@ -1636,11 +1641,11 @@ fun ShowExitDialog(
                             border =( BorderStroke(1.dp, Color.Red)),
 
                             colors = ButtonDefaults.buttonColors(
-                               // containerColor = Color.Red,
+                                containerColor = Color.Transparent,
                                 contentColor = Color.Red
                             ),
                             onClick = { onCancelClick() }) {
-                            Text("No")
+                            Text("انصراف")
 
 
                         }

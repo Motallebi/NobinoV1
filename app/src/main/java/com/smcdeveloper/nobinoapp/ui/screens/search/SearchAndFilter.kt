@@ -90,6 +90,8 @@ import com.smcdeveloper.nobinoapp.ui.screens.demo.SelectionCheckboxItem
 import com.smcdeveloper.nobinoapp.ui.screens.product.InfoCard
 import com.smcdeveloper.nobinoapp.ui.screens.product.MovieCard
 import com.smcdeveloper.nobinoapp.ui.screens.product.SeriesCard
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoVazir_10
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoVazir_14
 import com.smcdeveloper.nobinoapp.ui.theme.searchIndicatorLine
 import com.smcdeveloper.nobinoapp.viewmodel.FilterViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.HomeViewModel
@@ -3434,31 +3436,36 @@ fun SearchBarWithBadge1(
 
     }
 
-    Box(modifier = Modifier.fillMaxWidth()
+    Box (modifier = Modifier.fillMaxWidth()
+        //.background(Color.Blue)
 
 
 
     ) {
         // 🔹 Search Bar Section
         Row(
-            modifier = Modifier
-                .fillMaxWidth(),
-              //  .background(Color.Green),
+            modifier = Modifier,
+               // .fillMaxWidth(),
+             //   .background(Color.Green),
               // .padding(end = 30.dp), // Ensures space for the fixed badge
-                verticalAlignment = Alignment.CenterVertically
+               verticalAlignment = Alignment.CenterVertically
         )
 
         {
-            Column() {
+            Column(
+               // Modifier.fillMaxWidth()
+
+            )
+            {
                 Row(
                     modifier = Modifier
-                        .fillMaxWidth(0.8f)
+                        //.fillMaxWidth(0.8f)
                         //.background(Color.Yellow)
                         .padding(vertical = 10.dp)
-                       // .padding(horizontal = 5.dp)
+                        .padding(start = 15.dp)
                     ,
 
-                    verticalAlignment = Alignment.CenterVertically
+                   verticalAlignment = Alignment.CenterVertically
                 )
 
                 {
@@ -3470,7 +3477,19 @@ fun SearchBarWithBadge1(
                         searchResults,
                         onSuggestionClick ={it.name}
                     )
+
                 }
+
+
+
+
+
+
+
+
+
+
+
             }
         }
 
@@ -3480,11 +3499,14 @@ fun SearchBarWithBadge1(
             modifier = Modifier
                 .absoluteOffset(
                     x = -badgeXPosition,
-                    y = badgeYPosition
+                    y = badgeYPosition-8.dp
                 )// 🔹 Keep it at a fixed position
                 .background(Color.Red),
             contentAlignment = Alignment.Center
-        ) {
+        )
+
+
+        {
             BadgedBox(
                 badge = {
                     if (filterCount > 0) {
@@ -3495,7 +3517,7 @@ fun SearchBarWithBadge1(
                 },
                 modifier = Modifier.clickable(onClick = onBadgeClick)
 
-                 //   .offset(x = (-18).dp, y = (-4).dp) // move right & up
+                //   .offset(x = (-18).dp, y = (-4).dp) // move right & up
 
             )
 
@@ -3514,6 +3536,7 @@ fun SearchBarWithBadge1(
                     modifier = Modifier.size(48.dp)
                 )
             }
+
         }
     }
 }
@@ -3527,7 +3550,8 @@ private fun SearchBox(
     isLoading: Boolean,
     searchResults: LazyPagingItems<MovieResult.DataMovie.Item>,
     onSuggestionClick: (MovieResult.DataMovie.Item) -> Unit
-) {
+)
+{
 
     var expanded by remember { mutableStateOf(false) }
     var textFieldValue by remember { mutableStateOf(searchQuery) }
@@ -3541,15 +3565,17 @@ private fun SearchBox(
     Card() {
         Column {
             Row(
-                modifier = Modifier.padding(horizontal = 5.dp)
+              //  modifier = Modifier.padding(horizontal = 5.dp)
 
-                ,
+
                 verticalAlignment = Alignment.CenterVertically,
 
                 //horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 TextField(
-                    modifier = Modifier.padding(horizontal = 10.dp),
+                    textStyle = MaterialTheme.typography.nobinoVazir_14,
+                    singleLine = true,
+                    modifier = Modifier.padding(horizontal = 5.dp),
                     shape = MaterialTheme.shapes.medium,
                     //value = if(searchQuery=="نمو") "" else searchQuery,
                     value = textFieldValue,
@@ -3571,7 +3597,17 @@ private fun SearchBox(
 
 
                     },
-                    placeholder = { Text("جستجو...") },
+                    placeholder = {
+                        Text(
+                            "جستجو...",
+                            style = MaterialTheme.typography.nobinoVazir_14,
+
+
+
+                        )
+
+
+                                  },
                     leadingIcon = {
                         Icon(
                             painterResource(R.drawable.search),
@@ -3640,7 +3676,7 @@ private fun SearchBox(
                 .clickable(onClick = onClick)
                 .padding(8.dp),
               //  .fillMaxWidth(),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.nobinoVazir_14,
             color = Color.White
 
 

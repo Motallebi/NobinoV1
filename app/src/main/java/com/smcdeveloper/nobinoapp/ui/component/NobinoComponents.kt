@@ -98,12 +98,16 @@ import com.smcdeveloper.nobinoapp.ui.theme.font_bold
 import com.smcdeveloper.nobinoapp.ui.theme.iconColor
 import com.smcdeveloper.nobinoapp.ui.theme.imdbRating
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge_Kids
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMediumLight
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMediumLightWithColor
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoSmall
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoSmall_10
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoSmall_12
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoVazir_10
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoVazir_14
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoVazir_16
 import com.smcdeveloper.nobinoapp.ui.theme.productDescription
 import com.smcdeveloper.nobinoapp.ui.theme.roundedShape
 import com.smcdeveloper.nobinoapp.ui.theme.spacing
@@ -1862,8 +1866,12 @@ fun NobinoBasicDialog(
 
         Box(
             modifier = Modifier
-                .wrapContentSize()
-                .background(MaterialTheme.colorScheme.background)
+                .height(273.dp)
+              //  .wrapContentSize()
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.ageSelectedButton)
+
+
                 .padding(horizontal = 10.dp),
             contentAlignment = Alignment.Center
 
@@ -1895,6 +1903,7 @@ fun NobinoBasicDialog(
 
 
                     )
+                Spacer(Modifier.height(16.dp))
 
                 Row(
                     //  horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -1925,7 +1934,7 @@ fun NobinoBasicDialog(
                         border =( BorderStroke(1.dp, Color.Red)),
 
                         colors = ButtonDefaults.buttonColors(
-                            // containerColor = Color.Red,
+                            containerColor = Color.Transparent,
                             contentColor = Color.Red
                         ),
                         onClick = { onCancelClicked() }) {
@@ -2174,8 +2183,12 @@ fun NobinoSpecialRowBySection2(
 
 
 @Composable
-fun NobinoSpecialRowBySectionForKids(
-    title: String, navController: NavHostController, tags: List<String>, category: String
+fun NobinoSpecialRowBySection3(
+    title: String,
+    navController: NavHostController,
+    tags: List<String>,
+    category: String,
+  //  modifier: Modifier
 ) {
 
     Log.d("categoty", "category is $category")
@@ -2184,12 +2197,12 @@ fun NobinoSpecialRowBySectionForKids(
     // Log.d("categoty","tags are ${section.tags.toString()}")
 
     Row(
+
         modifier = Modifier
-            .background(Color.Transparent)
-            .fillMaxWidth()
-            .padding(top = 10.dp)
-            .padding(horizontal = 10.dp),
-        // .background(MaterialTheme.colorScheme.background),
+            .fillMaxWidth(),
+            // .padding(top = 10.dp)
+         //  .padding(start = 10.dp)
+      //  .background(Color.Green),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
 
@@ -2199,13 +2212,13 @@ fun NobinoSpecialRowBySectionForKids(
     {
 
         Text(
-            title, color = Color.Black
+            title, style = MaterialTheme.typography.nobinoVazir_16
 
 
         )
 
         Row(
-            modifier = Modifier,
+           // modifier = Modifier,
 
             verticalAlignment = Alignment.CenterVertically
 
@@ -2214,7 +2227,8 @@ fun NobinoSpecialRowBySectionForKids(
 
 
             Text(
-                stringResource(R.string.Show_More), color = Color.DarkGray.copy(alpha = 0.4f),
+                stringResource(R.string.Show_More), style = MaterialTheme.typography.nobinoVazir_10,
+
 
                 modifier = Modifier.clickable {
                     Log.d("category", "Nobino Button Category is${category}")
@@ -2250,7 +2264,121 @@ fun NobinoSpecialRowBySectionForKids(
             )
 
             Icon(
-                painterResource(R.drawable.arrow_left), "", tint = Color.White
+                painterResource(R.drawable.left),
+                "",
+                tint = Color.White,
+                modifier = Modifier.size(32.dp)
+
+
+            )
+
+
+        }
+
+
+    }
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+@Composable
+fun NobinoSpecialRowBySectionForKids(
+    title: String, navController: NavHostController, tags: List<String>, category: String
+) {
+
+    Log.d("categoty", "category is $category")
+    Log.d("categoty", "title is $title tags is $tags")
+
+    // Log.d("categoty","tags are ${section.tags.toString()}")
+
+    Row(
+        modifier = Modifier
+            .background(Color.Transparent)
+            .fillMaxWidth()
+            .padding(top = 10.dp)
+            .padding(horizontal = 10.dp),
+        // .background(MaterialTheme.colorScheme.background),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+
+
+    )
+
+    {
+
+        Text(
+            title,
+            style = MaterialTheme.typography.nobinoVazir_16,
+            color = Color.Black
+
+
+
+
+        )
+
+        Row(
+            modifier = Modifier,
+
+            verticalAlignment = Alignment.CenterVertically
+
+
+        ) {
+
+
+            Text(
+                stringResource(R.string.Show_More),
+                style = MaterialTheme.typography.nobinoVazir_10,
+
+                color = MaterialTheme.colorScheme.productDescription,
+
+                modifier = Modifier.clickable {
+                    Log.d("category", "Nobino Button Category is${category}")
+                    //Log.d("test1","tag data is : "+movieCat.tags?.get(0).toString())
+
+                    //  Log.d("category", "Nobino Button tag is${ section.tags?.get(0)?.id.toString()}")
+                    //  Log.d("category", "Nobino Button tag is${ section.tags.toString()}")
+
+                    val tagsList = tags
+                    val tags = tagsList.joinToString(",")
+                    //  Log.d("category", "Nobino Button Category is${tagsJson}")
+                    // Log.d("category", "Nobino Button Category is${Uri.encode(tagsJson)}")
+
+
+                    // navController.navigate("section_screen?tags=${Uri.encode(tagsJson)}")
+
+                    navController.navigate(
+
+                        Screen.Product.withArgs(
+
+
+                            tags, category, title
+
+
+                        )
+
+                    )
+
+
+                }
+
+
+            )
+
+            Icon(
+                painterResource(R.drawable.left),
+                "",
+                tint = MaterialTheme.colorScheme.productDescription,
+                modifier = Modifier.size(32.dp)
 
 
             )
