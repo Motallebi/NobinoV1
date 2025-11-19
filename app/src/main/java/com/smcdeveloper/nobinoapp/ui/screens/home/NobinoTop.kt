@@ -1,5 +1,6 @@
 package com.smcdeveloper.nobinoapp.ui.screens.home
 
+import androidx.collection.emptyLongSet
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -39,10 +40,14 @@ import androidx.navigation.NavHostController
 import androidx.navigation.get
 import com.smcdeveloper.nobinoapp.R
 import com.smcdeveloper.nobinoapp.navigation.Screen
+import com.smcdeveloper.nobinoapp.ui.theme.ageSelectedButton
 import com.smcdeveloper.nobinoapp.ui.theme.backgroundDark
 import com.smcdeveloper.nobinoapp.ui.theme.iconColor
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoExLarge
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge_Kids
+import com.smcdeveloper.nobinoapp.ui.theme.nobino_fonts
+import com.smcdeveloper.nobinoapp.ui.theme.nobino_vazir_fonts
 import com.smcdeveloper.nobinoapp.ui.theme.primaryContainerLight
 import com.smcdeveloper.nobinoapp.ui.theme.selectedBottomBar
 
@@ -59,6 +64,17 @@ fun NobinoTop(navController: NavHostController) {
 
 
         title = {},
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = Color.Green,
+            scrolledContainerColor = Color.Green,
+            navigationIconContentColor = Color.Green,
+            titleContentColor = Color.Green,
+            actionIconContentColor = Color.Green
+
+
+
+
+        ),
 
 
         navigationIcon = { // ✅ Add an icon at the start
@@ -86,7 +102,7 @@ fun NobinoTop(navController: NavHostController) {
 
             Row(
                 modifier = Modifier.fillMaxWidth()
-                    .background(Color.Green)
+                   // .background(Color.Green)
 
                 ,
 
@@ -106,7 +122,7 @@ fun NobinoTop(navController: NavHostController) {
                         label = tab,
                         //  style = if (index==1) MaterialTheme.typography.nobinoLarge else MaterialTheme.typography.titleSmall,
                         isSelected = tab == selectedTab,
-                        style = if (index == 0) style else MaterialTheme.typography.titleSmall,
+                       style = if (index == 0) style else MaterialTheme.typography.titleSmall,
 
                         //isBold = index == 0, // ✅ First tab is bold
                         //fontSize = if (index == 0) 20.sp else 16.sp, // ✅ First tab is larger
@@ -180,8 +196,15 @@ fun NobinoTop(navController: NavHostController) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NobinoTop1(navController: NavHostController) {
-    var selectedTab by remember { mutableStateOf("نوینو") }
+fun NobinoTop1(
+    navController: NavHostController,
+    topAppbarContentColor: Color=Color.Transparent,
+    onTabSelected: (String) -> Unit,
+    selectedTab: String,
+    isKidsPage: Boolean = false
+
+) {
+  //  var selectedTab by remember { mutableStateOf("نوینو") }
 
     //val colors = MaterialTheme.colorScheme // Get the theme colors
 
@@ -190,11 +213,22 @@ fun NobinoTop1(navController: NavHostController) {
 
 
         title = {},
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = topAppbarContentColor,
+            scrolledContainerColor = Color.Green,
+            navigationIconContentColor = Color.Green,
+            titleContentColor = Color.Green,
+            actionIconContentColor = Color.Green
+
+
+
+        )
+,
 
 
         navigationIcon = { // ✅ Add an icon at the start
             IconButton(onClick = {
-            /* Handle icon click */
+                navController.navigate(Screen.Home.route)
             },
                 modifier = Modifier.width(50.dp)
 
@@ -222,8 +256,8 @@ fun NobinoTop1(navController: NavHostController) {
 
 
             LazyRow (
-                modifier = Modifier.fillMaxWidth()
-                    .background(backgroundDark),
+                modifier = Modifier.fillMaxWidth(),
+                  //  .background(backgroundDark),
 
 
 
@@ -240,23 +274,30 @@ fun NobinoTop1(navController: NavHostController) {
                      index->
 
                      val style = MaterialTheme.typography.nobinoLarge
+                     val kidsStyle = MaterialTheme.typography.nobinoLarge_Kids
 
 
 
 
                      AppBarItem(
 
-
+                         isKidsPage = isKidsPage,
                          label = tabs[index],
                          //  style = if (index==1) MaterialTheme.typography.nobinoLarge else MaterialTheme.typography.titleSmall,
                          isSelected = tabs[index] == selectedTab,
-                         style = if (index == 0) style else MaterialTheme.typography.nobinoLarge,
+                         style =
+                             if (index == 0 && !isKidsPage) style
+                             else if (isKidsPage) kidsStyle
+                             else
+                             MaterialTheme.typography.nobinoLarge,
 
                          //isBold = index == 0, // ✅ First tab is bold
                          //fontSize = if (index == 0) 20.sp else 16.sp, // ✅ First tab is larger
 
                          onClick = {
-                             val route = when (tabs[index]) {
+                             onTabSelected(tabs[index])
+
+                            /* val route = when (tabs[index]) {
 
                                  "فیلم" -> Screen.Movies.route
                                  "سریال" -> Screen.Series.route
@@ -265,14 +306,6 @@ fun NobinoTop1(navController: NavHostController) {
                                  else -> Screen.Home.route
                              }
                              // Check if the selected tab is already active
-
-
-
-
-
-
-
-
 
                              if (selectedTab != tabs[index]) {
                                  selectedTab = tabs[index]
@@ -283,7 +316,7 @@ fun NobinoTop1(navController: NavHostController) {
                                      }
                                      restoreState = true
                                  }
-                             }
+                             }*/
                          }
 
 
@@ -352,7 +385,13 @@ fun NobinoTop1(navController: NavHostController) {
 
 
 @Composable
-fun AppBarItem(label: String, isSelected: Boolean, style: TextStyle ,onClick: () -> Unit) {
+fun AppBarItem(
+    label: String,
+    isSelected: Boolean,
+    style: TextStyle ,
+    isKidsPage: Boolean = false
+    ,
+    onClick: () -> Unit) {
     TextButton(onClick = onClick)
     {
 
@@ -360,10 +399,36 @@ fun AppBarItem(label: String, isSelected: Boolean, style: TextStyle ,onClick: ()
 
         Text(
            text = label,
-           color = if (isSelected) Color.White else MaterialTheme.colorScheme.iconColor,
-           fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+           //color = if (isSelected) Color.White else MaterialTheme.colorScheme.iconColor,
+
            //style = if (isSelected) MaterialTheme.typography.nobinoLarge else MaterialTheme.typography.titleSmall
-            style = style
+            style = if (isKidsPage)
+                TextStyle(
+                    color = if (isSelected) Color.Black else Color(0x80000000),
+
+                    fontFamily = nobino_vazir_fonts,
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                   fontSize =20.sp,
+
+
+
+                )
+            else
+            TextStyle(
+                color = if (isSelected) Color.White else MaterialTheme.colorScheme.iconColor,
+                fontFamily = nobino_vazir_fonts,
+                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                fontSize = 20.sp,
+
+
+
+            )
+
+
+
+
+
+
 
 
 

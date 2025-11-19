@@ -56,9 +56,11 @@ import com.smcdeveloper.nobinoapp.ui.component.MovieCardtestByTag
 import com.smcdeveloper.nobinoapp.ui.component.NobinoGradientCard
 import com.smcdeveloper.nobinoapp.ui.component.NobinoSpecialRowBySection
 import com.smcdeveloper.nobinoapp.ui.component.NobinoSpecialRowBySection2
+import com.smcdeveloper.nobinoapp.ui.component.NobinoSpecialRowBySection3
 import com.smcdeveloper.nobinoapp.ui.screens.home.CustomSlider
 import com.smcdeveloper.nobinoapp.ui.screens.home.NobinoSectionSlider3
 import com.smcdeveloper.nobinoapp.ui.screens.home.SliderByMoveTag
+import com.smcdeveloper.nobinoapp.ui.screens.home.SpecialPageSlider
 
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
@@ -629,14 +631,19 @@ fun SectionListScreen(
 
             Log.d("SectionListScreen", "Movies fetched successfully for all sections")
 
-            LazyColumn {
+            LazyColumn(
+
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(vertical = 20.dp)
+            ) {
 
                // item{ Text("SLIDER") }
                 if(sliderState.data!=null ) {
 
                     if (sliderState.data!!.sliderData != null && sliderState.data!!.sliderData!!.isNotEmpty()) {
                         item {
-                            CustomSlider(
+                            SpecialPageSlider(
                                 modifier = Modifier,
                                 sliderList = sliderState.data?.sliderData,
                                 navController = navController
@@ -660,19 +667,27 @@ fun SectionListScreen(
                     Log.d("SectionListScreen", "Displaying section: $sectionTitle with ${movies.size} movies")
                     Log.d("SectionListScreen", "Displaying section tags for title ${sectionTitle} : ${sectionTags} ")
 
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            // .background(Color.Red)
+                            .padding(start =10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        //   horizontalArrangement = Arrangement.Center
 
-
-                    NobinoSpecialRowBySection2(
-                        title = sectionTitle,
-                        navController=navController,
-                        tags=sectionTags,
-                        category ="SERIES",
-                        modifier = Modifier.fillMaxWidth()
-                            .padding(horizontal = 20.dp)
-                           // .background(Color.Cyan)
                     )
+                    {
 
+                        NobinoSpecialRowBySection3(
+                            title = sectionTitle,
+                            navController = navController,
+                            tags = sectionTags,
+                            category = "SERIES",
 
+                            // .background(Color.Cyan)
+                        )
+
+                    }
 
 
 

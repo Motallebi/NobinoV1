@@ -4,8 +4,10 @@ import android.graphics.drawable.Icon
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -34,6 +36,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.get
 import com.smcdeveloper.nobinoapp.R
 import com.smcdeveloper.nobinoapp.ui.theme.iconColor
+import com.smcdeveloper.nobinoapp.ui.theme.kidsPageColor
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoSmall
 import com.smcdeveloper.nobinoapp.ui.theme.nobinosemiSmall
@@ -42,6 +45,7 @@ import com.smcdeveloper.nobinoapp.ui.theme.nobinosemiSmall
 fun BottomNavigationBar(
     navController: NavController,
     onItemClick: (BottomNavItem) -> Unit,
+    isKidsPage: Boolean = false
 )
 
 {
@@ -50,14 +54,18 @@ fun BottomNavigationBar(
             name = stringResource(R.string.home),
             route = Screen.Home.route,
             selectedIcon = painterResource(R.drawable.bottom_nav_home_selected),
-            deSelectedIcon = painterResource(R.drawable.home),
+            deSelectedIcon = painterResource(R.drawable.bottom_nav_home_selected),
+            navDotIcon =painterResource(R.drawable.nav_dot_icon)
+
+
             ),
 
         BottomNavItem(
             name = stringResource(R.string.serach),
             route = Screen.DemoScreen.route,
             selectedIcon = painterResource(R.drawable.bottom_nav_serach_selected),
-            deSelectedIcon = painterResource(R.drawable.search),
+            deSelectedIcon = painterResource(R.drawable.bottom_nav_serach_selected),
+            navDotIcon =painterResource(R.drawable.nav_dot_icon)
 
 
             ),
@@ -66,7 +74,8 @@ fun BottomNavigationBar(
             name = stringResource(R.string.categories),
             route = Screen.Categories.route,
             selectedIcon = painterResource(R.drawable.bottom_nav_category_selected),
-            deSelectedIcon = painterResource(R.drawable.category),
+            deSelectedIcon = painterResource(R.drawable.bottom_nav_category_selected),
+            navDotIcon =painterResource(R.drawable.nav_dot_icon)
 
 
             ),
@@ -75,7 +84,8 @@ fun BottomNavigationBar(
             name = stringResource(R.string.favorite_list),
             route = Screen.Favorite.route,
             selectedIcon =painterResource(R.drawable.favorit_list_selected),
-                        deSelectedIcon = painterResource(R.drawable.favorit)
+                        deSelectedIcon = painterResource(R.drawable.favorit_list_selected),
+                                navDotIcon =painterResource(R.drawable.nav_dot_icon)
 
 
             ),
@@ -85,7 +95,8 @@ fun BottomNavigationBar(
             name = stringResource(R.string.user_profile),
             route = Screen.Profile.route,
             selectedIcon = painterResource(R.drawable.bottom_nav_user_selected),
-            deSelectedIcon = painterResource(R.drawable.bottom_nav_user_not_selected),
+            deSelectedIcon = painterResource(R.drawable.bottom_nav_user_selected),
+            navDotIcon =painterResource(R.drawable.nav_dot_icon)
 
 
             )
@@ -166,7 +177,7 @@ fun BottomNavigationBar(
 
     if (showBottomBar1) {
         NavigationBar(
-            containerColor = Color.Black,
+            containerColor = if (isKidsPage) MaterialTheme.colorScheme.kidsPageColor else Color.Black,
             tonalElevation = 4.dp
         )
 
@@ -221,7 +232,10 @@ fun BottomNavigationBar(
 
 
                     icon = {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally,
+                        Column(
+
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
                             modifier = Modifier.padding(bottom = 10.dp)
 
 
@@ -230,6 +244,19 @@ fun BottomNavigationBar(
                         {
 
                             if (selected) {
+                                Icon(
+                                    modifier = Modifier.size(8.dp),
+
+
+
+                                    painter = item.navDotIcon,
+                                    contentDescription = item.name
+
+
+                                )
+                                Spacer(modifier = Modifier.height(10.dp))
+
+
                                 Icon(
                                     modifier = Modifier.height(24.dp)
 
@@ -243,10 +270,28 @@ fun BottomNavigationBar(
 
 
                             } else {
+
+                                Icon(
+                                    modifier = Modifier.size(8.dp)
+
+                                    ,
+
+                                    painter = item.navDotIcon,
+                                    contentDescription = item.name,
+                                    tint = Color.Transparent
+
+
+
+                                )
+                                Spacer(modifier = Modifier.height(10.dp))
+
                                 Icon(
                                     modifier = Modifier.height(24.dp),
                                     painter = item.deSelectedIcon,
-                                    contentDescription = item.name
+                                    contentDescription = item.name,
+                                    tint =if(isKidsPage) Color.Black else MaterialTheme.colorScheme.iconColor
+
+
                                 )
 
 
@@ -256,7 +301,7 @@ fun BottomNavigationBar(
                                 text = item.name,
                                 textAlign = TextAlign.Center,
                                 style = MaterialTheme.typography.nobinosemiSmall,
-                                color = MaterialTheme.colorScheme.iconColor,
+                                color = if(isKidsPage) Color.Black else MaterialTheme.colorScheme.iconColor,
                                 modifier = Modifier.padding(top = 5.dp)
                             )
 

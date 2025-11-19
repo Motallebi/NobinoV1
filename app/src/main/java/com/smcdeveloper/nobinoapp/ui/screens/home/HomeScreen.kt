@@ -18,6 +18,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import com.smcdeveloper.nobinoapp.viewmodel.HomeViewModel
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.smcdeveloper.nobinoapp.R
+import com.smcdeveloper.nobinoapp.ui.component.NobinoBasicDialog
 import com.smcdeveloper.nobinoapp.ui.screens.product.MovieScreenHome
 import com.smcdeveloper.nobinoapp.util.AppConfigManager
 import com.smcdeveloper.nobinoapp.util.ConnectivityObserver
@@ -144,7 +146,40 @@ fun Home(
     }
 
 
-    if (showExitDialog) {
+    if (showExitDialog)
+    {
+        NobinoBasicDialog(
+            okText = "تائید",
+            cancelText = "انصراف",
+            title = "آیا مطمئن هستید که می\u200Cخواهید خارج شوید؟",
+            description = "",
+            onDismissRequest = { showExitDialog = false },
+            onAcceptClicked = {
+                showExitDialog = false
+                // Exit the app by finishing the activity
+                (context as? Activity)?.finish()
+
+
+            },
+            onCancelClicked = {
+
+                showExitDialog = false
+
+            },
+            imageIcon = R.drawable.exit_icon
+
+
+
+
+
+
+
+        )
+
+
+
+
+      /**
         AlertDialog(
             onDismissRequest = { showExitDialog = false },
             title = { Text("Exit App") },
@@ -166,6 +201,7 @@ fun Home(
                 }
             }
         )
+        */
     }
 
     if(showInterDialog)
@@ -358,6 +394,12 @@ fun ShowDialog(title:String,dialogText:String,context: Context,onDismiss:()->Uni
 
 
 }
+
+
+
+
+
+
 
 
 

@@ -42,10 +42,13 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.smcdeveloper.nobinoapp.navigation.BottomNavigationBar
+import com.smcdeveloper.nobinoapp.navigation.Screen
 import com.smcdeveloper.nobinoapp.navigation.SetupNavGraph
 import com.smcdeveloper.nobinoapp.ui.component.ChangeStatusBarColor
 import com.smcdeveloper.nobinoapp.ui.screens.home.NobinoTop1
 import com.smcdeveloper.nobinoapp.ui.theme.AppTheme
+import com.smcdeveloper.nobinoapp.ui.theme.backgroundDark
+import com.smcdeveloper.nobinoapp.ui.theme.kidsPageColor
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
 import com.smcdeveloper.nobinoapp.util.ConnectivityObserver
 import com.smcdeveloper.nobinoapp.util.Constants.ENGLISH_LANG
@@ -112,13 +115,100 @@ class MainActivity : ComponentActivity() {
                // val dataStoreViewModel: DataStoreViewModel = hiltViewModel()
 
                 var showInternetDialoge by remember { mutableStateOf(false) }
-              //  AppConfig()
+                var selectedTopTab by remember { mutableStateOf("نوبینو") }
+                // 3. Define your colors. Let's assume you have a kidsPageColor in your theme.
+                val defaultAppBarColor = backgroundDark // Your default color
+                val kidsAppBarColor = MaterialTheme.colorScheme.kidsPageColor // Your special kids
+                // A single function to handle all navigation from the TopAppBar
+                val topBarNavigate: (String) -> Unit = { tabName ->
+                    selectedTopTab = tabName
+                    var currentRoute:String?=null
 
+                    when (tabName) {
+
+                        "نوبینو" -> {
+                            currentRoute=   Screen.Home.route
+                            selectedTopTab = "فیلم"
+                        }
+
+
+                        "فیلم" -> {
+                         currentRoute=   Screen.Movies.route
+                            selectedTopTab = "فیلم"
+                        }
+
+                        "سریال" -> {
+                          currentRoute=  Screen.Series.route
+                            selectedTopTab = "سریال"
+                        }
+
+                        "آموزش" -> {
+                          currentRoute=  Screen.Training.route
+                            selectedTopTab = "آموزش"
+                        }
+
+                        "کودک" -> {
+                          currentRoute=  Screen.Kids.route
+                            selectedTopTab = "کودک"
+                        }
+
+                        else -> {
+                         currentRoute=   Screen.Home.route
+                        }
+
+                    }
+
+
+
+                    navController.navigate(currentRoute) {
+                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+
+                }
+
+
+                //  AppConfig()
+
+                // 4. Decide which color to use based on the current route.
 
 
 
                 // CompositionLocalProvider(LocalLayoutDirection provides direction)
+                val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
+
+
+
+
+
+
+
+
+                val appBarColor = when (currentRoute) {
+                    Screen.Kids.route -> kidsAppBarColor
+                    // You can add other special cases here
+                    // Screen.Movies.route -> Color.Blue
+                    // Screen.Series.route -> Color.Purple
+                    else -> defaultAppBarColor // Use the default for all other screens
+                }
+
+                val isKidsPage = when (currentRoute) {
+                    Screen.Kids.route -> true
+                    // You can add other special cases here
+                    // Screen.Movies.route -> Color.Blue
+                    // Screen.Series.route -> Color.Purple
+                    else -> false // Use the default for all other screens
+                }
+
+
+
                 CompositionLocalProvider(LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl)
+
+
+
+
+
 
                 {
 
@@ -136,9 +226,17 @@ class MainActivity : ComponentActivity() {
 
 
                         bottomBar = {
-                            BottomNavigationBar(navController, onItemClick = {
+                            BottomNavigationBar(
+                                isKidsPage = isKidsPage,
+                                navController = navController,
+                                onItemClick = {
+                               if (it.route== Screen.Home.route)
+                               selectedTopTab="نوبینو"
+
+
 
                                 navController.navigate(it.route)
+
 
 
                                 {
@@ -170,7 +268,15 @@ class MainActivity : ComponentActivity() {
 
 
                         topBar = {
-                            val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
+
+
+
+
+
+
+
+
+
                             Log.d("topbar",currentRoute.toString())
                             if(
 
@@ -194,7 +300,32 @@ class MainActivity : ComponentActivity() {
 
                             )
 
-                               NobinoTop1(navController)
+
+
+
+
+
+
+
+
+                               NobinoTop1(
+                                   navController,
+                                   topAppbarContentColor = appBarColor,
+                                   onTabSelected = topBarNavigate,
+                                   selectedTab = selectedTopTab
+                                   ,isKidsPage=isKidsPage
+
+
+
+
+
+
+
+
+
+
+
+                               )
 
 
 

@@ -84,6 +84,20 @@ val Typography.nobinoLarge : TextStyle
     )
 
 
+
+
+val Typography.nobinoLarge_Kids : TextStyle
+    @Composable
+    get() = TextStyle(
+        fontFamily = nobino_fonts,
+        fontWeight = FontWeight.Bold,
+        fontSize =20.sp,
+        color = Color.Black
+    )
+
+
+
+
 val Typography.nobinoExLarge : TextStyle
     @Composable
     get() = TextStyle(
@@ -244,6 +258,15 @@ val Typography.nobinoVazir_16 : TextStyle
         color = Color.White
     )
 
+
+val Typography.nobinoVazir_10 : TextStyle
+    @Composable
+    get() = TextStyle(
+        fontFamily = nobino_vazir_fonts,
+        fontWeight = FontWeight.Bold,
+        fontSize =10.sp,
+        color = Color.White
+    )
 
 
 

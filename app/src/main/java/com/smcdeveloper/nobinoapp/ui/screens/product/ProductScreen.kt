@@ -591,11 +591,25 @@ fun MovieCard(movie: MovieResult.DataMovie.Item, onClick: () -> Unit) {
 
             //.fillMaxWidth()
     )
+
+
+
+
+
+
+
     {
+        val imagePath = movie.images?.filter {
+            it?.imageType=="POSTER"
+
+
+        }
+
+
         AsyncImage(
 
 
-            model =  "https://vod.nobino.ir/vod/"+movie.images?.get(0)?.src.toString(), // Use Coil or similar libraries for image loading
+            model = ("https://vod.nobino.ir/vod/" + imagePath?.get(0)?.src.toString()) , // Use Coil or similar libraries for image loading
             contentDescription = movie.shortDescription,
             modifier = Modifier
                 .fillMaxSize()

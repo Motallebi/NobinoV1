@@ -62,6 +62,8 @@ class SearchViewModel @Inject constructor(private val repository: SearchReposito
 
 
             repository.searchProduct1(query = query).cachedIn(viewModelScope).collect {
+
+
                 _searchedProducts.value = it
             }
         }
@@ -153,7 +155,7 @@ class SearchViewModel @Inject constructor(private val repository: SearchReposito
             else if(params.query.isBlank() && params.tag.isBlank())
             {
                 Pager(
-                    config = PagingConfig(pageSize = 10, enablePlaceholders = false,
+                    config = PagingConfig(pageSize = 18, enablePlaceholders = false,
                         initialLoadSize = 18
 
                     ),
@@ -163,7 +165,7 @@ class SearchViewModel @Inject constructor(private val repository: SearchReposito
                             tagName = params.tag,
                             categoryName = listOf("SERIES,MOVIE,COURSE,CERTIFICATED_COURSE"),
                             countries = params.countries,
-                            name = " ",
+                            name = "",
                             subtitle = params.subtitle,
                             sounds = params.sounds,
                             persons = params.persons,
@@ -171,7 +173,9 @@ class SearchViewModel @Inject constructor(private val repository: SearchReposito
 
                         )
                     }
-                ).flow.cachedIn(viewModelScope)
+                ).flow.distinctUntilChanged()
+
+                    .cachedIn(viewModelScope)
 
 
 
@@ -195,24 +199,28 @@ class SearchViewModel @Inject constructor(private val repository: SearchReposito
                 )
 
                 Pager(
-                    config = PagingConfig(pageSize = 10, enablePlaceholders = false,
-                        initialLoadSize = 10
+                    config = PagingConfig(pageSize = 18, enablePlaceholders = false,
+                        initialLoadSize = 18
 
                     ),
                     pagingSourceFactory = {
                         SearchDataSource(
                             repository = repository,
                             tagName = params.tag,
+                            persons = params.persons,
                             categoryName = params.category,
                             countries = params.countries,
                             subtitle = params.subtitle,
                             sounds =params.sounds,
-                            name = params.query,
+                            name =params.query,
                             size = 10
 
                         )
                     }
-                ).flow.cachedIn(viewModelScope)
+                ).flow
+                    .distinctUntilChanged()
+
+                    .cachedIn(viewModelScope)
             }
         }
         .onEach {
@@ -321,7 +329,8 @@ class SearchViewModel @Inject constructor(private val repository: SearchReposito
                 Pager(
                     config = PagingConfig(
                         pageSize = 18, // ✅ Page size
-                        enablePlaceholders = false
+                        enablePlaceholders = false,
+                        initialLoadSize = 18
                     ),
                     pagingSourceFactory = {
                         SearchDataSource(
@@ -329,7 +338,7 @@ class SearchViewModel @Inject constructor(private val repository: SearchReposito
                             tagName = "",
                             categoryName = emptyList(),
                             countries = "",
-                            name = query, // ✅ Pass search query to API
+                            name = query     // ✅ Pass search query to API
                             //size = 20
                         )
                     }
@@ -458,8 +467,9 @@ fun getMovieFlow(tags:String):StateFlow<PagingData<MovieResult.DataMovie.Item>>
 
         return Pager(
             config = PagingConfig(
-                pageSize =20, // Page size
-                enablePlaceholders = false
+                pageSize =18, // Page size
+                enablePlaceholders = false,
+                initialLoadSize = 18
             ),
 
 
@@ -467,7 +477,11 @@ fun getMovieFlow(tags:String):StateFlow<PagingData<MovieResult.DataMovie.Item>>
 
                 Log.d(NOBINO_LOG_TAG, "Creating new MoviePagingSource with categoryId: ${tag.toString()}")
 
-                SearchDataSource(repository, tagName =tag,categoryName= categoryName, countries =countries, name = name )
+                SearchDataSource(
+                    repository, tagName =tag,
+                    categoryName= categoryName,
+                    countries =countries,
+                    name = name )
 
 
             }

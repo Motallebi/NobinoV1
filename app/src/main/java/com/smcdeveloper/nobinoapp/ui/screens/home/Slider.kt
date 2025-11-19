@@ -120,22 +120,24 @@ fun ShowSpecialCat(specialCat:String)
 fun SliderByMoveTag(items: List<MovieResult.DataMovie.Item?>,navController: NavHostController) {
 
 
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        items(items.size,
-            key = { index ->items[index]?.id!! }
+     LazyRow(
+         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+         horizontalArrangement = Arrangement.spacedBy(16.dp)
+     ) {
+         items(
+             items.size,
+             key = { index -> items[index]?.id!! }
 
 
+         )
+         { index ->
+             val movieInfo = items[index]
 
-        ) { index ->
-            val movieInfo = items[index]
+             // Log.d(LOG_TAG,"Slider PAth${sliderInfo?.imageHorizontalPath}")
+             SliderItemByTags(movieInfo!!, navController)
+         }
+     }
 
-           // Log.d(LOG_TAG,"Slider PAth${sliderInfo?.imageHorizontalPath}")
-            SliderItemByTags(movieInfo!!,navController)
-        }
-    }
 }
 
 

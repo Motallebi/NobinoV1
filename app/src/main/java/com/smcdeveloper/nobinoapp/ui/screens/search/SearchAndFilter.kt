@@ -3549,6 +3549,7 @@ private fun SearchBox(
                 //horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 TextField(
+                    singleLine = true,
                     modifier = Modifier.padding(horizontal = 10.dp),
                     shape = MaterialTheme.shapes.medium,
                     //value = if(searchQuery=="نمو") "" else searchQuery,

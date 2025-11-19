@@ -7,6 +7,7 @@ import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
 import com.smcdeveloper.nobinoapp.data.model.prducts.ProductModel
 import com.smcdeveloper.nobinoapp.data.model.prducts.Section
 import com.smcdeveloper.nobinoapp.data.model.sliders.Slider
+import com.smcdeveloper.nobinoapp.data.model.sliders.SpecialPageSlider
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.data.repository.HomeRepository
 import com.smcdeveloper.nobinoapp.data.repository.SeriesRepository
@@ -44,8 +45,8 @@ class SeriesViewModel @Inject constructor(
     private val _series = MutableStateFlow<NetworkResult<MovieResult>>(NetworkResult.Loading())
     val series: StateFlow<NetworkResult<MovieResult>> get() = _series.asStateFlow()
 
-    private val _slider= MutableStateFlow<NetworkResult<Slider>>(NetworkResult.Loading())
-    val slider: StateFlow<NetworkResult<Slider>> get() = _slider.asStateFlow()
+    private val _slider= MutableStateFlow<NetworkResult<SpecialPageSlider>>(NetworkResult.Loading())
+    val slider: StateFlow<NetworkResult<SpecialPageSlider>> get() = _slider.asStateFlow()
 
     private val _isLoading = MutableStateFlow(false) // 🔴 Loading state
     val isLoading1: StateFlow<Boolean> = _isLoading.asStateFlow()

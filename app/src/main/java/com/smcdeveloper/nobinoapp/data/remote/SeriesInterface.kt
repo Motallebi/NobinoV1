@@ -3,6 +3,7 @@ package com.smcdeveloper.nobinoapp.data.remote
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
 import com.smcdeveloper.nobinoapp.data.model.prducts.Section
 import com.smcdeveloper.nobinoapp.data.model.sliders.Slider
+import com.smcdeveloper.nobinoapp.data.model.sliders.SpecialPageSlider
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Path
@@ -51,6 +52,18 @@ interface SeriesInterface {
 
 
     ): Response<Slider>
+
+
+
+
+    @GET("api/settings/customPage/specials/{id}")
+    suspend fun getSpecialSliderById(
+        @Path("id") id:String
+
+
+    ): Response<SpecialPageSlider>
+
+
 
 
 

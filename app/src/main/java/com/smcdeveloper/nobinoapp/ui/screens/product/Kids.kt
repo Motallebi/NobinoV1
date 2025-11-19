@@ -5,6 +5,7 @@ package com.smcdeveloper.nobinoapp.ui.screens.product
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -24,10 +25,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import coil3.Image
 import coil3.compose.AsyncImage
 import coil3.compose.rememberAsyncImagePainter
 import com.smcdeveloper.nobinoapp.R
 import com.smcdeveloper.nobinoapp.data.model.prducts.KidsBannerPics
+import com.smcdeveloper.nobinoapp.data.model.specialSerriesBanner
 
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.navigation.Screen
@@ -170,6 +173,8 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
                                 )
                             }
 
+                            SliderByMoveTag(items = displayData.movieItems, navController = navController)
+
                             //  TagHeader(tag = displayData.movieCat.title ?: "Unknown Category")
                         }
 
@@ -193,6 +198,7 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
 
 
 
+
 /*
                             val size= relatedProducts.size
 
@@ -210,15 +216,15 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
 
 
 
-                            item {
-                                /*LazyRow(modifier = Modifier.fillMaxWidth()
+                         /*   item {
+                                *//*LazyRow(modifier = Modifier.fillMaxWidth()
                                     .padding(16.dp),
                                     contentPadding = PaddingValues(16.dp),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
 
 
 
-                                ) */
+                                ) *//*
 
 
                               //  NobinoSectionSlider3(displayData.movieItems,navController)
@@ -228,14 +234,14 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
 
 
 
-                                /*{
+                                *//*{
                                     items(displayData.movieItems) { datamovie ->
                                         datamovie?.let {
                                             SliderItemByTags(it,navController)
                                         }
                                     }
-                                }*/
-                            }
+                                }*//*
+                            }*/
 
 
 
@@ -254,6 +260,60 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
                         }
 
 
+                        if(index==4)
+                        {
+                            item {
+                                val imagePath =
+                                   IMAGE_BASE_URL+kidsBanner.data?.get(0)?.data?.rightImagePath.toString()
+                                AsyncImage(
+                                    modifier = Modifier.fillMaxWidth()
+                                        .height(200.dp)
+                                       // .padding(horizontal = 16.dp)
+                                    ,
+                                    model = imagePath,
+                                    contentDescription = null,
+                                    contentScale = ContentScale.FillHeight
+
+
+
+
+                                    )
+
+                            }
+
+
+
+
+
+
+
+                        }
+
+
+                        if (index==6)
+                        {
+                            item {
+                                val imagePath =
+                                    IMAGE_BASE_URL+kidsBanner.data?.get(1)?.data?.rightImagePath.toString()
+                                AsyncImage(
+                                    modifier = Modifier.fillMaxWidth()
+                                        .height(200.dp)
+                                    ,
+                                    model = imagePath,
+                                    contentDescription = null,
+                                    contentScale = ContentScale.FillHeight
+
+
+
+
+                                )
+
+                            }
+
+
+
+                        }
+
 
 
 
@@ -263,25 +323,7 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
 
 
                         // LazyRow for movie items
-                        item {
-                           // NobinoSectionSlider3(displayData.movieItems,navController)
-                            SliderByMoveTag(items = displayData.movieItems, navController = navController)
 
-                           /* LazyRow(modifier = Modifier.fillMaxWidth()
-                                .padding(16.dp),
-                                contentPadding = PaddingValues(16.dp),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-
-
-
-                            ) {
-                                items(displayData.movieItems) { datamovie ->
-                                    datamovie?.let {
-                                        SliderItemByTags(it,navController)
-                                    }
-                                }
-                            }*/
-                        }
                     }
                 }
             }
@@ -307,8 +349,12 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
 
 
 @Composable
-fun SpecialRow(imageUrls: List<String?>) {
-    if (imageUrls.size < 3) return // Ensure at least 3 images are provided
+fun SpecialRow(
+    banner: specialSerriesBanner,
+    onEpisodeClicked:(String)-> Unit
+
+)  {
+    if (banner.numberOfImages<3) return // Ensure at least 3 images are provided
 
     Column(
         modifier = Modifier
@@ -317,7 +363,7 @@ fun SpecialRow(imageUrls: List<String?>) {
     ) {
         // Large Image on Top
         Image(
-            painter = rememberAsyncImagePainter(model = IMAGE_BASE_URL+imageUrls[0]),
+            painter = rememberAsyncImagePainter(model = IMAGE_BASE_URL+banner.mainBannerImagePath),
             contentDescription = null,
             modifier = Modifier
                 .fillMaxWidth()
@@ -330,14 +376,22 @@ fun SpecialRow(imageUrls: List<String?>) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
-            for (i in 1..2) {
+            for (i in 0..1) {
                 Image(
-                    painter = rememberAsyncImagePainter(model = IMAGE_BASE_URL+imageUrls[i]),
+                    painter = rememberAsyncImagePainter(model = IMAGE_BASE_URL+banner.products[i].productImagesPath),
                     contentDescription = null,
                     modifier = Modifier
                         .weight(1f) // Equal width for both images
                         .aspectRatio(16f / 9f) // Same aspect ratio as the top image
                         .padding(4.dp)
+                        .clickable{
+
+                            onEpisodeClicked(banner.products[i].productId)
+
+
+
+
+                        }
                 )
             }
         }

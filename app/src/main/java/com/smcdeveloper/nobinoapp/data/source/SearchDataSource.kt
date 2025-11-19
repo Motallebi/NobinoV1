@@ -3,6 +3,8 @@ package com.smcdeveloper.nobinoapp.data.source
 
 import android.annotation.SuppressLint
 import android.util.Log
+import androidx.compose.ui.geometry.isEmpty
+
 import androidx.paging.LOG_TAG
 import com.smcdeveloper.nobinoapp.data.repository.HomeRepository
 import androidx.paging.PagingSource
@@ -14,6 +16,7 @@ import com.smcdeveloper.nobinoapp.data.repository.SearchRepository
 import com.smcdeveloper.nobinoapp.util.Constants.USER_TOKEN
 import retrofit2.HttpException
 import java.io.IOException
+import kotlin.math.max
 
 class SearchDataSource(
 
@@ -31,45 +34,55 @@ class SearchDataSource(
 
     //  val specialId:Int
 
-) :PagingSource <Int,MovieResult.DataMovie.Item>()
+) :PagingSource <Int,MovieResult.DataMovie.Item>() {
+    var loadedItems = 0
 
 
-{
-   var loadedItems=0
-
-
-
-    override fun getRefreshKey(state: PagingState<Int, MovieResult.DataMovie.Item>): Int? {
-        Log.d("PagingSource","refresh...")
+    fun getRefreshKey1(state: PagingState<Int, MovieResult.DataMovie.Item>): Int? {
+        Log.d("PagingSource", "refresh...")
 
         return state.anchorPosition?.let { anchorPosition ->
             val anchorPage = state.closestPageToPosition(anchorPosition)
             anchorPage?.prevKey?.plus(size) ?: anchorPage?.nextKey?.minus(size)
 
-            Log.d("PagingSource", "🚀 Loading movies from  perv:${anchorPage?.prevKey} + next:${anchorPage?.nextKey} )")
+            Log.d(
+                "PagingSource",
+                "🚀 Loading movies from  perv:${anchorPage?.prevKey} + next:${anchorPage?.nextKey} )"
+            )
         }
 
 
     }
 
 
-     suspend fun load1(params: LoadParams<Int>): LoadResult<Int, MovieResult.DataMovie.Item> {
+    override fun getRefreshKey(state: PagingState<Int, MovieResult.DataMovie.Item>): Int? {
+        Log.d("PagingSource", "refresh...")
+        return state.anchorPosition?.let { anchorPosition ->
+            state.closestPageToPosition(anchorPosition)?.prevKey
+                ?: state.closestPageToPosition(anchorPosition)?.nextKey
+        }
+
+
+    }
+
+
+    suspend fun load1(params: LoadParams<Int>): LoadResult<Int, MovieResult.DataMovie.Item> {
         val offset = params.key ?: 0 // Default to 0 if no key provided
-        var size =20
+        var size = 20
 
 
-        size = if(params.loadSize==60) {
+        size = if (params.loadSize == 60) {
             20
         } else
             params.loadSize // The number of items to load per page
 
         //size1=20
-        Log.d("page" ,"offset is:${offset} size is: ${size}")
+        Log.d("page", "offset is:${offset} size is: ${size}")
 
 
         return try {
             // Make the API call with the correct parameters
-            Log.d("page" ,"current offset is:${offset} size is: ${size}")
+            Log.d("page", "current offset is:${offset} size is: ${size}")
 
 
             val response = repository.fetchMovies(
@@ -84,8 +97,6 @@ class SearchDataSource(
                 subtitle = subtitle
 
 
-
-
             )
 
             // Extract the data from the response
@@ -96,14 +107,14 @@ class SearchDataSource(
                 Log.d("NobinoApp", "PAGING3 Success: ${dataMovie.items}")
 
                 // Return a successful LoadResult.Page
-                val nextOffset = if (response.data.movieInfo.size!! < size ) null else offset + size
+                val nextOffset = if (response.data.movieInfo.size!! < size) null else offset + size
                 LoadResult.Page(
                     data = dataMovie.items?.filterNotNull() ?: emptyList(),
 
                     prevKey = if (offset == 0) null else offset - size,
 
 
-                 //   nextKey = if ((offset + size) >= (dataMovie.total ?: 0)) null else offset + size
+                    //   nextKey = if ((offset + size) >= (dataMovie.total ?: 0)) null else offset + size
                     nextKey = nextOffset
                 )
             } else {
@@ -123,7 +134,7 @@ class SearchDataSource(
         }
     }
 
-     suspend fun load2(params: LoadParams<Int>): LoadResult<Int, MovieResult.DataMovie.Item> {
+    suspend fun load2(params: LoadParams<Int>): LoadResult<Int, MovieResult.DataMovie.Item> {
         val offset = params.key ?: 0
         val limit = params.loadSize
 
@@ -149,7 +160,11 @@ class SearchDataSource(
             // ❗ Ensure API returns expected data
             if (response.data.movieInfo.items.isNullOrEmpty()) {
                 Log.d("PagingSource", "⛔ No more data available, stopping pagination.")
-                return LoadResult.Page(emptyList(), prevKey = null, nextKey = null) // Stop pagination
+                return LoadResult.Page(
+                    emptyList(),
+                    prevKey = null,
+                    nextKey = null
+                ) // Stop pagination
             }
 
             val nextOffset = if (response.data.movieInfo.items.size < limit) {
@@ -205,10 +220,6 @@ class SearchDataSource(
         }
 
 
-
-
-
-
     }
 
 
@@ -251,8 +262,93 @@ class SearchDataSource(
   */
 
 
-
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, MovieResult.DataMovie.Item> {
+        // The `key` IS the `offset` for the next page of data. For the very first load, it's null, so we use 0.
+        val offset = params.key ?: 0
+
+        // `loadSize` is the number of items to fetch (which corresponds to the `size` parameter in your API).
+        // It's determined by the PagingConfig in your ViewModel.
+        val limit = params.loadSize
+
+        Log.d("PagingSource", "🚀 Loading movies: offset=$offset, limit=$limit")
+
+        // Make the single API call with the correct offset and limit.
+        return try {
+
+
+
+            val response = repository.fetchMovies(
+                size = limit,
+                offset = offset,
+                tag = tagName,
+                categoty = categoryName,
+                countries = countries,
+                name = name,
+                persons = persons,
+                sounds = sounds,
+                subtitle = subtitle
+            )
+            val movies = response.data?.movieInfo?.items?.filterNotNull() ?: emptyList()
+
+            val nextKey = if (movies.isEmpty()) {
+                // If the API returns an empty list, we have reached the end of the data.
+                // Returning null tells the Paging library to stop loading more pages.
+                null
+            } else {
+                // The next offset is the current offset plus the page size.
+                // This follows your rule: 0, 18, 36, 54...
+                offset + limit
+            }
+
+            // Determine the previous offset (the previous key).
+            val prevKey = if (offset == 0) {
+                // We are on the first page, so there is no previous page.
+                null
+            } else {
+                // The previous offset is the current offset minus the page size.
+                // We use maxOf to prevent it from ever going below 0.
+                max(0, offset - limit)
+            }
+
+            // Return a successful page of data to the Paging library.
+            LoadResult.Page(
+                data = movies,
+                prevKey = prevKey,
+                nextKey = nextKey
+            )
+        }
+
+        catch (exception: IOException) {
+            // Handle network errors (e.g., no internet connection).
+            Log.e("PagingSource", "Network error while loading: ${exception.message}", exception)
+            return LoadResult.Error(exception)
+        } catch (exception: HttpException) {
+            // Handle HTTP errors (e.g., 404 Not Found, 500 Server Error).
+            Log.e("PagingSource", "HTTP error while loading: ${exception.message}", exception)
+            return LoadResult.Error(exception)
+        } catch (e: Exception) {
+            // Handle any other unexpected errors during the loading process.
+            Log.e("PagingSource", "❌ Error loading movies at offset=$offset: ${e.message}", e)
+            return LoadResult.Error(e)
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    suspend fun load5(params: LoadParams<Int>): LoadResult<Int, MovieResult.DataMovie.Item> {
 
         Log.d("PagingSource1", "🚀 Loading......")
         Log.d("PagingSource", "🚀 Loading......key is:000-* ${params.key}")
