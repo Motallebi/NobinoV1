@@ -14,6 +14,7 @@ sealed class Screen(val route: String) {
 
     data object Favorite : Screen("favorite_screen")
     data object Training : Screen("training_screen")
+    data object KidsByAge : Screen("kidsByAge_screen")
 
 
     data object Login : Screen("login_screen")

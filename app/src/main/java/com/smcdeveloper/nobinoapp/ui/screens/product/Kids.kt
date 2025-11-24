@@ -58,9 +58,12 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
 
 
 
+
+
     LaunchedEffect(true) {
         viewModel.fetchAllDataforKids(tags)
     }
+
 
 
 
@@ -143,6 +146,7 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
                     val movies = (movieDataState as NetworkResult.Success).data ?: emptyList()
 
                     val banerPics = (kidsBannerPics as NetworkResult.Success).data
+                    val ageRangesList = listOf("OVER2YEARS","OVER3YEARS","OVER10YEARS","OVER13YEARS","OVER15YEARS")
 
 
 
@@ -154,7 +158,229 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
 
 
 
+                     item {
 
+                         Box(
+                             modifier = Modifier.fillMaxWidth()
+                                 .height(200.dp)
+                                // .background(Color.Gray)
+
+
+                         )
+                         {
+
+                             Image(
+                                 painter = painterResource(R.drawable.kids_banner,),
+                                 contentDescription = "Background",
+                                contentScale = ContentScale.Crop ,// Ensures it covers the entire screen
+                                 modifier = Modifier.fillMaxWidth()
+
+
+                                 //modifier = Modifier.size(height = 166.dp,width = 320.dp)
+
+
+
+                             )
+
+                             Row()
+                             {
+                                 Box(
+                                     modifier = Modifier.weight(0.3f)
+                                         .fillMaxHeight()
+                                         .clickable{
+
+                                             val ageRanges = listOf(ageRangesList[4])
+                                            // val ageRangesString = ageRanges.joinToString(separator = ",")
+                                             navController.navigate(
+                                                 Screen.KidsByAge.route+"/${(ageRangesList[4])}/3"
+
+                                             )
+                                             {
+                                                 popUpTo(Screen.KidsByAge.route)
+                                                 {
+                                                     inclusive=true
+                                                 }
+
+
+
+                                             }
+
+
+
+
+
+
+                                         }
+                                      //   .background(Color.Red)
+
+                                 )
+                                 {
+                                     // Text("---")
+
+
+
+
+                                 }
+
+                                 Box(
+                                     modifier = Modifier.weight(0.3f)
+                                         .fillMaxHeight()
+                                         .clickable{
+
+
+                                             val ageRanges = listOf("OVER10YEARS", "OVER13YEARS")
+                                             val ageRangesString = ageRanges.joinToString(separator = ",")
+                                             navController.navigate(
+                                                 Screen.KidsByAge.route+"/$ageRangesString/2"
+
+                                             )
+                                             {
+                                                 popUpTo(Screen.KidsByAge.route)
+                                                 {
+                                                     inclusive=true
+                                                 }
+
+
+
+                                             }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                         }
+                                       //  .background(Color.Green)
+
+                                 )
+                                 {
+                                     // Text("---")
+
+
+
+
+                                 }
+
+
+
+                                 Box(
+                                     modifier = Modifier.weight(0.3f)
+                                         .fillMaxHeight()
+                                         .clickable{
+
+                                             val ageRanges = listOf(ageRangesList[0],ageRangesList[1])
+                                              val ageRangesString = ageRanges.joinToString(separator = ",")
+                                             navController.navigate(
+                                                 Screen.KidsByAge.route+"/$ageRangesString/1"
+
+                                             )
+                                             {
+                                                 popUpTo(Screen.KidsByAge.route)
+                                                 {
+                                                     inclusive=true
+                                                 }
+
+
+
+                                             }
+
+
+
+                                         }
+                                        // .background(Color.Blue)
+
+                                 )
+                                 {
+                                     // Text("---")
+
+
+
+
+                                 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                             }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                          /*   Image(
+                                 painter = painterResource(R.drawable.kids_banner_915,),
+                                 contentDescription = "Background",
+                                 contentScale = ContentScale.FillHeight, // Ensures it covers the entire screen
+
+                                 modifier = Modifier.size(height = 166.dp,width = 320.dp)
+                                     .fillMaxWidth()
+
+
+
+                             )*/
+
+                            /* Image(
+                                 painter = painterResource(R.drawable.kids_banner_38,),
+                                 contentDescription = "Background",
+                                 contentScale = ContentScale.FillHeight, // Ensures it covers the entire screen
+                                 modifier = Modifier.size(height = 166.dp,width = 320.dp)
+
+
+
+                             )*/
+
+
+
+
+
+
+
+
+
+
+
+                         }
+
+
+
+
+
+
+
+
+
+
+
+                     }
 
 
 

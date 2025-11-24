@@ -47,7 +47,19 @@ interface SearchApi {
     ): Response<MovieResult>
 
 
+    @GET("api/products")
+    suspend fun getAgeRelatedMoviesWithPages(
+        @Query("size") size: Int = 20,
+        @Query("category") categoris :List<String>? = emptyList(),
+        @Query("tags" ,encoded = true) tags: String?= null,
+        @Query("offset") offset: Int = 0,
+        @Query("ages") ages: List<String>? = null
 
+
+
+
+
+    ): Response<MovieResult>
 
 
 

@@ -493,7 +493,9 @@ fun DynamicMoviesGrid(
     modifier: Modifier = Modifier,
     onMovieClick: (MovieResult.DataMovie.Item) -> Unit = {}, // Handles movie card clicks
     onInfoClick: (MovieResult.DataMovie.Item) -> Unit = {} // Handles informational card clicks
-) {
+)
+
+{
     LazyVerticalGrid(
         columns = GridCells.Fixed(2), // Adjust to your desired grid layout
         modifier = modifier.fillMaxSize()

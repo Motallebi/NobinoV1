@@ -34,6 +34,7 @@ import com.smcdeveloper.nobinoapp.ui.screens.home.HomeScreen
 import com.smcdeveloper.nobinoapp.ui.screens.home.KidsScreen
 import com.smcdeveloper.nobinoapp.ui.screens.login.LoginScreen
 import com.smcdeveloper.nobinoapp.ui.screens.movie.MovieScreen
+import com.smcdeveloper.nobinoapp.ui.screens.product.KidsAgeSection
 import com.smcdeveloper.nobinoapp.ui.screens.product.ProductDetailPage
 import com.smcdeveloper.nobinoapp.ui.screens.product.ProductScreen
 import com.smcdeveloper.nobinoapp.ui.screens.profile.ContactUs
@@ -97,6 +98,63 @@ fun SetupNavGraph(
 
 
         }
+
+        composable(
+
+            route = Screen.KidsByAge.route + "/{ageRange}/{age}",
+            arguments = listOf(
+                navArgument("ageRange")
+                {
+                    type = NavType.StringType
+
+
+                },
+
+                navArgument("age")
+                {
+                    type = NavType.StringType
+
+
+                },
+
+
+            )
+
+
+
+
+            ,
+        )
+
+
+        {
+            val ageRangesString = it.arguments?.getString("ageRange") ?: ""
+            val age = it.arguments?.getString("age") ?: ""
+
+            val ageRangeList: List<String> = ageRangesString.split(',').filter { it.isNotBlank() }
+
+
+
+            KidsAgeSection(
+                navController = navController,
+                ageRange = ageRangeList,
+                age = age
+
+
+            )
+
+        }
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -467,20 +525,19 @@ fun SetupNavGraph(
             val username = backStackEntry.arguments?.getString("username") ?: ""
             // val age = backStackEntry.arguments?.getString("age") ?: ""
             val phone = backStackEntry.arguments?.getString("userPhone") ?: ""
-         //   val otpState by sharedProfileViewModel.otpValidationState.collectAsState()
+            //   val otpState by sharedProfileViewModel.otpValidationState.collectAsState()
 
-           /* LaunchedEffect(otpState.isOtpInvalid) {
-                Log.d("navhost", "is otp valid  ${otpState.isOtpInvalid}")
-                // We trigger the clear action when the state goes from TRUE -> FALSE.
-                // This means the 2-second delay in the ViewModel has just finished.
-               *//* if (!otpState.isOtpInvalid && otpState.error == null) {
+            /* LaunchedEffect(otpState.isOtpInvalid) {
+                 Log.d("navhost", "is otp valid  ${otpState.isOtpInvalid}")
+                 // We trigger the clear action when the state goes from TRUE -> FALSE.
+                 // This means the 2-second delay in the ViewModel has just finished.
+                *//* if (!otpState.isOtpInvalid && otpState.error == null) {
                     otpValues = List(5) { "" }
                 }*//*
             }
 
 
             Log.d("navhost", "is otp invalid ${otpState.isOtpInvalid}")*/
-
 
 
             // State for the OTP text fields is managed here at the top level.
@@ -595,7 +652,7 @@ fun SetupNavGraph(
                 loginViewModel = sharedLoginViewModel,
 
 
-            )
+                )
 
 
         }
@@ -604,31 +661,26 @@ fun SetupNavGraph(
         // 5. Call your new, stateless UI. Pass state down and events up.
 
 
+        /*  OtpValidationScreen1(
+              mode = mode,
+              navController = navController,
+              refNumber = refNumber,
+              name= name,
+              username= backStackEntry.arguments?.getString("username").toString(),
+              avatarId =  backStackEntry.arguments?.getInt("avatarId") ?: 1,
+            //  loginViewModel = loginViewModel,
+              profileId = profileId,
+              dataStoreViewModel = sharedDataStoreViewModel,
+              profileViewModel = sharedProfileViewModel,
+            //  loginViewModel = sharedLoginViewModel,
+
+              selectedAge = selectedAge
 
 
+          )
 
 
-
-            /*  OtpValidationScreen1(
-                  mode = mode,
-                  navController = navController,
-                  refNumber = refNumber,
-                  name= name,
-                  username= backStackEntry.arguments?.getString("username").toString(),
-                  avatarId =  backStackEntry.arguments?.getInt("avatarId") ?: 1,
-                //  loginViewModel = loginViewModel,
-                  profileId = profileId,
-                  dataStoreViewModel = sharedDataStoreViewModel,
-                  profileViewModel = sharedProfileViewModel,
-                //  loginViewModel = sharedLoginViewModel,
-
-                  selectedAge = selectedAge
-
-
-              )
-
-
-        }*/
+    }*/
 
 
 

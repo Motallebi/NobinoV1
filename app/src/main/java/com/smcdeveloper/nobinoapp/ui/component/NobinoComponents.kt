@@ -2283,6 +2283,79 @@ fun NobinoSpecialRowBySection3(
 
 
 
+@Composable
+fun NobinoSpecialRowWithText(
+    title: String,
+    navController: NavHostController,
+
+    //  modifier: Modifier
+) {
+
+
+
+    // Log.d("categoty","tags are ${section.tags.toString()}")
+
+    Row(
+
+        modifier = Modifier
+            .fillMaxWidth(),
+        // .padding(top = 10.dp)
+        //  .padding(start = 10.dp)
+        //  .background(Color.Green),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+
+
+    )
+
+    {
+
+        Text(
+            title,
+            style = MaterialTheme.typography.nobinoVazir_16,
+            color = Color.Black
+
+
+
+
+        )
+
+        Row(
+            // modifier = Modifier,
+
+            verticalAlignment = Alignment.CenterVertically
+
+
+        ) {
+
+
+
+
+            Icon(
+                painterResource(R.drawable.left),
+                "",
+                tint = Color.White,
+                modifier = Modifier.size(32.dp)
+                    .clickable{
+
+                        navController.popBackStack()
+
+
+
+                    }
+
+
+            )
+
+
+        }
+
+
+    }
+
+
+}
+
 
 
 
@@ -2584,11 +2657,17 @@ fun SeriesCardWithAnimation(
 
     ) {
         val imageData =
-            if (info.images!!.isNotEmpty()) info.images.get(0)?.src.toString() else DEFAULT_IMAGE_POSETR
+            info.images!!.filter { it?.imageType =="POSTER" }
+        val imagePath=imageData.firstOrNull()
+
+
+
+
+         val path=   if ( imagePath?.src!=null  ) imagePath.src  else DEFAULT_IMAGE_POSETR
         AsyncImage(
 
 
-            model = IMAGE_BASE_URL + imageData,
+            model = IMAGE_BASE_URL + path,
 
             contentDescription = "Layer 1",
             contentScale = ContentScale.Crop,
