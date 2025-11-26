@@ -1,7 +1,6 @@
 package com.smcdeveloper.nobinoapp.viewmodel
 
 import android.net.Uri
-import android.util.Log
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.net.toUri
@@ -17,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
@@ -130,7 +130,7 @@ class VideoPlayerViewModel @Inject constructor(val repository: ProductDetailsRep
 
         val result = repository.getProductAdv(productId)
         val link=result.data?.advertie?.fileUrl.toString().toUri()
-        Log.d("VideoPlayer", "Playing Ad → url=$link")
+        Timber.d("Playing Ad → url=$link")
         return link
 
 
@@ -144,8 +144,8 @@ class VideoPlayerViewModel @Inject constructor(val repository: ProductDetailsRep
         val link= result.data?.data?.videoLink.toString().toUri()
 
 
-        Log.d("VideoPlayer", "Video Link→ url=$link")
-        Log.d("VideoPlayer", "product id → url=$productId")
+        Timber.d("Video Link→ url=$link")
+        Timber.d("product id → url=$productId")
 
         return link
 
@@ -166,7 +166,7 @@ class VideoPlayerViewModel @Inject constructor(val repository: ProductDetailsRep
     fun startAd(productId: Int) {
         viewModelScope.launch {
             _currentVideoUri.value = getAdsLink(productId)
-            Log.d("VideoPlayer", "Playing Ad → url=$_currentVideoUri.value ")
+            Timber.d("Playing Ad → url=$_currentVideoUri.value ")
 
             var totalAddTime=12
             var timeLeft = 12

@@ -1,6 +1,5 @@
 package com.smcdeveloper.nobinoapp.viewmodel
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smcdeveloper.nobinoapp.util.Constants.USER_LOGIN_STATUS
@@ -12,7 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-
+import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
@@ -35,7 +34,7 @@ class LoginViewModel @Inject constructor():ViewModel() {
             while (isActive )
             {
 
-                Log.d("timer","timer is ...${_loginTimer.value}")
+                Timber.d("timer is ...${_loginTimer.value}")
                 delay(1000)
                 _loginTimer.value--
 
@@ -93,7 +92,7 @@ class LoginViewModel @Inject constructor():ViewModel() {
        _isUserLogin.value=isloging
         USER_LOGIN_STATUS=isloging
 
-      //  Log.d("log","viewModel login value is"+_isLoging.value)
+      //  Timber.d("log","viewModel login value is"+_isLoging.value)
 
 
 

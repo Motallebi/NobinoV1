@@ -1,7 +1,5 @@
 package com.smcdeveloper.nobinoapp.viewmodel
 
-import android.util.Log
-import androidx.compose.animation.core.copy
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,10 +24,7 @@ import com.smcdeveloper.nobinoapp.data.model.profile.UserInfo
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.data.repository.ProfileRepository
 import com.smcdeveloper.nobinoapp.navigation.Screen
-import com.smcdeveloper.nobinoapp.ui.screens.profile.EditProfileScreenState
-import com.smcdeveloper.nobinoapp.ui.screens.profile.EditingField
 import com.smcdeveloper.nobinoapp.ui.screens.profile.OtpValidationState
-
 import com.smcdeveloper.nobinoapp.ui.screens.profile.ProfileScreenState
 import com.smcdeveloper.nobinoapp.ui.screens.profile.ProfileUiState
 import com.smcdeveloper.nobinoapp.ui.screens.profile.RegisterUiState
@@ -56,6 +51,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import java.io.IOException
 import javax.inject.Inject
 
@@ -148,7 +144,7 @@ class ProfileViewModel @Inject constructor(
 
     // Called when the user types in the phone number field
     fun onPhoneNumberChange(newNumber: String) {
-        Log.d("navhost", "onPhoneNumberChange ${newNumber}")
+        Timber.d("onPhoneNumberChange ${newNumber}")
        val phone= DigitHelper.digitByLocateFaToEn(newNumber)
         val isValid = phone.length == 11 && phone.startsWith("09")
         _registerUiState.update {
@@ -249,7 +245,6 @@ class ProfileViewModel @Inject constructor(
 
 
 
-
     fun clearOtpInvalidFlag() {
         if (_otpValidationState.value.isOtpInvalid) {
             _otpValidationState.update { it.copy(isOtpInvalid = false) }
@@ -290,19 +285,19 @@ class ProfileViewModel @Inject constructor(
 
             // A. Handle different modes first
             if (mode == "Activation") {
-                Log.d("active_profile", "Activation Mode.. ${profileIdToActivate}")
-                Log.d("active_profile", "Activation Mode.. uistateid ${_uiState.value.activeProfileId}")
+                Timber.d("Activation Mode.. ${profileIdToActivate}")
+                Timber.d("Activation Mode.. uistateid ${_uiState.value.activeProfileId}")
 
 
 
                 handleProfileActivation(refNumber, _uiState.value.activeProfileId,otp)
                 return@launch
             } else if (mode == "SubProfile") {
-                Log.d("active_profile", "SubProfile Creation Mode.. ${profileIdToActivate}")
-                Log.d("active_profile", "SubProfile Creation Name.. ${subProfileName}")
-                Log.d("active_profile", "SubProfile Creation AGE.. ${subProfileAge}")
-                Log.d("active_profile", "SubProfile Creation AVATAR_ID.. ${subProfileAvatarId}")
-                Log.d("active_profile", "SubProfile Creation AVATAR_ID.. ${otp}")
+                Timber.d("SubProfile Creation Mode.. ${profileIdToActivate}")
+                Timber.d("SubProfile Creation Name.. ${subProfileName}")
+                Timber.d("SubProfile Creation AGE.. ${subProfileAge}")
+                Timber.d("SubProfile Creation AVATAR_ID.. ${subProfileAvatarId}")
+                Timber.d("SubProfile Creation AVATAR_ID.. ${otp}")
                 completeProfileCreationNew(
                     auth = "",
                     otp = otp,
@@ -485,9 +480,8 @@ class ProfileViewModel @Inject constructor(
 
 
        // getUserProfile()
-        Log.d("Profile", "ViewModel created")
-        Log.d(
-            "profile",
+        Timber.d("ViewModel created")
+        Timber.d(
             "initialize State.... name is ${_name.value} username is ${_username.value}"
         )
 
@@ -582,25 +576,24 @@ class ProfileViewModel @Inject constructor(
 
             _validationEvents.emit(ValidationStatus.Error)
             _validationStatus.emit(ValidationStatus.Error)
-            Log.d("valid", "Status is Error")
+            Timber.d("Status is Error")
 
             delay(1000)
             _validationEvents.emit(ValidationStatus.Default)
             _validationStatus.emit(ValidationStatus.Default)
-            Log.d("valid", "Status is Default")
+            Timber.d("Status is Default")
         }
     }
 
 
     fun setProfileData(name: String, username: String, avatarId: Int, age: String) {
-        Log.d("profile", "set profile......")
+        Timber.d("set profile......")
         _name.value = name
         _username.value = username
         _avatarId.value = avatarId
         _age.value = age
 
-        Log.d(
-            "profile",
+        Timber.d(
             "initialize State.... name is ${_name.value} username is ${_username.value}"
         )
     }
@@ -847,9 +840,8 @@ class ProfileViewModel @Inject constructor(
 
 
     fun completeProfileActivation(requestId: String, profileId: Int) {
-        Log.d("profile", "completeProfileActivation.. ${requestId}")
-        Log.d(
-            "profile",
+        Timber.d("completeProfileActivation.. ${requestId}")
+        Timber.d(
             "completeProfileActivation..OTP  otpCode:${otpCode.value} otpState:${inputOtpState}"
         )
 
@@ -869,11 +861,11 @@ class ProfileViewModel @Inject constructor(
                     _message.emit("Profile Activated")
 
 
-                    Log.d("profile", "completeProfileActivation..${result.data?.profileId}")
-                    Log.d("profile", "completeProfileActivation")
+                    Timber.d("completeProfileActivation..${result.data?.profileId}")
+                    Timber.d("completeProfileActivation")
 
                 } else if (result is NetworkResult.Error) {
-                    Log.d("profile", "completeProfileActivation..${result.message} ${result.code} ")
+                    Timber.d("completeProfileActivation..${result.message} ${result.code} ")
 
 
                 }
@@ -895,9 +887,8 @@ class ProfileViewModel @Inject constructor(
 
 
     fun completeProfileActivation1(requestId: String, profileId: Int) {
-        Log.d("profile", "completeProfileActivation.. ${requestId}")
-        Log.d(
-            "profile",
+        Timber.d("completeProfileActivation.. ${requestId}")
+        Timber.d(
             "completeProfileActivation..OTP  otpCode:${otpCode.value} otpState:${inputOtpState}"
         )
 
@@ -917,11 +908,11 @@ class ProfileViewModel @Inject constructor(
                     _message.emit("Profile Activated")
 
 
-                    Log.d("profile", "completeProfileActivation..${result.data?.profileId}")
-                    Log.d("profile", "completeProfileActivation")
+                    Timber.d("completeProfileActivation..${result.data?.profileId}")
+                    Timber.d("completeProfileActivation")
 
                 } else if (result is NetworkResult.Error) {
-                    Log.d("profile", "completeProfileActivation..${result.message} ${result.code} ")
+                    Timber.d("completeProfileActivation..${result.message} ${result.code} ")
 
 
                 }
@@ -1108,7 +1099,7 @@ class ProfileViewModel @Inject constructor(
     ) {
 
 
-        Log.d("valdiate", "ref num is $refNumber otp is $otp mobile is $mobile")
+        Timber.d("ref num is $refNumber otp is $otp mobile is $mobile")
 
 
         viewModelScope.launch {
@@ -1153,7 +1144,7 @@ class ProfileViewModel @Inject constructor(
 
             delay(2000)
             val response = repository.getUserProfile(auth) // Fetch data and update state
-            Log.d("valid2", "response is ${response.data.toString()}")
+            Timber.d("response is ${response.data.toString()}")
 
             val code = response.code
 
@@ -1211,8 +1202,8 @@ class ProfileViewModel @Inject constructor(
                 is NetworkResult.Success -> {
                     // Handle Success case cleanly
                     _userProfile.value = NetworkResult.Success(response.data)
-                    Log.d("profile", "response is.... ${response.data.toString()}")
-                    Log.d("profile", "response is.... ${response.data?.profileData?.firstName}")
+                    Timber.d("response is.... ${response.data.toString()}")
+                    Timber.d("response is.... ${response.data?.profileData?.firstName}")
                     val userInfo =UserInformation(
                         userEmail = response.data?.profileData?.email ?:"",
                         userName = response.data?.profileData?.firstName ?:"",
@@ -1317,7 +1308,7 @@ class ProfileViewModel @Inject constructor(
 
 
 
-        Log.d("update", "user email is $userEmail")
+        Timber.d("user email is $userEmail")
 
 
 
@@ -1351,9 +1342,9 @@ class ProfileViewModel @Inject constructor(
 
 
 
-                Log.d("update", "code is ${result.data?.profileData?.errorCode}")
-                Log.d("update", "code is ${result.toString()}")
-                Log.d("update", "code is ${result.code}")
+                Timber.d("code is ${result.data?.profileData?.errorCode}")
+                Timber.d("code is ${result.toString()}")
+                Timber.d("code is ${result.code}")
 
                 when (code) {
                     200 -> {
@@ -1449,18 +1440,17 @@ class ProfileViewModel @Inject constructor(
     )
     {
 
-        Log.d("profile", "initialize State....")
+        Timber.d("initialize State....")
         viewModelScope.launch {
             _profileState.value = NetworkResult.Loading()
             // Save profile data for later use in step 2
-            Log.d("profile", "initialize State.... name is $name user name is $username ")
+            Timber.d("initialize State.... name is $name user name is $username ")
             //  setProfileData(name, username)
-            Log.d(
-                "profile",
+            Timber.d(
                 "initialize State.... name is ${_name.value} username is ${_username.value}"
             )
 
-            //Log.d("profile","initialize State.... name is $_name name is ${_username.value} ")
+            //Timber.d("initialize State.... name is $_name name is ${_username.value} ")
 
 
             val step0Request = NewUserProfileRequest(step = 0, age = age)
@@ -1473,15 +1463,15 @@ class ProfileViewModel @Inject constructor(
 
                 _requestId.value = step0Response.data?.requestId
                 // You might want to update state here to show that OTP has been sent.
-                Log.d("profile", "requestid is....${requestId.value}")
+                Timber.d("requestid is....${requestId.value}")
                 _profileState.value = step0Response
             } else if (step0Response is NetworkResult.Error) {
                 _profileState.value = step0Response
             }
         }
 
-        Log.d("profile", "requestid is....${requestId.value}")
-        Log.d("profile", "end of initialize State....")
+        Timber.d("requestid is....${requestId.value}")
+        Timber.d("end of initialize State....")
 
 
     }
@@ -1691,7 +1681,7 @@ class ProfileViewModel @Inject constructor(
         avatarId: Int,age: String,
         requestId:String) {
 
-        Log.d("profile", "username is:" + _username.value + "name is .." + _name.value)
+        Timber.d("username is:" + _username.value + "name is .." + _name.value)
 
         viewModelScope.launch {
             completeProfileCreationFlowNew(
@@ -1721,7 +1711,7 @@ class ProfileViewModel @Inject constructor(
 
     fun completeProfileCreation(auth: String) {
 
-        Log.d("profile", "username is:" + _username.value + "name is .." + _name.value)
+        Timber.d("username is:" + _username.value + "name is .." + _name.value)
 
         viewModelScope.launch {
             completeProfileCreationFlow(
@@ -1738,15 +1728,15 @@ class ProfileViewModel @Inject constructor(
 
 
     fun getUserProfile() {
-        Log.d("profile", "fetch user profile")
+        Timber.d("fetch user profile")
         _isLoading.value = true
 
         viewModelScope.launch {
             _isLoading.value = true
 
             val result = repository.getCurrentUserProfile()
-            Log.d("profile", "fetch user profile ${result.data?.size}")
-            result.data?.size?.let { Log.d("profile", "fetch user profile ${it<3}") }
+            Timber.d("fetch user profile ${result.data?.size}")
+            result.data?.size?.let { Timber.d("fetch user profile ${it<3}") }
 
 
             _activeUserProfile.value = result
@@ -1802,9 +1792,9 @@ class ProfileViewModel @Inject constructor(
         _userEmail.value = email
 
 
-        Log.d("update", "user email is $email")
+        Timber.d("user email is $email")
 
-        Log.d("update", "user email is ${userEmail.value}")
+        Timber.d("user email is ${userEmail.value}")
 
 
     }

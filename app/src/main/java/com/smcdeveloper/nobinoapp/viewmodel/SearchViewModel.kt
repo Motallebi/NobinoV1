@@ -1,6 +1,5 @@
 package com.smcdeveloper.nobinoapp.viewmodel
 
-import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -10,13 +9,9 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.filter
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
-import com.smcdeveloper.nobinoapp.data.model.search.Countries
 import com.smcdeveloper.nobinoapp.data.model.search.SearchParams
-import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.data.repository.SearchRepository
-import com.smcdeveloper.nobinoapp.data.source.ProductBySpecialCategoryDataSource
 import com.smcdeveloper.nobinoapp.data.source.SearchDataSource
-import com.smcdeveloper.nobinoapp.util.Constants.NOBINO_LOG_TAG
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -35,7 +30,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
+import timber.log.Timber
 import javax.inject.Inject
 @HiltViewModel
 class SearchViewModel @Inject constructor(private val repository: SearchRepository):ViewModel() {
@@ -115,8 +110,8 @@ class SearchViewModel @Inject constructor(private val repository: SearchReposito
 
 
     ) {
-        Log.d("search", "updating search params")
-        Log.d("search", "actors are $tag")
+        Timber.d("updating search params")
+        Timber.d("actors are $tag")
 
 
         _searchParams.value = SearchParams(
@@ -143,11 +138,11 @@ class SearchViewModel @Inject constructor(private val repository: SearchReposito
     val moviesFlow = _searchParams
         .debounce(500L)
         .onEach { params ->
-            Log.d("SearchViewModel", "Received search parameters: $params")
+            Timber.d("Received search parameters: $params")
         }
         .flatMapLatest { params ->
             if (params.query.isBlank() && params.tag.isBlank() && false) {
-                Log.d("SearchViewModel", "Query is blank. Emitting empty PagingData.")
+                Timber.d("Query is blank. Emitting empty PagingData.")
                 flowOf(PagingData.empty())
             }
 
@@ -193,8 +188,7 @@ class SearchViewModel @Inject constructor(private val repository: SearchReposito
 
 
 
-                Log.d(
-                    "SearchViewModel",
+                Timber.d(
                     "Searching with query: ${params.query}, tag: ${params.tag}, category: ${params.category}, countries: ${params.countries}"
                 )
 
@@ -224,7 +218,7 @@ class SearchViewModel @Inject constructor(private val repository: SearchReposito
             }
         }
         .onEach {
-            Log.d("SearchViewModel", "New PagingData emitted.")
+            Timber.d("New PagingData emitted.")
 
         }
 
@@ -462,8 +456,8 @@ fun getMovieFlow(tags:String):StateFlow<PagingData<MovieResult.DataMovie.Item>>
 
 
     fun getMovies(tag: String,categoryName:List<String>,countries:String,name:String,size:Int): Flow<PagingData<MovieResult.DataMovie.Item>> {
-        Log.d(NOBINO_LOG_TAG,"getmovie......")
-        Log.d(NOBINO_LOG_TAG, "tag is......${tag.toString()}")
+        Timber.d("getmovie......")
+        Timber.d("tag is......${tag.toString()}")
 
         return Pager(
             config = PagingConfig(
@@ -475,7 +469,7 @@ fun getMovieFlow(tags:String):StateFlow<PagingData<MovieResult.DataMovie.Item>>
 
             pagingSourceFactory = {
 
-                Log.d(NOBINO_LOG_TAG, "Creating new MoviePagingSource with categoryId: ${tag.toString()}")
+                Timber.d("Creating new MoviePagingSource with categoryId: ${tag.toString()}")
 
                 SearchDataSource(
                     repository, tagName =tag,

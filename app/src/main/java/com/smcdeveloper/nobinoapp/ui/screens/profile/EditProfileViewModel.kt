@@ -1,6 +1,5 @@
 package com.smcdeveloper.nobinoapp.ui.screens.profile
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smcdeveloper.nobinoapp.data.model.profile.UpdateUserProfileRequest
@@ -14,6 +13,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import java.io.IOException
 import javax.inject.Inject
 
@@ -44,8 +44,8 @@ class EditProfileViewModel @Inject constructor( private val repository: ProfileR
                 is NetworkResult.Success -> {
                     // Handle Success case cleanly
 
-                    Log.d("profile", "response is.... ${response.data.toString()}")
-                    Log.d("profile", "response is.... ${response.data?.profileData?.firstName}")
+                    Timber.d("response is.... ${response.data.toString()}")
+                    Timber.d("response is.... ${response.data?.profileData?.firstName}")
                     val userInfo =UserInformation(
                         userEmail = response.data?.profileData?.email ?:"",
                         userName = response.data?.profileData?.firstName ?:"",
@@ -245,9 +245,9 @@ class EditProfileViewModel @Inject constructor( private val repository: ProfileR
 
 
 
-                Log.d("update", "code is ${result.data?.profileData?.errorCode}")
-                Log.d("update", "code is ${result.toString()}")
-                Log.d("update", "code is ${result.code}")
+                Timber.d("code is ${result.data?.profileData?.errorCode}")
+                Timber.d("code is ${result.toString()}")
+                Timber.d("code is ${result.code}")
 
                 when (code) {
                     200 -> {

@@ -2,10 +2,8 @@ package com.smcdeveloper.nobinoapp.ui.player
 
 import android.content.Context
 import android.net.Uri
-import android.util.Log
 import android.view.Surface
 import androidx.annotation.OptIn
-import androidx.collection.emptyLongSet
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -21,7 +19,6 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.data.repository.ProductDetailsRepository
-import com.smcdeveloper.nobinoapp.viewmodel.VideoState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -32,9 +29,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.launch
-
+import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
@@ -397,7 +393,7 @@ class PlayerViewModel @Inject constructor(
 
     private fun setPlaybackSpeed(speed: Float) {
 
-        Log.d("VideoPlayer", "setPlaybackSpeed $speed")
+        Timber.d("setPlaybackSpeed $speed")
 
         exoPlayer.playbackParameters = PlaybackParameters(speed)
         _playerUiModel.value = _playerUiModel.value.copy(
@@ -491,7 +487,7 @@ class PlayerViewModel @Inject constructor(
 
 
     fun makeLog() {
-        Log.d("VideoPlayer", "makeLog")
+        Timber.d("makeLog")
 
     }
 
@@ -536,7 +532,7 @@ class PlayerViewModel @Inject constructor(
 
 
         val result = repository.getProductAdv(productId)
-        Log.d("VideoPlayer", "getsAdd → ${result.data?.advertie.toString()}")
+        Timber.d("getsAdd → ${result.data?.advertie.toString()}")
 
 
         val link = result.data?.advertie?.fileUrl
@@ -546,7 +542,7 @@ class PlayerViewModel @Inject constructor(
         }
 
 
-        Log.d("VideoPlayer", "Playing Ad → url=$link")
+        Timber.d("Playing Ad → url=$link")
 
         _currentVideoUris
 
@@ -561,10 +557,10 @@ class PlayerViewModel @Inject constructor(
 
 
     private suspend fun getAdsLink(productId: Int): String {
-        Log.d("VideoPlayer2", "ads Video Link→ url=")
+        Timber.d("ads Video Link→ url=")
         val result = repository.getProductAdv(productId)
         val link = result.data?.advertie?.fileUrl
-        Log.d("VideoPlayer2", "ads Video Link→ url=$link")
+        Timber.d("ads Video Link→ url=$link")
         return link!!
 
 
@@ -580,8 +576,8 @@ class PlayerViewModel @Inject constructor(
         val link = result.data?.data?.videoLink
 
 
-        Log.d("VideoPlayer", "Video Link→ url=$link")
-        Log.d("VideoPlayer", "product id → url=$productId")
+        Timber.d("Video Link→ url=$link")
+        Timber.d("product id → url=$productId")
 
         //_currentVideoUri.value = NetworkResult.Success(link.toString())
         _playerUiModel.value = playerUiModel.value.copy(
@@ -668,7 +664,7 @@ class PlayerViewModel @Inject constructor(
        /* viewModelScope.launch {
             //_currentVideoUri.value =
             getAdsLink(productId)
-            Log.d("VideoPlayer", "Playing Ad → url=${_currentVideoUri.value}")
+            Timber.d("Playing Ad → url=${_currentVideoUri.value}")
 
             var totalAddTime = 12
             var timeLeft = 12
@@ -685,7 +681,7 @@ class PlayerViewModel @Inject constructor(
     fun stopPlayBack() {
 
         exoPlayer.stop()
-        Log.d("VideoPlayer", "StopPlayBack")
+        Timber.d("StopPlayBack")
 
 
     }
@@ -734,8 +730,8 @@ class PlayerViewModel @Inject constructor(
     override fun onCleared() {
         super.onCleared()
         exoPlayer.release()
-        Log.d(
-            "VideoPlayer", "Re" +
+        Timber.d(
+            "Re" +
                     "leasePlayBack"
         )
     }
@@ -763,7 +759,7 @@ class PlayerViewModel @Inject constructor(
 
             is Init -> {
 
-                Log.d("VideoPlayer", "Init ${action.streamUrls}")
+                Timber.d("Init ${action.streamUrls}")
 
                 // setUri(Uri.parse(streamUrl))
 

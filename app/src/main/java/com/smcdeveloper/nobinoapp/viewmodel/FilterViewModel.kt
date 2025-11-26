@@ -1,6 +1,5 @@
 package com.smcdeveloper.nobinoapp.viewmodel
 
-import android.util.Log
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.SnapshotStateMap
@@ -19,6 +18,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
@@ -39,12 +39,11 @@ class FilterViewModel @Inject constructor(private val filterRepository: FilterRe
 
 
 
-
     fun updateIconVisibility(showIcon:Boolean)
     {
 
         _isShowClearIconVisible.value=showIcon
-        //  Log.d("log","viewModel login value is"+_isLoging.value)
+        //  Timber.d("log","viewModel login value is"+_isLoging.value)
 
 
 
@@ -175,8 +174,8 @@ class FilterViewModel @Inject constructor(private val filterRepository: FilterRe
 
     fun getCheckState(key:String):Boolean
     {
-        Log.d("Filter3", "ViewModel $key")
-        Log.d("Filter3" , "status is  ${_genreCheckBoxStates.value["Thriller"]}")
+        Timber.d("ViewModel $key")
+        Timber.d("status is  ${_genreCheckBoxStates.value["Thriller"]}")
 
         return _genreCheckBoxStates.value.getOrDefault(key, false)
 
@@ -285,13 +284,12 @@ class FilterViewModel @Inject constructor(private val filterRepository: FilterRe
         viewModelScope.launch {
             _genres.value = NetworkResult.Loading()
             val data = filterRepository.fetchGenres()
-            Log.d("FilterViewModel", "API Response: $data") // ✅ Log API response
+            Timber.d("API Response: $data") // ✅ Log API response
 
             // 🔴 Extract `personInfo` list only if API call is successful
             _genres.value = when (data) {
                 is NetworkResult.Success -> {
-                    Log.d(
-                        "FilterViewModel",
+                    Timber.d(
                         "Raw API Data: ${data.data?.genreInfo}" + "SIZE IS =" + data.data?.genreInfo?.size
 
                     ) // ✅ Log Unfiltered Data
@@ -303,8 +301,7 @@ class FilterViewModel @Inject constructor(private val filterRepository: FilterRe
 
 
                     }
-                    Log.d(
-                        "FilterViewModel",
+                    Timber.d(
                         "Filtered Genres: ${filteredGenres} Data Size IS : ${filteredGenres?.size}"
                     ) // ✅ Log Filtered Data
 
@@ -412,13 +409,13 @@ class FilterViewModel @Inject constructor(private val filterRepository: FilterRe
 
     fun onRemoveAllClick(filterType:FilterType) {
         if (filterType == FilterType.GENRE) {
-            Log.d("OnRemoveAll", "Genre Filter Clicked")
+            Timber.d("Genre Filter Clicked")
             // Get the current list of genres and reset their checkbox states
             val currentGenres = (_genres.value as? NetworkResult.Success)?.data ?: emptyList()
             val updatedCheckBoxStates = _genreCheckBoxStates.value.toMutableMap()
             currentGenres.forEach { genre ->
                 updatedCheckBoxStates[genre.translatedName.toString()] = false
-                Log.d("OnRemoveAll", "Genre Filter Clicked ${genre.translatedName}")
+                Timber.d("Genre Filter Clicked ${genre.translatedName}")
 
 
             }
@@ -429,13 +426,13 @@ class FilterViewModel @Inject constructor(private val filterRepository: FilterRe
 
 
         if (filterType == FilterType.COUNTRY) {
-            Log.d("OnRemoveAll", "Genre Filter Clicked")
+            Timber.d("Genre Filter Clicked")
             // Get the current list of genres and reset their checkbox states
             val currentCountries = (_countries.value as? NetworkResult.Success)?.data?.countryInfo ?: emptyList()
             val updatedCheckBoxStates = _countryCheckBoxStates.value.toMutableMap()
             currentCountries.forEach { country ->
                 updatedCheckBoxStates[country.name.toString()] = false
-               // Log.d("OnRemoveAll", "Genre Filter Clicked ${genre.translatedName}")
+               // Timber.d("Genre Filter Clicked ${genre.translatedName}")
 
 
             }
@@ -446,13 +443,13 @@ class FilterViewModel @Inject constructor(private val filterRepository: FilterRe
 
 
         if (filterType == FilterType.ACTOR) {
-            Log.d("OnRemoveAll", "Genre Filter Clicked")
+            Timber.d("Genre Filter Clicked")
             // Get the current list of genres and reset their checkbox states
             val currentActors = (_actors.value as? NetworkResult.Success)?.data ?: emptyList()
             val updatedCheckBoxStates = _actorCheckBoxStates.value.toMutableMap()
             currentActors.forEach { actor ->
                 updatedCheckBoxStates[actor.id.toString()] = false
-                // Log.d("OnRemoveAll", "Genre Filter Clicked ${genre.translatedName}")
+                // Timber.d("Genre Filter Clicked ${genre.translatedName}")
 
 
             }
@@ -462,13 +459,13 @@ class FilterViewModel @Inject constructor(private val filterRepository: FilterRe
         }
 
         if (filterType == FilterType.AUDIO) {
-            Log.d("OnRemoveAll", "Genre Filter Clicked")
+            Timber.d("Genre Filter Clicked")
             // Get the current list of genres and reset their checkbox states
             val currentAudio = FILTER_AUDIO_SUBTITLE
             val updatedCheckBoxStates = _audioCheckBoxStates.value.toMutableMap()
             currentAudio.forEach { audio ->
                 updatedCheckBoxStates[audio.id.toString()] = false
-                // Log.d("OnRemoveAll", "Genre Filter Clicked ${genre.translatedName}")
+                // Timber.d("Genre Filter Clicked ${genre.translatedName}")
 
 
             }
@@ -478,13 +475,13 @@ class FilterViewModel @Inject constructor(private val filterRepository: FilterRe
         }
 
         if (filterType == FilterType.SUBTITLE) {
-            Log.d("OnRemoveAll", "Genre Filter Clicked")
+            Timber.d("Genre Filter Clicked")
             // Get the current list of genres and reset their checkbox states
             val currentAudio = FILTER_AUDIO_SUBTITLE
             val updatedCheckBoxStates = _subtitleCheckBoxStates.value.toMutableMap()
             currentAudio.forEach { subtitle ->
                 updatedCheckBoxStates[subtitle.id.toString()] = false
-                // Log.d("OnRemoveAll", "Genre Filter Clicked ${genre.translatedName}")
+                // Timber.d("Genre Filter Clicked ${genre.translatedName}")
 
 
             }
@@ -527,7 +524,7 @@ class FilterViewModel @Inject constructor(private val filterRepository: FilterRe
     // Update button visibility
     private fun updateClearButtonVisibility() {
         val currentFilterType = _filterType.value
-        Log.d("currentfilter","current filter type is $currentFilterType")
+        Timber.d("current filter type is $currentFilterType")
 
         val isVisible = when (currentFilterType) {
             FilterType.GENRE.name-> _hasGenreChecked.value

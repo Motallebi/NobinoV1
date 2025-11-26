@@ -144,6 +144,8 @@ dependencies {
 
     implementation (libs.androidx.paging.compose)
 
+    // Timber for logging
+    implementation(libs.timber)
 
 
 

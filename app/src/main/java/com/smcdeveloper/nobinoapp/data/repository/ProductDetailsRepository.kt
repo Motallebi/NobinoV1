@@ -1,6 +1,5 @@
 package com.smcdeveloper.nobinoapp.data.repository
 
-import android.util.Log
 import com.smcdeveloper.nobinoapp.data.model.advertise.Advertise
 import com.smcdeveloper.nobinoapp.data.model.prducts.BookMarKRequest
 import com.smcdeveloper.nobinoapp.data.model.prducts.BookMark
@@ -10,6 +9,7 @@ import com.smcdeveloper.nobinoapp.data.model.search.Actor
 import com.smcdeveloper.nobinoapp.data.remote.BaseApiResponse2
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.data.remote.ProductDetailsApiInterface
+import timber.log.Timber
 import javax.inject.Inject
 
 class ProductDetailsRepository @Inject constructor(
@@ -35,7 +35,7 @@ class ProductDetailsRepository @Inject constructor(
 
 
     suspend fun getProductDetails(productId: Int, auth: String): NetworkResult<ProductModel> {
-        Log.d("getProductDetails", "Fetching product details for productId: $productId, auth: $auth")
+        Timber.d("Fetching product details for productId: $productId, auth: $auth")
 
         val result = safeApiCall(
             apiCall = { api.getProductDetailInfo(productId) },
@@ -45,13 +45,13 @@ class ProductDetailsRepository @Inject constructor(
         // Log the result state
         when (result) {
             is NetworkResult.Loading -> {
-                Log.d("getProductDetails", "API call is in Loading state.")
+                Timber.d("API call is in Loading state.")
             }
             is NetworkResult.Success -> {
-                Log.d("getProductDetails", "API call succeeded. Data: ${result.data}")
+                Timber.d("API call succeeded. Data: ${result.data}")
             }
             is NetworkResult.Error -> {
-                Log.e("getProductDetails", "API call failed. Error: ${result.message}")
+                Timber.e("API call failed. Error: ${result.message}")
             }
         }
 
@@ -80,7 +80,7 @@ class ProductDetailsRepository @Inject constructor(
 
 
     suspend fun getProductDetails(productId: Int): NetworkResult<ProductModel> {
-        // Log.d("getProductDetails", "Fetching product details for productId: $productId, auth: $auth")
+        // Timber.d("Fetching product details for productId: $productId, auth: $auth")
 
         val result = safeApiCall(
             apiCall = { api.getProductDetailInfoWithoutAuth(productId) },
@@ -90,13 +90,13 @@ class ProductDetailsRepository @Inject constructor(
         // Log the result state
         when (result) {
             is NetworkResult.Loading -> {
-                Log.d("getProductDetails", "API call is in Loading state.")
+                Timber.d("API call is in Loading state.")
             }
             is NetworkResult.Success -> {
-                Log.d("getProductDetails", "API call succeeded. Data: ${result.data}")
+                Timber.d("API call succeeded. Data: ${result.data}")
             }
             is NetworkResult.Error -> {
-                Log.e("getProductDetails", "API call failed. Error: ${result.message}")
+                Timber.e("API call failed. Error: ${result.message}")
             }
         }
 
@@ -114,7 +114,7 @@ class ProductDetailsRepository @Inject constructor(
 
 
     suspend fun getProductAdv(productId: Int): NetworkResult<Advertise> {
-       // Log.d("getProductDetails", "Fetching product details for productId: $productId, auth: $auth")
+       // Timber.d("Fetching product details for productId: $productId, auth: $auth")
 
         val result = safeApiCall(
             apiCall = { api.getProductAdv(productId) },
@@ -124,13 +124,13 @@ class ProductDetailsRepository @Inject constructor(
         // Log the result state
         when (result) {
             is NetworkResult.Loading -> {
-                Log.d("videoadv", "API call is in Loading state.")
+                Timber.d("API call is in Loading state.")
             }
             is NetworkResult.Success -> {
-                Log.d("videoadv", "API call succeeded. Data: ${result.data}")
+                Timber.d("API call succeeded. Data: ${result.data}")
             }
             is NetworkResult.Error -> {
-                Log.e("videoadv", "API call failed. Error: ${result.message}")
+                Timber.e("API call failed. Error: ${result.message}")
             }
         }
 
@@ -159,16 +159,16 @@ class ProductDetailsRepository @Inject constructor(
 
 
     suspend fun fetchRelatedMovies(tags: String): NetworkResult<MovieResult> {
-        Log.d("fetchRelatedMovies", "Initiating API call for related movies. Product ID:  Tags: $tags")
+        Timber.d("Initiating API call for related movies. Product ID:  Tags: $tags")
 
         val result = safeApiCall(
             apiCall = {
                 val response = api.getRelatedProducts(tags = tags)
-                Log.d("fetchRelatedMovies", "Raw API response received: $response")
+                Timber.d("Raw API response received: $response")
                 response
             },
            /* parseResponse = { parsedResponse ->
-                Log.d("fetchRelatedMovies", "Parsed response: $parsedResponse")
+                Timber.d("Parsed response: $parsedResponse")
                 parsedResponse?.data // Extract the `data` field from the response
             }*/
         )
@@ -176,13 +176,13 @@ class ProductDetailsRepository @Inject constructor(
         // Log the result based on the state of `NetworkResult`
         when (result) {
             is NetworkResult.Loading -> {
-                Log.d("fetchRelatedMovies", "API call is in Loading state.")
+                Timber.d("API call is in Loading state.")
             }
             is NetworkResult.Success -> {
-                Log.d("fetchRelatedMovies", "API call succeeded. Related movies: ${result.data}")
+                Timber.d("API call succeeded. Related movies: ${result.data}")
             }
             is NetworkResult.Error -> {
-                Log.e("fetchRelatedMovies", "API call failed. Error: ${result.message}")
+                Timber.e("API call failed. Error: ${result.message}")
             }
         }
 
@@ -191,16 +191,16 @@ class ProductDetailsRepository @Inject constructor(
 
 
     suspend fun fetchRelatedMovies(tags: List<String>): NetworkResult<MovieResult> {
-        Log.d("fetchRelatedMovies", "Initiating API call for related movies. Product ID:  Tags: $tags")
+        Timber.d("Initiating API call for related movies. Product ID:  Tags: $tags")
 
         val result = safeApiCall(
             apiCall = {
                 val response = api.getRelatedProductsByTagList(tags = tags)
-                Log.d("fetchRelatedMovies", "Raw API response received: $response")
+                Timber.d("Raw API response received: $response")
                 response
             },
             /* parseResponse = { parsedResponse ->
-                 Log.d("fetchRelatedMovies", "Parsed response: $parsedResponse")
+                 Timber.d("Parsed response: $parsedResponse")
                  parsedResponse?.data // Extract the `data` field from the response
              }*/
         )
@@ -208,13 +208,13 @@ class ProductDetailsRepository @Inject constructor(
         // Log the result based on the state of `NetworkResult`
         when (result) {
             is NetworkResult.Loading -> {
-                Log.d("fetchRelatedMovies", "API call is in Loading state.")
+                Timber.d("API call is in Loading state.")
             }
             is NetworkResult.Success -> {
-                Log.d("fetchRelatedMovies", "API call succeeded. Related movies: ${result.data}")
+                Timber.d("API call succeeded. Related movies: ${result.data}")
             }
             is NetworkResult.Error -> {
-                Log.e("fetchRelatedMovies", "API call failed. Error: ${result.message}")
+                Timber.e("API call failed. Error: ${result.message}")
             }
         }
 
@@ -254,8 +254,8 @@ class ProductDetailsRepository @Inject constructor(
     suspend fun removeBookMark(bookMarKRequest: BookMarKRequest,auth: String):NetworkResult<BookMark>
 
     {
-        Log.d("book","removing bookmark")
-        Log.d("book",bookMarKRequest.toString())
+        Timber.d("removing bookmark")
+        Timber.d(bookMarKRequest.toString())
 
      val result=   safeApiCall {
 

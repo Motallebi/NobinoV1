@@ -1,28 +1,21 @@
 package com.smcdeveloper.nobinoapp.viewmodel
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
-import com.smcdeveloper.nobinoapp.data.model.prducts.ProductModel
 import com.smcdeveloper.nobinoapp.data.model.prducts.Section
-import com.smcdeveloper.nobinoapp.data.model.sliders.Slider
 import com.smcdeveloper.nobinoapp.data.model.sliders.SpecialPageSlider
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
-import com.smcdeveloper.nobinoapp.data.repository.HomeRepository
 import com.smcdeveloper.nobinoapp.data.repository.SeriesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
@@ -95,7 +88,7 @@ class SeriesViewModel @Inject constructor(
                         }
 
                         is NetworkResult.Error -> {
-                            Log.e("MOVIE_VIEWMODEL", "Error fetching movies for tags: $tags")
+                            Timber.e("Error fetching movies for tags: $tags")
                         }
 
                         else -> Unit // Handle Loading or unexpected states if necessary
@@ -103,13 +96,12 @@ class SeriesViewModel @Inject constructor(
                 }
 
                 _moviesByTags.value = NetworkResult.Success(moviesByTagsMap)
-                Log.d(
-                    "MOVIE_VIEWMODEL",
+                Timber.d(
                     "Movies fetched successfully for ${tagsList.size} tag groups."
                 )
             } catch (e: Exception) {
                 _moviesByTags.value = NetworkResult.Error("Failed to fetch movies: ${e.message}")
-                Log.e("MOVIE_VIEWMODEL", "Error fetching movies: ${e.message}")
+                Timber.e("Error fetching movies: ${e.message}")
             }
         }
     }
@@ -117,19 +109,19 @@ class SeriesViewModel @Inject constructor(
 
     fun fetchSections(id: Int) {
         viewModelScope.launch {
-            Log.d("MOVIE_VIEWMODEL", "Fetching sections for ID: $id")
+            Timber.d("Fetching sections for ID: $id")
             repository.fetchSectionNames(id).collect { result ->
                 when (result) {
                     is NetworkResult.Loading -> {
-                        Log.d("MOVIE_VIEWMODEL", "Loading sections...")
+                        Timber.d("Loading sections...")
                         _sections.value = NetworkResult.Loading()
                     }
                     is NetworkResult.Success -> {
-                        Log.d("MOVIE_VIEWMODEL", "Fetched sections successfully: ${result.data?.size} sections")
+                        Timber.d("Fetched sections successfully: ${result.data?.size} sections")
                         _sections.value = NetworkResult.Success(result.data.orEmpty())
                     }
                     is NetworkResult.Error -> {
-                        Log.e("MOVIE_VIEWMODEL", "Error fetching sections: ${result.message}")
+                        Timber.e("Error fetching sections: ${result.message}")
                         _sections.value = NetworkResult.Error(result.message ?: "Failed to fetch sections")
                     }
                 }
@@ -143,28 +135,27 @@ class SeriesViewModel @Inject constructor(
 
     fun fetchSections2(id: Int) {
             viewModelScope.launch {
-                Log.d("MOVIE_VIEWMODEL", "Fetching sections for ID: $id")
+                Timber.d("Fetching sections for ID: $id")
                 _sections.value = NetworkResult.Loading() // Set loading state
 
                 val result = repository.fetchSectionNames(id).first()
                 when (result) {
                     is NetworkResult.Success -> {
-                        Log.d(
-                            "MOVIE_VIEWMODEL",
+                        Timber.d(
                             "Fetched sections successfully: ${result.data?.size} sections"
                         )
                         _sections.value = NetworkResult.Success(result.data.orEmpty())
                     }
 
                     is NetworkResult.Error -> {
-                        Log.e("MOVIE_VIEWMODEL", "Error fetching sections: ${result.message}")
+                        Timber.e("Error fetching sections: ${result.message}")
                         _sections.value =
                             NetworkResult.Error(result.message ?: "Failed to fetch sections")
                     }
 
                     is NetworkResult.Loading -> {
 
-                        Log.d("MOVIE_VIEWMODEL", "Loading.........")
+                        Timber.d("Loading.........")
 
                     }
                 }
@@ -178,7 +169,7 @@ class SeriesViewModel @Inject constructor(
 
         fun fetchAllMovies(sections: List<Section.Data>, size: String = "10", category: String = "") {
             viewModelScope.launch {
-                Log.d("MOVIE_VIEWMODEL", "Starting to fetch movies for ${sections.size} sections")
+                Timber.d("Starting to fetch movies for ${sections.size} sections")
                 _moviesByTags.value = NetworkResult.Loading() // Set loading state
 
                 val moviesBySection = mutableListOf<Pair<String, List<MovieResult.DataMovie.Item>>>()
@@ -191,34 +182,31 @@ class SeriesViewModel @Inject constructor(
                             val tags = section.tags
 
                             if (tags.isEmpty()) {
-                                Log.e("MOVIE_VIEWMODEL", "Tags are empty for section: $sectionTitle. Skipping...")
+                                Timber.e("Tags are empty for section: $sectionTitle. Skipping...")
                                 sectionTitle to emptyList<MovieResult.DataMovie.Item>()
                             } else {
-                                Log.d("MOVIE_VIEWMODEL", "Fetching movies for section: $sectionTitle with tags: $tags")
+                                Timber.d("Fetching movies for section: $sectionTitle with tags: $tags")
                                 var items: List<MovieResult.DataMovie.Item> = emptyList()
 
                                 repository.fetchMoviesByTag(tags = tags).collect { result ->
                                     when (result) {
                                         is NetworkResult.Loading -> {
-                                            Log.d("MOVIE_VIEWMODEL", "Loading movies for section: $sectionTitle...")
+                                            Timber.d("Loading movies for section: $sectionTitle...")
                                         }
                                         is NetworkResult.Success -> {
                                             items = result.data?.movieInfo?.items.orEmpty().filterNotNull()
-                                            Log.d(
-                                                "MOVIE_VIEWMODEL",
+                                            Timber.d(
                                                 "Successfully fetched movies for section: $sectionTitle. Movies count: ${items.size}"
 
                                             )
 
-                                            Log.d(
-                                                "MOVIE_VIEWMODEL",
+                                            Timber.d(
                                                 "Successfully fetched movies for section: $sectionTitle. Movies are: ${items.toString()}"
 
                                             )
                                         }
                                         is NetworkResult.Error -> {
-                                            Log.e(
-                                                "MOVIE_VIEWMODEL",
+                                            Timber.e(
                                                 "Error fetching movies for section: $sectionTitle. Message: ${result.message}"
                                             )
                                         }
@@ -239,17 +227,17 @@ class SeriesViewModel @Inject constructor(
 
                     // Await all results
                     val results = deferredResults.awaitAll()
-                    Log.d("MOVIE_VIEWMODEL", "All movie fetch operations completed. Processing results...")
+                    Timber.d("All movie fetch operations completed. Processing results...")
 
                     // Add all results to the list
                     moviesBySection.addAll(results)
 
                     // Convert to Map and emit the final state
                     _moviesByTags.value = NetworkResult.Success(moviesBySection.toMap())
-                    Log.d("MOVIE_VIEWMODEL", "Movies grouped by sections successfully. Total sections: ${moviesBySection.size}")
+                    Timber.d("Movies grouped by sections successfully. Total sections: ${moviesBySection.size}")
 
                 } catch (e: Exception) {
-                    Log.e("MOVIE_VIEWMODEL", "Unexpected error during movie fetch: ${e.message}")
+                    Timber.e("Unexpected error during movie fetch: ${e.message}")
                     _moviesByTags.value = NetworkResult.Error("Failed to fetch movies for sections.")
                 }
             }
