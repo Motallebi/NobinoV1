@@ -59,6 +59,7 @@ fun MovieScreenHome(
 
 
 
+
 )
 {
     val sliderState by viewModel.slider2.collectAsState()
@@ -68,6 +69,8 @@ fun MovieScreenHome(
     val productState by viewModel.product.collectAsState()
     val relatedProductsState by viewModel.relatedProducts.collectAsState()
     val bannerData by viewModel.bannerData.collectAsState()
+  //  var showErrorDialog by remember { mutableStateOf(false) }
+
 
 
     val refreshScope = rememberCoroutineScope()
@@ -274,6 +277,8 @@ Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.pro
                           relatedProductsState is NetworkResult.Loading -> {
 
 
+
+
                       item {
                           ShowLoading()
                       }
@@ -281,13 +286,24 @@ Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.pro
 
 
                   // Show error state if either request fails
-                  sliderState is NetworkResult.Error ||
+                          sliderState is NetworkResult.Error ||
                           movieDataState is NetworkResult.Error ||
                           productState is NetworkResult.Error ||
                           bannerData is NetworkResult.Error ||
                           relatedProductsState is NetworkResult.Error -> {
+
+
                       item {
-                         ShowError()
+
+
+                         ShowError(
+                             sliderState.code?:0,
+
+
+
+
+
+                         )
                       }
                   }
 
@@ -297,6 +313,8 @@ Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.pro
                           productState is NetworkResult.Success &&
                           bannerData is NetworkResult.Success &&
                           relatedProductsState is NetworkResult.Success -> {
+
+                      val productState = (productState as NetworkResult.Success).data
 
 
                      val sliderData = (sliderState as NetworkResult.Success).data?.sliderData
@@ -501,7 +519,8 @@ Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.pro
                               )
 
 
-                                val specialBanner = productState.data?.bannerData?.get(0)?.imagePath.toString()
+                                val specialBanner = productState?.bannerData?.get(0)?.imagePath.toString()
+
 
 
 

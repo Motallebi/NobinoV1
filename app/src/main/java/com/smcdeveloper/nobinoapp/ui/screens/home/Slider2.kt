@@ -898,7 +898,7 @@ fun SpecialPageSlider(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp))
             {
 
-                repeat(sliderList!!.size-5) { index ->
+                repeat(sliderList!!.size) { index ->
                     val selectedPage = pagerState.currentPage
                     val isSelected = index == selectedPage
 
@@ -1271,7 +1271,7 @@ fun HomeBannerSlider(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp))
             {
 
-                repeat(sliderList!!.size-5) { index ->
+                repeat(sliderList!!.size) { index ->
                     val selectedPage = pagerState.currentPage
                     val isSelected = index == selectedPage
 

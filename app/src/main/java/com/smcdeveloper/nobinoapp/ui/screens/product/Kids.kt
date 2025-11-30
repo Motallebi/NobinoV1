@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import coil3.Image
 import coil3.compose.AsyncImage
@@ -42,9 +43,13 @@ import com.smcdeveloper.nobinoapp.ui.screens.home.NobinoSectionSlider3
 import com.smcdeveloper.nobinoapp.ui.screens.home.SliderByMoveTag
 import com.smcdeveloper.nobinoapp.ui.screens.home.SliderItemByTags
 import com.smcdeveloper.nobinoapp.ui.theme.kidsPageColor
+import com.smcdeveloper.nobinoapp.util.AgeSelection
 import com.smcdeveloper.nobinoapp.util.Constants.IMAGE_BASE_URL
+import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.HomeViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.KidsViewModel
+import timber.log.Timber
+import kotlin.concurrent.timer
 
 @Composable
 fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,tags:List<Int>) {
@@ -53,6 +58,14 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
   //  val delimiterState by viewModel.delimiter.collectAsState()
     val kidsBanner by viewModel.kidsBanner.collectAsState()
     val kidsBannerPics by viewModel.kidsBannerPics.collectAsState()
+    val dataStoreViewModel: DataStoreViewModel = hiltViewModel()
+
+     val ageRang by dataStoreViewModel.userProfileAgedFlow.collectAsState()
+      Timber.tag("ageRang1").d("ageRang is $ageRang")
+      Timber.d("ageRang is2 $ageRang")
+
+
+
 
 
 
@@ -104,7 +117,12 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
                                 .padding(16.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            CircularProgressIndicator()
+                            CircularProgressIndicator(
+                                color=Color.Red
+
+
+
+                            )
                         }
                     }
                 }
@@ -186,25 +204,38 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
                              {
                                  Box(
                                      modifier = Modifier.weight(0.3f)
+
                                          .fillMaxHeight()
+
                                          .clickable{
 
                                              val ageRanges = listOf(ageRangesList[4])
                                             // val ageRangesString = ageRanges.joinToString(separator = ",")
-                                             navController.navigate(
-                                                 Screen.KidsByAge.route+"/${(ageRangesList[4])}/3"
+                                             if(ageRang== AgeSelection.AGE_18_ABOVE.value
+                                                 ||
+                                                 ageRang== AgeSelection.AGE_15_18.value
 
-                                             )
-                                             {
-                                                 popUpTo(Screen.KidsByAge.route)
+
+
+
+
+
+
+
+                                                 ) {
+                                                 navController.navigate(
+                                                     Screen.KidsByAge.route + "/${(ageRangesList[4])}/3"
+
+                                                 )
                                                  {
-                                                     inclusive=true
+                                                     popUpTo(Screen.KidsByAge.route)
+                                                     {
+                                                         inclusive = true
+                                                     }
+
+
                                                  }
-
-
-
                                              }
-
 
 
 
@@ -230,20 +261,21 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
 
                                              val ageRanges = listOf("OVER10YEARS", "OVER13YEARS")
                                              val ageRangesString = ageRanges.joinToString(separator = ",")
-                                             navController.navigate(
-                                                 Screen.KidsByAge.route+"/$ageRangesString/2"
+                                             if(ageRang!= AgeSelection.AGE_3_10.value) {
 
-                                             )
-                                             {
-                                                 popUpTo(Screen.KidsByAge.route)
+                                                 navController.navigate(
+                                                     Screen.KidsByAge.route + "/$ageRangesString/2"
+
+                                                 )
                                                  {
-                                                     inclusive=true
+                                                     popUpTo(Screen.KidsByAge.route)
+                                                     {
+                                                         inclusive = true
+                                                     }
+
+
                                                  }
-
-
-
                                              }
-
 
 
 

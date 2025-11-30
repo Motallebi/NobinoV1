@@ -1,5 +1,6 @@
 package com.smcdeveloper.nobinoapp.ui.screens.search
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -45,6 +46,9 @@ import coil3.compose.rememberAsyncImagePainter
 import com.smcdeveloper.nobinoapp.R
 import com.smcdeveloper.nobinoapp.data.model.search.PersonInfo
 import com.smcdeveloper.nobinoapp.ui.theme.ageSelectedButton
+import com.smcdeveloper.nobinoapp.ui.theme.iconColor
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoVazir_10
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoVazir_14
 import com.smcdeveloper.nobinoapp.viewmodel.FilterViewModel
 
 
@@ -74,18 +78,36 @@ fun FilterActorsSelectionSheet(
 
         // 🔴 Search Bar
         TextField(
+            textStyle  = MaterialTheme.typography.nobinoVazir_14,
+
             value = searchQuery,
             onValueChange = {
                 searchQuery = it
                 onSearchQueryChanged(it) // 🔴 Fetch actors from API based on input
             },
-            placeholder = { Text("جستجو بازیگر...") }, // "Search Actor..."
+            placeholder = {
+                Text("جستجو بازیگر...",
+                    style = MaterialTheme.typography.nobinoVazir_14
+
+
+
+
+
+                )
+
+
+
+                          }, // "Search Actor..."
             leadingIcon = {
-                Icon(painterResource(R.drawable.bottom_nav_serach_not_selected), contentDescription = "Search")
+                Icon(painterResource(
+                    R.drawable.search
+
+                ),
+                    contentDescription = "Search")
 
             },
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(32.dp),
+            shape = RoundedCornerShape(16.dp),
 
             colors = TextFieldDefaults.colors(
 
@@ -214,32 +236,20 @@ fun ActorGridItem(
         Box()
         {
 
+
             Image(
                 painter = rememberAsyncImagePainter("https://vod.nobino.ir/vod/" + actor.imagePath),
                 contentDescription = actor.name,
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
+                    .border(1.dp, if (isSelected) Color.White else Color.Transparent, CircleShape)
                     .clickable {
                         onActorSelected(actor, !isSelected)
 
                     }
             )
-            if(isSelected) {
 
-                Image(painterResource(R.drawable.share),
-                    contentDescription = "",
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .clickable {
-
-
-                        }
-
-
-                )
-            }
 
 
 
@@ -260,8 +270,10 @@ fun ActorGridItem(
         // 🔴 Actor Name
         Text(
             text = actor.name,
-            color = if (isSelected) Color.Red else MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.nobinoVazir_14,
+            color = if (isSelected) Color.White else MaterialTheme.colorScheme.iconColor,
             modifier = Modifier.weight(1f)
+                .padding(start = 8.dp)
         )
 
 

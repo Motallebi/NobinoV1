@@ -1,0 +1,93 @@
+### Project Nobino: A Comprehensive Overview
+
+**Introduction**
+
+Nobino is a modern, feature-rich Video on Demand (VOD) streaming application designed for the Android platform. Built from the ground up using the latest in Android development technology, the app provides a seamless and engaging media consumption experience for a diverse audience. Its core purpose is to deliver a wide array of video content—including movies, series, and educational courses—through an intuitive, performant, and visually appealing user interface.
+
+The application is architected to be robust, scalable, and maintainable, emphasizing a clean separation of concerns and leveraging the full power of the Kotlin ecosystem. From dynamic content discovery on the home screen to a sophisticated, secure kids' mode, Nobino is engineered to compete with leading streaming services.
+
+---
+
+### Core User-Facing Features
+
+Nobino offers a comprehensive suite of features designed to enhance content discovery, management, and consumption.
+
+1.  **Dynamic Home & Content Discovery:** The user's journey begins on a dynamic home screen that serves as a central hub for content. This screen features a `LazyColumn` for butter-smooth vertical scrolling, housing a variety of UI components:
+    *   **Hero Slider:** An auto-scrolling, interactive slider at the top showcases featured content, immediately drawing user attention.
+    *   **Categorized Rows:** Content is organized into logical, horizontally-scrolling rows such as "Nobino Specials," "New Releases," and genre-specific carousels, powered by `LazyRow`.
+    *   **Data-Driven UI:** The entire home screen is driven by data fetched from a remote API, with dedicated states for loading, success, and error, ensuring the user always has clear feedback.
+    *   **Pull-to-Refresh:** Users can easily refresh all on-screen content by pulling down from the top, a common and intuitive UX pattern.
+
+2.  **Dedicated Content Sections:** The app is logically divided into primary sections for **Movies**, **Series**, and a specially curated **Kids** section, each providing a tailored browsing experience.
+
+3.  **Advanced Search & Filtering:** To help users find exactly what they're looking for, Nobino includes a powerful search and filtering system. Users can perform text-based searches for titles and apply fine-grained filters based on genre, country of origin, actors, and directors.
+
+4.  **Comprehensive Media Detail Screens:** When a user selects a piece of content, they are taken to a detailed screen that provides rich metadata, including:
+    *   Synopsis and descriptions.
+    *   IMDB ratings.
+    *   Information on cast and crew, with clickable profiles for actors and directors.
+    *   Genre tags, which can be clicked to discover similar content.
+    *   For series, an episode browser with season selection.
+
+5.  **Robust Video Playback:** At the heart of the app is a powerful video player built on **ExoPlayer (Media3)**. The player supports:
+    *   Adaptive streaming to adjust quality based on network conditions.
+    *   Track selection for different audio languages and subtitles.
+    *   Playback speed controls.
+    *   A clean, overlay-based UI for player controls that disappears during playback.
+    *   Pre-roll ad support, with logic for skippable and non-skippable advertisements.
+
+6.  **User Authentication & Multi-Profile System:** Nobino supports a complete user management system:
+    *   **Secure Sign-Up/Login:** Authentication is handled via a secure OTP (One-Time Password) system sent to the user's mobile number.
+    *   **Session Management:** User sessions are securely managed using Jetpack DataStore to persist authentication tokens.
+    *   **Sub-Profiles:** A single account can host multiple user profiles, allowing for a personalized experience for different family members. This includes creating, editing, and deleting profiles, each with its own avatar.
+
+7.  **Dedicated & Safe Kids' Mode:** Recognizing the need for a safe viewing environment for children, the app features a comprehensive Kids' Mode.
+    *   **Age-Gated Content:** The UI dynamically adjusts, and an interactive banner allows for navigation to content suitable for different age ranges (e.g., 2+, 3-10, 10-15, etc.).
+    *   **Curated Experience:** All content within this section is specifically tagged and fetched from a dedicated "for kids" API endpoint, ensuring appropriateness.
+
+8.  **Personalization:** Users can bookmark their favorite movies and series. This "Favorites" list is saved to their profile and can be accessed across sessions.
+
+---
+
+### Technical Architecture & Technology Stack
+
+Nobino is built on a modern, reactive, and modular architecture that adheres to Google's recommended best practices.
+
+**Architecture:**
+
+The application follows a clean **MVVM (Model-View-ViewModel)** architecture, with strong influences from **MVI (Model-View-Intent)**, ensuring a clear separation of concerns:
+
+*   **Model:** Represents the data and business logic. It consists of:
+    *   **Repositories:** Act as the single source of truth for data, abstracting the origin (network or local database). The project contains specific repositories for each domain, like `HomeRepository`, `ProfileRepository`, and `SeriesRepository`.
+    *   **Data Sources:** Responsible for fetching data, primarily from the network using Retrofit or from local storage using DataStore.
+    *   **DTOs/Models:** Kotlin data classes that model the API responses and data used within the app.
+
+*   **View:** The UI layer, built entirely with **Jetpack Compose**. It is responsible for rendering a single state object and forwarding user interactions ("Intents") to the ViewModel, following a unidirectional data flow.
+
+*   **ViewModel:** Connects the View and the Model. It holds and exposes UI-related state (using `StateFlow`) and contains the business logic to handle user intents, acting as a state reducer that produces a new state object in response to events.
+
+**Technology Stack:**
+
+*   **Language: Kotlin:** The entire codebase is written in Kotlin, leveraging its conciseness, null safety, and powerful features like coroutines.
+
+*   **UI Toolkit: Jetpack Compose:** The UI is built 100% with Jetpack Compose, a declarative framework that simplifies and accelerates UI development.
+
+*   **Asynchronous Programming: Kotlin Coroutines & Flow:** Coroutines are used extensively for all asynchronous operations. `StateFlow` is the primary tool for state management within ViewModels, allowing the UI to reactively update.
+
+*   **Dependency Injection: Hilt:** Hilt is used for dependency injection throughout the app, simplifying the process of providing dependencies to ViewModels, Repositories, and other classes.
+
+*   **Networking: Retrofit & OkHttp:** Retrofit is used to create a type-safe HTTP client for communicating with the RESTful backend API. OkHttp, along with its `LoggingInterceptor`, underpins Retrofit.
+
+*   **Data Serialization: Gson:** Used with Retrofit to seamlessly parse JSON responses from the API into Kotlin data classes.
+
+*   **Navigation: Jetpack Navigation for Compose:** All screen-to-screen navigation is handled through this library, providing a type-safe and lifecycle-aware navigation graph.
+
+*   **Media Playback: ExoPlayer (Media3):** The modern, official solution for robust media playback on Android.
+
+*   **Image Loading: Coil 3:** A fast, efficient, and modern image loading library for Android, built on top of Kotlin Coroutines.
+
+*   **Data Persistence: Jetpack DataStore:** Used for storing simple key-value data, such as user authentication tokens and profile settings.
+
+*   **Efficient List Display: Jetpack Paging 3:** Implemented for screens that display large, unbounded lists of data, allowing for efficient, chunked data loading.
+
+*   **Logging: Timber:** Used for a structured, powerful, and production-safe logging strategy.

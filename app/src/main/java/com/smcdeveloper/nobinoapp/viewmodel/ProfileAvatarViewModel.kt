@@ -122,7 +122,7 @@ class ProfileAvatarViewModel @Inject constructor(
         val currentState = _uiState.value
         val avatarId = currentState.avatarId
         val token =
-            runBlocking { dataStoreRepository.getStringFlow(DataStoreViewModel.USER_TOKEN_KEY).first() }
+            runBlocking { dataStoreRepository.getStringFlow(DataStoreViewModel.FLOW_USER_TOKEN_KEY).first() }
         if (avatarId == null) {
             _uiState.update { it.copy(errorMessage = "Please select an avatar.") }
             return

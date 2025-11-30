@@ -34,6 +34,7 @@ import com.smcdeveloper.nobinoapp.util.Constants.DEFAULT_REQUEST_ID
 import com.smcdeveloper.nobinoapp.util.DigitHelper
 import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel.Companion.FLOW_USER_LOGIN_STATUS_KEY
 import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel.Companion.FLOW_USER_PHONE
+import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel.Companion.FLOW_USER_PROFILE_AGE_KEY
 import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel.Companion.FLOW_USER_PROFILE_ID_KEY
 import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel.Companion.FLOW_USER_TOKEN_KEY
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -252,7 +253,20 @@ class ProfileViewModel @Inject constructor(
     }
 
 
+fun updateProfileAgeSelection(age: String)
 
+
+{
+    viewModelScope.launch {
+
+        dataStoreRepository.putString(FLOW_USER_PROFILE_AGE_KEY, age)
+    }
+
+
+
+
+
+}
 
 
 
