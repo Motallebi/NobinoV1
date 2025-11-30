@@ -4,6 +4,7 @@ import com.smcdeveloper.nobinoapp.data.model.prducts.KidsBanner
 import com.smcdeveloper.nobinoapp.data.model.prducts.KidsBannerPics
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieCat
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
+import com.smcdeveloper.nobinoapp.data.model.prducts.ProductModel
 import com.smcdeveloper.nobinoapp.data.model.prducts.SpecialBanner
 import com.smcdeveloper.nobinoapp.data.model.sliders.Slider
 import com.smcdeveloper.nobinoapp.data.remote.BaseApiResponse2
@@ -91,6 +92,15 @@ class KidsRepository @Inject constructor(private val api:HomeApiInterface):BaseA
 
 
         }
+
+
+
+
+
+
+
+
+
 
 
 
@@ -265,6 +275,10 @@ class KidsRepository @Inject constructor(private val api:HomeApiInterface):BaseA
 
 
 
+    suspend fun getKidsMovieDetails(id: Int): NetworkResult<ProductModel> =
+        safeApiCall {
+            api.fetchMovieDetails(id)
+        }
 
 
 

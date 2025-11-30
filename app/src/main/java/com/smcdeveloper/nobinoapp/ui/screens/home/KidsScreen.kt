@@ -42,7 +42,22 @@ fun Kids(
 
 
    // GetSlider()
-    KidsMovieScreen( viewModel,navController,preferredOrder)
+    KidsMovieScreen(
+        viewModel,
+        navController,
+        preferredOrder,
+        onEpisodeClicked = viewModel::getKidsProductCategoryById
+
+
+    )
+
+
+
+
+
+
+
+
 
 
 

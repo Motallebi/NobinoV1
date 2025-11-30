@@ -8,12 +8,15 @@ import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
 import com.smcdeveloper.nobinoapp.data.model.sliders.Slider
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.data.repository.KidsRepository
+import com.smcdeveloper.nobinoapp.ui.screens.home.HomeScreenState
+import com.smcdeveloper.nobinoapp.ui.screens.product.KidsScreenState
 import com.smcdeveloper.nobinoapp.util.MovieDisplayData
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
@@ -31,6 +34,9 @@ class KidsViewModel @Inject constructor(private val repository: KidsRepository):
 
     private val _kidsBannerPics = MutableStateFlow<NetworkResult<KidsBannerPics>>(NetworkResult.Loading())
     val kidsBannerPics: StateFlow<NetworkResult<KidsBannerPics>> get() = _kidsBannerPics.asStateFlow()
+
+    private val _kidsScreenState = MutableStateFlow<KidsScreenState>(KidsScreenState("",1))
+    val kidsScreenState: StateFlow<KidsScreenState> get() = _kidsScreenState.asStateFlow()
 
 
 
@@ -124,7 +130,71 @@ class KidsViewModel @Inject constructor(private val repository: KidsRepository):
 
 
 
+    fun getKidsProductCategoryById(link: String) {
+        Timber.d("success click")
+        // --- STEP 1: EXTRACT THE ID FROM THE URL ---
+        // This is the simplest and most reliable way to get the number at the end.
+        val extractedId = link.substringAfterLast('/').toIntOrNull()
+        Timber.d("success click ${extractedId}")
 
+        // If the ID could not be extracted (e.g., the URL is malformed), do nothing.
+        if (extractedId == null) {
+            // Optionally, you can update the state with an error here.
+            _kidsScreenState.update { it.copy(error = "Invalid link format: $link") }
+            return
+        }
+
+
+
+
+        viewModelScope.launch {
+            val result = repository.getKidsMovieDetails(extractedId)
+
+            if (result is NetworkResult.Success) {
+                Timber.d("success click")
+                Timber.d("success ${result.data?.data.toString()}")
+
+
+                val productCategory = result.data?.data?.category.toString()
+                val productId= result.data?.data?.id
+
+
+
+                _kidsScreenState.update { state ->
+                    Timber.d("category is $productCategory ")
+                    state.copy(productCategory = productCategory.toString(), productId =productId!! )
+
+
+                }
+
+
+            } else if (result is NetworkResult.Error) {
+
+
+                _kidsScreenState.update { state ->
+
+                    state.copy(error = result.message.toString())
+                }
+
+            }
+
+
+        }
+
+    }
+
+
+
+
+    fun onNavigationHandled(){
+
+        _kidsScreenState.update {
+            it.copy(productId = 0, productCategory = "")
+        }
+
+
+
+    }
 
 
 
