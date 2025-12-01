@@ -8,7 +8,9 @@ data class SearchParams(
     val countries: String = "",
     val persons:String="",
     val sounds:String="",
-    val subtitle:String=""
+    val subtitle:String="",
+    val startYear: Int? = null,
+    val endYear: Int? = null,
 
 
 

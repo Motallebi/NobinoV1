@@ -1,18 +1,16 @@
 package com.smcdeveloper.nobinoapp.data.repository
 
-import android.util.Log
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
-import com.smcdeveloper.nobinoapp.data.model.search.Countries
 import com.smcdeveloper.nobinoapp.data.remote.BaseApiResponse2
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.data.remote.SearchApi
 import com.smcdeveloper.nobinoapp.data.source.SearchDataSource
 import com.smcdeveloper.nobinoapp.data.source.SearchDataSource1
-import com.smcdeveloper.nobinoapp.util.Constants.NOBINO_LOG_TAG
 import kotlinx.coroutines.flow.Flow
+import timber.log.Timber
 import javax.inject.Inject
 
 class SearchRepository @Inject constructor(val api:SearchApi) : BaseApiResponse2(){
@@ -104,7 +102,10 @@ class SearchRepository @Inject constructor(val api:SearchApi) : BaseApiResponse2
         name:String?,
         persons:String?,
         sounds:String?,
-        subtitle:String?
+        subtitle:String?,
+        startYear:Int?,
+        endYear:Int?,
+
 
 
 
@@ -125,6 +126,9 @@ class SearchRepository @Inject constructor(val api:SearchApi) : BaseApiResponse2
                 persons = persons,
                 sounds = sounds ,
                 subtitles = subtitle ,
+                startYear = startYear,
+                endYear = endYear,
+
 
 
 
@@ -135,9 +139,9 @@ class SearchRepository @Inject constructor(val api:SearchApi) : BaseApiResponse2
 
 
         }
-        Log.d(NOBINO_LOG_TAG, "----fetchMovieTest-----${tag}")
-        Log.d(NOBINO_LOG_TAG, "----fetchMovieTest-----")
-        Log.d("fetchMovieTest", "----fetchMovieTest-----${tag}")
+        Timber.d("----fetchMovieTest-----${tag}")
+        Timber.d("----fetchMovieTest-----")
+        Timber.d("----fetchMovieTest-----${tag}")
 
         return result
 

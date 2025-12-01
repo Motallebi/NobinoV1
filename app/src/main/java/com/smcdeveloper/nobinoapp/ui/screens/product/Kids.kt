@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import coil3.Image
 import coil3.compose.AsyncImage
@@ -42,17 +43,40 @@ import com.smcdeveloper.nobinoapp.ui.screens.home.NobinoSectionSlider3
 import com.smcdeveloper.nobinoapp.ui.screens.home.SliderByMoveTag
 import com.smcdeveloper.nobinoapp.ui.screens.home.SliderItemByTags
 import com.smcdeveloper.nobinoapp.ui.theme.kidsPageColor
+import com.smcdeveloper.nobinoapp.util.AgeSelection
 import com.smcdeveloper.nobinoapp.util.Constants.IMAGE_BASE_URL
+import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.HomeViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.KidsViewModel
+import timber.log.Timber
+import kotlin.concurrent.timer
 
 @Composable
-fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,tags:List<Int>) {
+fun KidsMovieScreen(
+    viewModel: KidsViewModel,
+    navController: NavHostController,
+    tags:List<Int>,
+    onEpisodeClicked:(String)-> Unit,
+   // onBannerClicked:(String)-> Unit
+
+
+
+) {
     val sliderState by viewModel.slider2.collectAsState()
     val movieDataState by viewModel.movieDisplayData2.collectAsState()
   //  val delimiterState by viewModel.delimiter.collectAsState()
     val kidsBanner by viewModel.kidsBanner.collectAsState()
     val kidsBannerPics by viewModel.kidsBannerPics.collectAsState()
+    val dataStoreViewModel: DataStoreViewModel = hiltViewModel()
+
+     val ageRang by dataStoreViewModel.userProfileAgedFlow.collectAsState()
+    val kidsScreenState by viewModel.kidsScreenState.collectAsState()
+
+      Timber.tag("ageRang1").d("ageRang is $ageRang")
+      Timber.d("ageRang is2 $ageRang")
+
+
+
 
 
 
@@ -63,6 +87,71 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
     LaunchedEffect(true) {
         viewModel.fetchAllDataforKids(tags)
     }
+
+
+
+    LaunchedEffect(kidsScreenState) {
+        if (kidsScreenState.productId != 0 && kidsScreenState.productCategory.isNotBlank()) {
+
+
+
+            if (kidsScreenState.productCategory != "SERIES") {
+                Timber.tag("MovieScreenHome").d("navigation: ${kidsScreenState.productCategory}")
+
+
+
+                navController.navigate(
+                    Screen.ProductDetails.withArgs(
+                        kidsScreenState.productId
+
+
+                    )
+                )
+
+
+            } else  {
+
+
+                navController.navigate(
+                    Screen.SeriesDetailScreen.withArgs(
+                        kidsScreenState.productId
+                    )
+
+                )
+
+
+            }
+
+
+        }
+
+        viewModel.onNavigationHandled()
+
+
+
+
+
+
+
+
+
+
+
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -104,7 +193,12 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
                                 .padding(16.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            CircularProgressIndicator()
+                            CircularProgressIndicator(
+                                color=Color.Red
+
+
+
+                            )
                         }
                     }
                 }
@@ -170,7 +264,7 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
                          {
 
                              Image(
-                                 painter = painterResource(R.drawable.kids_banner,),
+                                 painter = painterResource(R.drawable.kids_banner),
                                  contentDescription = "Background",
                                 contentScale = ContentScale.Crop ,// Ensures it covers the entire screen
                                  modifier = Modifier.fillMaxWidth()
@@ -186,25 +280,38 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
                              {
                                  Box(
                                      modifier = Modifier.weight(0.3f)
+
                                          .fillMaxHeight()
+
                                          .clickable{
 
                                              val ageRanges = listOf(ageRangesList[4])
                                             // val ageRangesString = ageRanges.joinToString(separator = ",")
-                                             navController.navigate(
-                                                 Screen.KidsByAge.route+"/${(ageRangesList[4])}/3"
+                                             if(ageRang== AgeSelection.AGE_18_ABOVE.value
+                                                 ||
+                                                 ageRang== AgeSelection.AGE_15_18.value
 
-                                             )
-                                             {
-                                                 popUpTo(Screen.KidsByAge.route)
+
+
+
+
+
+
+
+                                                 ) {
+                                                 navController.navigate(
+                                                     Screen.KidsByAge.route + "/${(ageRangesList[4])}/3"
+
+                                                 )
                                                  {
-                                                     inclusive=true
+                                                     popUpTo(Screen.KidsByAge.route)
+                                                     {
+                                                         inclusive = true
+                                                     }
+
+
                                                  }
-
-
-
                                              }
-
 
 
 
@@ -230,20 +337,21 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
 
                                              val ageRanges = listOf("OVER10YEARS", "OVER13YEARS")
                                              val ageRangesString = ageRanges.joinToString(separator = ",")
-                                             navController.navigate(
-                                                 Screen.KidsByAge.route+"/$ageRangesString/2"
+                                             if(ageRang!= AgeSelection.AGE_3_10.value) {
 
-                                             )
-                                             {
-                                                 popUpTo(Screen.KidsByAge.route)
+                                                 navController.navigate(
+                                                     Screen.KidsByAge.route + "/$ageRangesString/2"
+
+                                                 )
                                                  {
-                                                     inclusive=true
+                                                     popUpTo(Screen.KidsByAge.route)
+                                                     {
+                                                         inclusive = true
+                                                     }
+
+
                                                  }
-
-
-
                                              }
-
 
 
 
@@ -410,7 +518,17 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
                             item{
 
 
-                                banerPics?.let { ImageGridScreen(it) }
+                                banerPics?.let {
+                                    ImageGridScreen(it,
+                                        onItemClicked = onEpisodeClicked
+
+
+
+
+                                        )
+
+
+                                }
 
 
 
@@ -488,22 +606,57 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
 
                         if(index==4)
                         {
+
+
+
                             item {
-                                val imagePath =
-                                   IMAGE_BASE_URL+kidsBanner.data?.get(0)?.data?.rightImagePath.toString()
-                                AsyncImage(
+                                Box(
                                     modifier = Modifier.fillMaxWidth()
                                         .height(200.dp)
-                                       // .padding(horizontal = 16.dp)
-                                    ,
-                                    model = imagePath,
-                                    contentDescription = null,
-                                    contentScale = ContentScale.FillHeight
+                                    // .background(Color.Gray)
+
+
+                                )
+                                {
+                                    val imagePath =
+                                        IMAGE_BASE_URL+kidsBanner.data?.get(0)?.data?.rightImagePath.toString()
+                                    AsyncImage(
+                                        modifier = Modifier.fillMaxWidth()
+                                            .height(200.dp)
+                                            .clickable{
+
+
+                                                onEpisodeClicked(kidsBanner.data?.get(0)?.data!!.buttonLink!!)
+
+
+
+                                            }
+                                        // .padding(horizontal = 16.dp)
+                                        ,
+                                        model = imagePath,
+                                        contentDescription = null,
+                                        contentScale = ContentScale.FillWidth
 
 
 
 
                                     )
+
+
+
+
+
+
+
+
+
+                                }
+
+
+
+
+
+
 
                             }
 
@@ -519,20 +672,32 @@ fun KidsMovieScreen(viewModel: KidsViewModel, navController: NavHostController,t
                         if (index==6)
                         {
                             item {
-                                val imagePath =
-                                    IMAGE_BASE_URL+kidsBanner.data?.get(1)?.data?.rightImagePath.toString()
-                                AsyncImage(
+                                Box(
                                     modifier = Modifier.fillMaxWidth()
                                         .height(200.dp)
-                                    ,
-                                    model = imagePath,
-                                    contentDescription = null,
-                                    contentScale = ContentScale.FillHeight
-
-
+                                    // .background(Color.Gray)
 
 
                                 )
+
+                                {
+
+                                    val imagePath =
+                                        IMAGE_BASE_URL + kidsBanner.data?.get(1)?.data?.rightImagePath.toString()
+                                    AsyncImage(
+                                        modifier = Modifier.fillMaxWidth()
+                                            .height(200.dp)
+                                            .clickable{
+
+                                                onEpisodeClicked(kidsBanner.data?.get(1)?.data!!.buttonLink!!)
+                                            },
+                                        model = imagePath,
+                                        contentDescription = null,
+                                        contentScale = ContentScale.FillWidth
+
+
+                                    )
+                                }
 
                             }
 
@@ -649,7 +814,13 @@ fun ImageCard1(imagePath: String,modifier: Modifier) {
 
 
 @Composable
-fun ImageCard(imagePath: String,modifier: Modifier) {
+fun ImageCard(
+    imagePath: String,
+    modifier: Modifier,
+   // onEpisodeClicked:()-> Unit
+
+
+) {
 
 
         AsyncImage(
@@ -659,6 +830,7 @@ fun ImageCard(imagePath: String,modifier: Modifier) {
 
             contentScale = ContentScale.Crop,
             modifier = modifier.aspectRatio(1.6f)
+
         )
 
 }
@@ -670,7 +842,13 @@ fun ImageCard(imagePath: String,modifier: Modifier) {
 
 
 @Composable
-fun ImageGridScreen(bannerPics:KidsBannerPics) {
+fun ImageGridScreen(
+    bannerPics:KidsBannerPics,
+    onItemClicked:(String)-> Unit
+
+
+
+) {
 
     Column(
         modifier = Modifier
@@ -697,11 +875,36 @@ fun ImageGridScreen(bannerPics:KidsBannerPics) {
             {
 
 
-                ImageCard(bannerPics.bannerData[i-1]?.imagePath.toString(), Modifier.weight(1f))
+                ImageCard(bannerPics.bannerData[i-1]?.imagePath.toString(),
+                    Modifier.weight(1f)
+                        .clickable{
+                            bannerPics.bannerData[i-1]?.link?.let { onItemClicked(it) }
+
+
+
+
+                        }
+
+
+
+                )
 
                 // Check if there's a second image in the pair
                 if (i  < size) {
-                    ImageCard(bannerPics.bannerData[i]?.imagePath.toString(), Modifier.weight(1f))
+                    ImageCard(bannerPics.bannerData[i]?.imagePath.toString(),
+                        Modifier.weight(1f)
+                            .clickable{
+                                bannerPics.bannerData[i]?.link?.let { onItemClicked(it) }
+
+
+
+
+                            }
+
+
+
+
+                    )
                 } else {
                     Spacer(modifier = Modifier.weight(1f)) // Keep grid balanced
                 }

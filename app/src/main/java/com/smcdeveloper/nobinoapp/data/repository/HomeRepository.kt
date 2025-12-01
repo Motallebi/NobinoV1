@@ -1,6 +1,5 @@
 package com.smcdeveloper.nobinoapp.data.repository
 
-import android.util.Log
 import com.smcdeveloper.nobinoapp.data.model.Category
 import com.smcdeveloper.nobinoapp.data.model.prducts.Delimiter
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieCat
@@ -13,10 +12,8 @@ import com.smcdeveloper.nobinoapp.data.model.sliders.SliderMain
 import com.smcdeveloper.nobinoapp.data.remote.BaseApiResponse2
 import com.smcdeveloper.nobinoapp.data.remote.HomeApiInterface
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
-import com.smcdeveloper.nobinoapp.util.Constants.NOBINO_LOG_TAG
 import com.smcdeveloper.nobinoapp.util.Constants.USER_TOKEN
 import com.smcdeveloper.nobinoapp.util.MovieDisplayData
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -27,6 +24,7 @@ import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.toList
+import timber.log.Timber
 import javax.inject.Inject
 
 class HomeRepository @Inject constructor(private val api:HomeApiInterface):BaseApiResponse2() {
@@ -66,16 +64,16 @@ class HomeRepository @Inject constructor(private val api:HomeApiInterface):BaseA
         safeApiCall {
 
             try {
-                Log.d("API_CALL", "Fetching delimiter from API...") // Log before calling API
+                Timber.d("Fetching delimiter from API...") // Log before calling API
                 val response = api.getDelimiter(1)
-                Log.d("API_CALL", "Delimiter fetched successfully: ${response.body()}") // Log success response
-                Log.d("API_CALL", "Delimiter fetched successfully: ${  response.raw()}") // Log success response
+                Timber.d("Delimiter fetched successfully: ${response.body()}") // Log success response
+                Timber.d("Delimiter fetched successfully: ${response.raw()}") // Log success response
 
 
 
                 response
             } catch (e: Exception) {
-                Log.e("API_ERROR", "Error fetching delimiter: ${e.message}", e) // Log error
+                Timber.e(e, "Error fetching delimiter: ${e.message}") // Log error
                 throw e // Ensure the error is still handled
             }
 
@@ -104,17 +102,17 @@ class HomeRepository @Inject constructor(private val api:HomeApiInterface):BaseA
 
 
             try {
-                Log.d("API_CALL", "Fetching SERIES from API...") // Log before calling API
+                Timber.d("Fetching SERIES from API...") // Log before calling API
                 val response =   api.getSpecialBanner("SERIES")
-                Log.d("API_CALL", "SERIES fetched successfully: ${response.body()}") // Log success response
-                Log.d("API_CALL", "SERIES fetched successfully: ${  response.raw()}") // Log success response
+                Timber.d("SERIES fetched successfully: ${response.body()}") // Log success response
+                Timber.d("SERIES fetched successfully: ${response.raw()}") // Log success response
 
 
 
                 response
             }
             catch (e: Exception) {
-                Log.e("API_ERROR", "Error fetching delimiter: ${e.message}", e) // Log error
+                Timber.e(e, "Error fetching delimiter: ${e.message}") // Log error
                 throw e // Ensure the error is still handled
             }
 
@@ -227,7 +225,7 @@ class HomeRepository @Inject constructor(private val api:HomeApiInterface):BaseA
 
         // First API Call: Fetch Movie Categories
         val movieResult = safeApiCall { api.fetchMovieTags(10) }
-        Log.d(NOBINO_LOG_TAG, "CategoryResult....")
+        Timber.d("CategoryResult....")
 
         when (movieResult) {
             is NetworkResult.Loading -> {
@@ -237,12 +235,12 @@ class HomeRepository @Inject constructor(private val api:HomeApiInterface):BaseA
             is NetworkResult.Success -> {
                 val tags = movieResult.data?.movieCatData?.tags?.filterNotNull()
 
-                Log.d(NOBINO_LOG_TAG, "------TAGS-------" + tags?.get(0).toString())
+                Timber.d("------TAGS-------" + tags?.get(0).toString())
 
 
                 val firstTag = tags?.firstOrNull()
 
-                // Log.d(LOG_TAG, "-----FirstTag-------$firstTag")
+                // Timber.d("-----FirstTag-------$firstTag")
 
 
                 if (!tags.isNullOrEmpty()) {
@@ -288,7 +286,7 @@ class HomeRepository @Inject constructor(private val api:HomeApiInterface):BaseA
                     // Second API Call: Fetch Movies By Tag
 
                 }
-                Log.d(NOBINO_LOG_TAG, "-----movieResult-------" + movieResult.data.toString())
+                Timber.d("-----movieResult-------" + movieResult.data.toString())
 
 
                 /* when (movieResult) {
@@ -336,7 +334,7 @@ class HomeRepository @Inject constructor(private val api:HomeApiInterface):BaseA
                     val firstTag =
                         categoryResult.data?.movieCatData?.tags?.filterNotNull()?.firstOrNull()
 
-                    Log.d(NOBINO_LOG_TAG, "tag is$firstTag")
+                    Timber.d("tag is$firstTag")
 
 
                     if (!firstTag.isNullOrEmpty()) {
@@ -386,21 +384,21 @@ class HomeRepository @Inject constructor(private val api:HomeApiInterface):BaseA
 
     // Fetch the tag by ID
     fun fetchTagById(tagId: Int): Flow<NetworkResult<MovieCat>> = flow {
-        Log.d(NOBINO_LOG_TAG, "Starting fetch for tagId: $tagId")
+        Timber.d("Starting fetch for tagId: $tagId")
         emit(NetworkResult.Loading())
         delay(1000) //
 
         val result = safeApiCall { api.fetchMovieTags(tagId) }
-        Log.d(NOBINO_LOG_TAG, "API result for tagId: $tagId, Result: $result")
-        Log.d(NOBINO_LOG_TAG, "fetchTagByID........  Tag is: ${tagId}")
-        Log.d(NOBINO_LOG_TAG, "fetchTagByID........ Result is: ${result.message}")
+        Timber.d("API result for tagId: $tagId, Result: $result")
+        Timber.d("fetchTagByID........  Tag is: ${tagId}")
+        Timber.d("fetchTagByID........ Result is: ${result.message}")
         // var stat:NetworkResult<MovieCat>? = null
 
 
         emit(
             when (result) {
                 is NetworkResult.Success -> {
-                    Log.d(NOBINO_LOG_TAG, "Tag fetch success for tagId: $tagId, Data: ${result.data}")
+                    Timber.d("Tag fetch success for tagId: $tagId, Data: ${result.data}")
                     NetworkResult.Success(result.data)
 
 
@@ -412,7 +410,7 @@ class HomeRepository @Inject constructor(private val api:HomeApiInterface):BaseA
             }
         )
 
-        Log.d(NOBINO_LOG_TAG, "0000---0000" + result.message.toString())
+        Timber.d("0000---0000" + result.message.toString())
 
 
     }
@@ -421,7 +419,7 @@ class HomeRepository @Inject constructor(private val api:HomeApiInterface):BaseA
     // Fetch movies by tag
     fun fetchMoviesByTag(tag: String): Flow<NetworkResult<List<MovieResult.DataMovie.Item>>> =
         flow {
-            Log.d(NOBINO_LOG_TAG, "Fetching movies for tag: $tag")
+            Timber.d("Fetching movies for tag: $tag")
 
             emit(NetworkResult.Loading())
             delay(1000)
@@ -436,7 +434,7 @@ class HomeRepository @Inject constructor(private val api:HomeApiInterface):BaseA
 
                 )
             }
-            Log.d(NOBINO_LOG_TAG, "fetchMoviesByTag${result.message.toString()}")
+            Timber.d("fetchMoviesByTag${result.message.toString()}")
 
 
             emit(
@@ -503,9 +501,9 @@ class HomeRepository @Inject constructor(private val api:HomeApiInterface):BaseA
 
 
         }
-        Log.d(NOBINO_LOG_TAG, "----fetchMovieTest-----${tag}")
-        Log.d(NOBINO_LOG_TAG, "----fetchMovieTest-----")
-        Log.d("fetchMovieTest", "----fetchMovieTest-----${tag}")
+        Timber.d("----fetchMovieTest-----${tag}")
+        Timber.d("----fetchMovieTest-----")
+        Timber.d("----fetchMovieTest-----${tag}")
 
         return result
 
@@ -530,8 +528,8 @@ class HomeRepository @Inject constructor(private val api:HomeApiInterface):BaseA
 
 
         }
-        Log.d(NOBINO_LOG_TAG, "----fetchMovieTest-----${tag}")
-        Log.d(NOBINO_LOG_TAG, "----fetchMovieTest-----")
+        Timber.d("----fetchMovieTest-----${tag}")
+        Timber.d("----fetchMovieTest-----")
         return result
 
 
@@ -588,7 +586,7 @@ data class MovieParams(
                 val movieCatResult = getMoviesTag(id)
 
                 val tag = (movieCatResult as? NetworkResult.Success)?.data?.movieCatData?.tags.toString()
-                Log.d(NOBINO_LOG_TAG,"fetchMoviesForTags-----$tag")
+                Timber.d("fetchMoviesForTags-----$tag")
                 tag.let { fetchMoviesByTag2(it) }
             }
         }
@@ -598,38 +596,38 @@ data class MovieParams(
 
 
    /* suspend fun fetchMovieDisplayData(tagIds: List<Int>): List<MovieDisplayData> = coroutineScope {
-        Log.d(LOG_TAG, "fetchMovieDisplayData: Started with tagIds: $tagIds")
+        Timber.d("fetchMovieDisplayData: Started with tagIds: $tagIds")
         tagIds.map { id ->
             async {
-                Log.d(LOG_TAG, "Processing tag ID: $id")
+                Timber.d("Processing tag ID: $id")
                 val movieCatResult = getMoviesTag(id)
                 if (movieCatResult is NetworkResult.Success) {
-                    Log.d(LOG_TAG, "fetchMovieDisplayData: Success for tag ID: $id")
+                    Timber.d("fetchMovieDisplayData: Success for tag ID: $id")
 
                     val movieCatData = movieCatResult.data?.movieCatData
-                    Log.d(LOG_TAG, "MovieCatData for tag ID $id: $movieCatData")
+                    Timber.d("MovieCatData for tag ID $id: $movieCatData")
                     val tags = movieCatData?.tags ?: emptyList()
-                    Log.d(LOG_TAG, "Tags for tag ID $id: $tags")
+                    Timber.d("Tags for tag ID $id: $tags")
 
                     // Fetch all MovieResults for the tags
                     val movieResults = tags.mapNotNull { tag ->
-                        Log.d(LOG_TAG, "Fetching movies for tag: $tag")
+                        Timber.d("Fetching movies for tag: $tag")
 
                         val result=fetchMoviesByTag2(tag ?: "")
                         when (result) {
                             is NetworkResult.Success ->
                             {
-                               Log.d(LOG_TAG, "fetchMoviesByTag2: Success for tag: $tag")
-                               Log.d(LOG_TAG, "fetchMoviesByTag2: Success Data IS: ${result.data?.movieInfo.toString()}")
+                               Timber.d("fetchMoviesByTag2: Success for tag: $tag")
+                               Timber.d("fetchMoviesByTag2: Success Data IS: ${result.data?.movieInfo.toString()}")
 
                                 result.data?.movieInfo?.items
-                             // Log.d(LOG_TAG,"fetchMovieDisplayData success  second call")
+                             // Timber.d("fetchMovieDisplayData success  second call")
 
                             }
 
                             else ->
                             {
-                                Log.d(LOG_TAG, "fetchMoviesByTag2: Failed or loading for tag: $tag")
+                                Timber.d("fetchMoviesByTag2: Failed or loading for tag: $tag")
                                 null // Skip on error or loading
                             }
 
@@ -637,22 +635,22 @@ data class MovieParams(
                     }
                         .flatten() // Combine all results into a single list
                     movieResults.forEach {
-                        Log.d(LOG_TAG, "MovieResult Item: ${it?.name}")
+                        Timber.d("MovieResult Item: ${it?.name}")
 
                     }
 
                     if (movieCatData != null) {
-                        Log.d(LOG_TAG, "Creating MovieDisplayData for tag ID: $id")
+                        Timber.d("Creating MovieDisplayData for tag ID: $id")
                         MovieDisplayData(
                             movieCat = movieCatData,
                             movieResults = movieResults
                         )
                     } else {
-                        Log.d(LOG_TAG, "MovieCatData is null for tag ID: $id")
+                        Timber.d("MovieCatData is null for tag ID: $id")
                         null
                     }
                 } else {
-                    Log.d(LOG_TAG, "fetchMovieDisplayData: Failed for tag ID: $id")
+                    Timber.d("fetchMovieDisplayData: Failed for tag ID: $id")
                     null // Handle errors or skip
                 }
             }
@@ -661,21 +659,21 @@ data class MovieParams(
 
 
     suspend fun fetchMovieDisplayData(tagIds: List<Int>): List<MovieDisplayData> = coroutineScope {
-        Log.d(NOBINO_LOG_TAG, "fetchMovieDisplayData: Started with tagIds: $tagIds")
+        Timber.d("fetchMovieDisplayData: Started with tagIds: $tagIds")
 
         tagIds.map { id ->
             async {
-                Log.d(NOBINO_LOG_TAG, "Processing tag ID: $id")
+                Timber.d("Processing tag ID: $id")
                 val movieCatResult = getMoviesTag(id)
 
                 if (movieCatResult is NetworkResult.Success) {
-                    Log.d(NOBINO_LOG_TAG, "fetchMovieDisplayData: Success for tag ID: $id")
+                    Timber.d("fetchMovieDisplayData: Success for tag ID: $id")
 
                     val movieCatData = movieCatResult.data?.movieCatData
-                    Log.d(NOBINO_LOG_TAG, "MovieCatData for tag ID $id: $movieCatData")
+                    Timber.d("MovieCatData for tag ID $id: $movieCatData")
 
                     val tags = movieCatData?.tags ?: emptyList()
-                    Log.d(NOBINO_LOG_TAG, "Tags for tag ID $id: $tags")
+                    Timber.d("Tags for tag ID $id: $tags")
 
                     // Fetch the first tag's MovieResult
                     val firstTag = tags.firstOrNull()
@@ -683,13 +681,13 @@ data class MovieParams(
                         val movieResult = fetchMoviesByTag2(firstTag)
 
                         if (movieResult is NetworkResult.Success) {
-                            Log.d(NOBINO_LOG_TAG, "fetchMoviesByTag2: Success for tag: $firstTag")
+                            Timber.d("fetchMoviesByTag2: Success for tag: $firstTag")
 
                             val dataMovie = movieResult.data?.movieInfo
                             val movieItems = dataMovie?.items ?: emptyList()
 
                             movieItems.forEach {
-                                Log.d(NOBINO_LOG_TAG, "Movie Item: ${it?.name}")
+                                Timber.d("Movie Item: ${it?.name}")
                             }
 
                             if (movieCatData != null && movieResult.data != null) {
@@ -704,15 +702,15 @@ data class MovieParams(
                                 null
                             }
                         } else {
-                            Log.d(NOBINO_LOG_TAG, "fetchMoviesByTag2: Failed for tag: $firstTag")
+                            Timber.d("fetchMoviesByTag2: Failed for tag: $firstTag")
                             null
                         }
                     } else {
-                        Log.d(NOBINO_LOG_TAG, "No valid tags found for tag ID: $id")
+                        Timber.d("No valid tags found for tag ID: $id")
                         null
                     }
                 } else {
-                    Log.d(NOBINO_LOG_TAG, "fetchMovieDisplayData: Failed for tag ID: $id")
+                    Timber.d("fetchMovieDisplayData: Failed for tag ID: $id")
                     null // Handle errors or skip
                 }
             }
@@ -727,7 +725,7 @@ data class MovieParams(
                     val tags = movieCatData.tags?.filterNotNull()
 
                     if (tags.isNullOrEmpty()) {
-                        Log.d(NOBINO_LOG_TAG, "No valid tags found for category ID: $id")
+                        Timber.d("No valid tags found for category ID: $id")
                         return@let null
                     }
 
@@ -746,7 +744,7 @@ data class MovieParams(
 
     suspend fun fetchMoviesByTag2(tag: String): NetworkResult<MovieResult> {
         val tagString = tag.substring(1, tag.length - 1) // Clean up tag format
-        Log.d(NOBINO_LOG_TAG,"SAFE API CALL----"+tagString)
+        Timber.d("SAFE API CALL----"+tagString)
 
 
         val result: NetworkResult<MovieResult>
@@ -760,7 +758,7 @@ data class MovieParams(
 
          result.data?.movieInfo?.items?.forEach {
 
-             Log.d(NOBINO_LOG_TAG,"Movie Name is ${it?.name.toString()}")
+             Timber.d("Movie Name is ${it?.name.toString()}")
 
 
 
@@ -769,7 +767,7 @@ data class MovieParams(
 
 
 
-    //    Log.d(LOG_TAG,"SAFE API CALL-----${result.data?.movieInfo?.items.toString()}")
+    //    Timber.d("SAFE API CALL-----${result.data?.movieInfo?.items.toString()}")
 
 
       //  return safeApiCall { api.getMovieTest(tags = tagString)
@@ -778,7 +776,7 @@ data class MovieParams(
 
     suspend fun fetchMoviesByTagForkids(tag: List<String?>): NetworkResult<MovieResult> {
       //  val tagString = tag.substring(1, tag.length - 1) // Clean up tag format
-        //Log.d(NOBINO_LOG_TAG,"SAFE API CALL----"+tagString)
+        //Timber.d("SAFE API CALL----"+tagString)
 
 
         val result: NetworkResult<MovieResult>
@@ -787,7 +785,7 @@ data class MovieParams(
 
         result.data?.movieInfo?.items?.forEach {
 
-            Log.d(NOBINO_LOG_TAG,"Movie Name is ${it?.name.toString()}")
+            Timber.d("Movie Name is ${it?.name.toString()}")
 
 
 
@@ -796,7 +794,7 @@ data class MovieParams(
 
 
 
-        //    Log.d(LOG_TAG,"SAFE API CALL-----${result.data?.movieInfo?.items.toString()}")
+        //    Timber.d("SAFE API CALL-----${result.data?.movieInfo?.items.toString()}")
 
 
         //  return safeApiCall { api.getMovieTest(tags = tagString)

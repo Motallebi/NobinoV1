@@ -1,6 +1,5 @@
 package com.smcdeveloper.nobinoapp.viewmodel
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smcdeveloper.nobinoapp.data.datastore.DataStoreRepository
@@ -20,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
@@ -131,14 +131,14 @@ fun getEpisodeIds():List<Int>
     // Fetch product details
     fun getProductDetails(productId: Int) {
         viewModelScope.launch {
-            Log.d("productdatils", "product id is:...${productId}")
+            Timber.d("product id is:...${productId}")
             val token = dataStoreRepository.getString(USER_TOKEN_KEY).toString()
 
 
 
             //val results = repository.getProductDetails(productId,"Bearer "+token)
-            Log.d("productdatils", "product id is:...${productId}")
-            Log.d("Token", "product id is:...${token}")
+            Timber.d("product id is:...${productId}")
+            Timber.d("product id is:...${token}")
             _product.value = NetworkResult.Loading()
 
             if(USER_TOKEN_KEY.isNotBlank() && USER_LOGIN_STATUS) {
@@ -209,8 +209,8 @@ fun getEpisodeIds():List<Int>
 
             val result=  repository.removeBookMark(bookmark,auth)
 
-            Log.d("book","result is ${result.data.toString()}")
-            Log.d("book",auth)
+            Timber.d("result is ${result.data.toString()}")
+            Timber.d(auth)
 
 
             _saveBookMarkResponse.value=result
@@ -246,34 +246,31 @@ fun getEpisodeIds():List<Int>
 
     // Fetch related movies
     fun getRelatedMovies(tags: String ) {
-        Log.d(
-            "ProductDetailsViewModel",
+        Timber.d(
             "Fetching related movies. Product ID: , Tags: $tags"
         )
         viewModelScope.launch {
             _relatedMovies.value = NetworkResult.Loading()
-            Log.d("ProductDetailsViewModel", "Related movies loading state set.")
+            Timber.d("Related movies loading state set.")
 
             val result = repository.fetchRelatedMovies(tags)
             _relatedMovies.value = result
 
             when (result) {
                 is NetworkResult.Success -> {
-                    Log.d(
-                        "ProductDetailsViewModel",
+                    Timber.d(
                         "Related movies fetched successfully: ${result.data}"
                     )
                 }
 
                 is NetworkResult.Error -> {
-                    Log.e(
-                        "ProductDetailsViewModel",
+                    Timber.e(
                         "Error fetching related movies: ${result.message}"
                     )
                 }
 
                 is NetworkResult.Loading -> {
-                    Log.d("ProductDetailsViewModel", "Related movies are still loading.")
+                    Timber.d("Related movies are still loading.")
                 }
             }
         }
@@ -288,28 +285,25 @@ fun getEpisodeIds():List<Int>
 
 
     fun getRelatedMovies(tags: List<String> ) {
-        Log.d(
-            "ProductDetailsViewModel",
+        Timber.d(
             "Fetching related movies. Product ID: , Tags: $tags"
         )
         viewModelScope.launch {
             _relatedMovies.value = NetworkResult.Loading()
-            Log.d("ProductDetailsViewModel", "Related movies loading state set.")
+            Timber.d("Related movies loading state set.")
 
             val result = repository.fetchRelatedMovies(tags)
             _relatedMovies.value = result
 
             when (result) {
                 is NetworkResult.Success -> {
-                    Log.d(
-                        "ProductDetailsViewModel",
+                    Timber.d(
                         "Related movies fetched successfully: ${result.data}"
 
 
                     )
                     result.data?.movieInfo?.items?.forEach {
-                        Log.d(
-                            "ProductDetailsViewModel",
+                        Timber.d(
                             "Related movies fetched successfully: ${it?.id}"
 
 
@@ -324,14 +318,13 @@ fun getEpisodeIds():List<Int>
                 }
 
                 is NetworkResult.Error -> {
-                    Log.e(
-                        "ProductDetailsViewModel",
+                    Timber.e(
                         "Error fetching related movies: ${result.message}"
                     )
                 }
 
                 is NetworkResult.Loading -> {
-                    Log.d("ProductDetailsViewModel", "Related movies are still loading.")
+                    Timber.d("Related movies are still loading.")
                 }
             }
         }
@@ -344,18 +337,18 @@ fun getEpisodeIds():List<Int>
     fun getSeriesEpisodes(seriesId:Int) {
 
         viewModelScope.launch {
-            Log.d("series","product id is$seriesId")
+            Timber.d("product id is$seriesId")
             //  seriesListBySize.emit(repository.getSeriesProductBysize())
             _episodes.value = NetworkResult.Loading()
 
             val result = repository.getSeriesEpisodes(seriesId)
            // result.data.movieInfo.items.get(0).id
 
-            Log.d("series","total episodes"+result.data?.movieInfo?.total.toString())
-           // Log.d("series","total episodes"+result.data.movieInfo.i)
+            Timber.d("total episodes"+result.data?.movieInfo?.total.toString())
+           // Timber.d("total episodes"+result.data.movieInfo.i)
 
             result.data?.movieInfo?.items?.forEach { movie->
-                Log.d("series","series..."+movie?.name.toString())
+                Timber.d("series..."+movie?.name.toString())
 
 
 
@@ -376,40 +369,40 @@ fun getEpisodeIds():List<Int>
     fun getSeriesEpisodes2(seriesId: Int,seriesNum:Int) {
         viewModelScope.launch {
             try {
-                Log.d("series", "Product ID is $seriesId")
+                Timber.d("Product ID is $seriesId")
                 _episodes.value = NetworkResult.Loading()
 
                 // First API call to get series episodes
                 val result = repository.getSeriesEpisodes(seriesId)
 
-                Log.d("series", "Total episodes: ${result.data?.movieInfo?.total}")
+                Timber.d("Total episodes: ${result.data?.movieInfo?.total}")
 
                 // Extract the ID from the first result
 
                 val firstItemId = result.data?.movieInfo?.items?.get(seriesNum)?.id
                 if (firstItemId == null) {
-                    Log.e("series", "No items found in series")
+                    Timber.e("No items found in series")
                     _episodes.value = NetworkResult.Error("No items found in series")
                     return@launch
                 }
 
-                Log.d("series", "First item ID: $firstItemId")
+                Timber.d("First item ID: $firstItemId")
 
                 // Second API call using the extracted ID
                 val movieResult = repository.getSeriesEpisodes(firstItemId)
-                Log.d("series", "Movie result retrieved successfully")
+                Timber.d("Movie result retrieved successfully")
 
 
 
                 // Process the result as needed
                 movieResult.data?.movieInfo?.items?.forEach { movie ->
-                    Log.d("series", "Movie: ${movie?.name}")
+                    Timber.d("Movie: ${movie?.name}")
                 }
 
                 // Set the result of the second API call to the state
                 _episodes.value = movieResult
             } catch (e: Exception) {
-                Log.e("series", "Error: ${e.message}")
+                Timber.e("Error: ${e.message}")
                 _episodes.value = NetworkResult.Error(e.message ?: "Unknown error")
             }
         }
@@ -418,7 +411,7 @@ fun getEpisodeIds():List<Int>
     fun getSeriesEpisodes3(seriesId: Int) {
         viewModelScope.launch {
             try {
-                Log.d("series", "Product ID is $seriesId")
+                Timber.d("Product ID is $seriesId")
                 _episodes.value = NetworkResult.Loading()
 
                 // First API call to fetch the initial series details
@@ -426,22 +419,22 @@ fun getEpisodeIds():List<Int>
                 val items = result.data?.movieInfo?.items
 
                 if (items.isNullOrEmpty()) {
-                    Log.e("series", "No items found in series")
+                    Timber.e("No items found in series")
                     _episodes.value = NetworkResult.Error("No items found in series")
                     return@launch
                 }
 
-                Log.d("series", "Total episodes: ${result.data.movieInfo.total}")
+                Timber.d("Total episodes: ${result.data.movieInfo.total}")
 
                 // Process each item and fetch MovieResult details
                 val allMovieResults = items.mapNotNull { item ->
                     val itemId = item?.id
                     if (itemId != null) {
                         try {
-                            Log.d("series", "Fetching details for item ID: $itemId")
+                            Timber.d("Fetching details for item ID: $itemId")
                             repository.getSeriesEpisodes(itemId) // API call returning single MovieResult
                         } catch (e: Exception) {
-                            Log.e("series", "Error fetching details for item ID: $itemId, ${e.message}")
+                            Timber.e("Error fetching details for item ID: $itemId, ${e.message}")
                             null // Skip failed API calls
                         }
                     } else {
@@ -453,7 +446,7 @@ fun getEpisodeIds():List<Int>
                // _relatedSeries.value = NetworkResult.Success(allMovieResults)
 
             } catch (e: Exception) {
-                Log.e("series", "Error: ${e.message}")
+                Timber.e("Error: ${e.message}")
                 _episodes.value = NetworkResult.Error(e.message ?: "Unknown error")
             }
         }
@@ -493,7 +486,7 @@ fun getSeriesLastSessionEpisodes(productId: Int)
 
             }
             data.data?.movieInfo?.items?.forEach  {
-                Log.d("SessionData", "Session ${it?.name.toString()}")
+                Timber.d("Session ${it?.name.toString()}")
             }
 
             _lastSessionepisodes.value=NetworkResult.Success(data.data)
@@ -533,7 +526,7 @@ fun getSeriesLastSessionEpisodes(productId: Int)
     fun getSeriesEpisodes4(seriesId: Int, seriesNum: Int) {
         viewModelScope.launch {
             try {
-                Log.d("series", "Product ID is $seriesId")
+                Timber.d("Product ID is $seriesId")
                 _episodes1.value = NetworkResult.Loading()
 
                 // First API call to get series episodes
@@ -546,25 +539,25 @@ fun getSeriesLastSessionEpisodes(productId: Int)
 
 
 
-                Log.d("series", "Total episodes: ${result.data?.movieInfo?.total}")
+                Timber.d("Total episodes: ${result.data?.movieInfo?.total}")
 
-                Log.d("series", "series is: ${seriesId} series num ${seriesNum}")
+                Timber.d("series is: ${seriesId} series num ${seriesNum}")
 
 
                 // Extract the session ID
                 val firstItemId = result.data?.movieInfo?.items?.getOrNull(seriesNum)?.id
                 if (firstItemId == null) {
-                    Log.e("series", "No items found in series")
+                    Timber.e("No items found in series")
                     _episodes1.value = NetworkResult.Error("No items found in series")
                     return@launch
                 }
 
-                Log.d("series", "First item ID: $firstItemId")
+                Timber.d("First item ID: $firstItemId")
 
                 // Second API call to get episodes
                 val movieResult = repository.getSeriesEpisodes(firstItemId)
                 val currentEpisodes=
-                Log.d("series", "Movie result retrieved successfully")
+                Timber.d("Movie result retrieved successfully")
 
                 val episodeList = movieResult.data?.movieInfo?.items?.filterNotNull().orEmpty()
 
@@ -577,7 +570,7 @@ fun getSeriesLastSessionEpisodes(productId: Int)
 
 
             } catch (e: Exception) {
-                Log.e("series", "Error: ${e.message}")
+                Timber.e("Error: ${e.message}")
                 _episodes1.value = NetworkResult.Error(e.message ?: "Unknown error")
             }
         }
@@ -590,7 +583,7 @@ fun getSeriesLastSessionEpisodes(productId: Int)
     fun getSeriesEpisodes5(seriesId: Int, sessionNum: Int) {
         viewModelScope.launch {
             try {
-                Log.d("series", "Product ID is $seriesId")
+                Timber.d("Product ID is $seriesId")
                 _episodes1.value = NetworkResult.Loading()
 
                 // First API call to get series episodes
@@ -612,25 +605,25 @@ fun getSeriesLastSessionEpisodes(productId: Int)
 
 
 
-                Log.d("series", "Total episodes: ${result.data?.movieInfo?.total}")
+                Timber.d("Total episodes: ${result.data?.movieInfo?.total}")
 
-              //  Log.d("series", "series is: ${seriesId} series num ${seriesNum}")
+              //  Timber.d("series is: ${seriesId} series num ${seriesNum}")
 
 
                 // Extract the session ID
                // val firstItemId = result.data?.movieInfo?.items?.getOrNull(seriesNum)?.id
                 if (relatedId == null) {
-                    Log.e("series", "No items found in series")
+                    Timber.e("No items found in series")
                     _episodes1.value = NetworkResult.Error("No items found in series")
                     return@launch
                 }
 
-                Log.d("series", "First item ID: $relatedId")
+                Timber.d("First item ID: $relatedId")
 
                 // Second API call to get episodes
                 val movieResult = repository.getSeriesEpisodes(relatedId)
                 val currentEpisodes=
-                    Log.d("series", "Movie result retrieved successfully")
+                    Timber.d("Movie result retrieved successfully")
 
              //   val episodeList = movieResult.data?.movieInfo?.items?.filterNotNull().orEmpty()
 
@@ -643,7 +636,7 @@ fun getSeriesLastSessionEpisodes(productId: Int)
 
 
             } catch (e: Exception) {
-                Log.e("series", "Error: ${e.message}")
+                Timber.e("Error: ${e.message}")
                 _episodes1.value = NetworkResult.Error(e.message ?: "Unknown error")
             }
         }
@@ -667,29 +660,29 @@ fun getSeriesLastSessionEpisodes(productId: Int)
     fun getSeriesFirtsEpisodes1(seriesId: Int, seriesNum: Int) {
         viewModelScope.launch {
             try {
-                Log.d("series", "Product ID is $seriesId")
+                Timber.d("Product ID is $seriesId")
                 _firstEpisode.value = NetworkResult.Loading()
 
                 // First API call to get series episodes
                 val result = repository.getSeriesEpisodes(seriesId)
-                Log.d("series", "Total episodes: ${result.data?.movieInfo?.total}")
+                Timber.d("Total episodes: ${result.data?.movieInfo?.total}")
 
-                Log.d("series", "series is: ${seriesId} series num ${seriesNum}")
+                Timber.d("series is: ${seriesId} series num ${seriesNum}")
 
 
                 // Extract the session ID
                 val firstItemId = result.data?.movieInfo?.items?.getOrNull(seriesNum)?.id
                 if (firstItemId == null) {
-                    Log.e("series", "No items found in series")
+                    Timber.e("No items found in series")
                     _firstEpisode.value = NetworkResult.Error("No items found in series")
                     return@launch
                 }
 
-                Log.d("series", "First item ID: $firstItemId")
+                Timber.d("First item ID: $firstItemId")
 
                 // Second API call to get episodes
                 val movieResult = repository.getSeriesEpisodes(firstItemId)
-                Log.d("series", "Movie result retrieved successfully")
+                Timber.d("Movie result retrieved successfully")
 
                 val firstEpisodeData = movieResult.data?.movieInfo?.items?.filterNotNull().orEmpty()
 
@@ -697,8 +690,8 @@ fun getSeriesLastSessionEpisodes(productId: Int)
 
                 // ✅ Store only the list of episodes, not the whole response
                 val episodeId = firstEpisodeData[0].id
-                Log.d("series",_firstEpisode.value.data.toString())
-                Log.d("series", USER_TOKEN_KEY)
+                Timber.d(_firstEpisode.value.data.toString())
+                Timber.d(USER_TOKEN_KEY)
 
 
                val episodeResult= repository.getProductDetails(episodeId!!, "Bearer $USER_TOKEN")
@@ -708,7 +701,7 @@ fun getSeriesLastSessionEpisodes(productId: Int)
 
 
             } catch (e: Exception) {
-                Log.e("series", "Error: ${e.message}")
+                Timber.e("Error: ${e.message}")
                 _firstEpisode.value = NetworkResult.Error(e.message ?: "Unknown error")
             }
         }
@@ -719,7 +712,7 @@ fun getSeriesLastSessionEpisodes(productId: Int)
     fun getSeriesFirstEpisode(seriesId: Int, seriesNum: Int) {
         viewModelScope.launch {
             try {
-                Log.d("series", "Product ID is $seriesId")
+                Timber.d("Product ID is $seriesId")
 
                 // ✅ Show loading state
                 _firstEpisode.value = NetworkResult.Loading()
@@ -727,12 +720,12 @@ fun getSeriesLastSessionEpisodes(productId: Int)
                 // 🔹 First API call (async)
                 val seriesResultDeferred = async { repository.getSeriesEpisodes(seriesId) }
                 val result = seriesResultDeferred.await()
-                Log.d("series", "Total episodes: ${result.data?.movieInfo?.total}")
+                Timber.d("Total episodes: ${result.data?.movieInfo?.total}")
 
                 // Extract session ID
                 val firstItemId = result.data?.movieInfo?.items?.getOrNull(seriesNum)?.id
                 if (firstItemId == null) {
-                    Log.e("series", "No items found in series")
+                    Timber.e("No items found in series")
                     _firstEpisode.value = NetworkResult.Error("No items found in series")
                     return@launch
                 }
@@ -740,17 +733,17 @@ fun getSeriesLastSessionEpisodes(productId: Int)
                 // 🔹 Second API call (async)
                 val movieResultDeferred = async { repository.getSeriesEpisodes(firstItemId) }
                 val movieResult = movieResultDeferred.await()
-                Log.d("series", "Movie result retrieved successfully")
+                Timber.d("Movie result retrieved successfully")
 
                 val firstEpisodeData = movieResult.data?.movieInfo?.items?.filterNotNull().orEmpty()
                 if (firstEpisodeData.isEmpty()) {
-                    Log.e("series", "No episodes found")
+                    Timber.e("No episodes found")
                     _firstEpisode.value = NetworkResult.Error("No episodes found")
                     return@launch
                 }
 
                 val episodeId = firstEpisodeData[0].id
-                Log.d("series", "Episode ID: $episodeId")
+                Timber.d("Episode ID: $episodeId")
 
                 // 🔹 Third API call (async)
                 val episodeResultDeferred = async {
@@ -762,7 +755,7 @@ fun getSeriesLastSessionEpisodes(productId: Int)
                 _firstEpisode.value = episodeResult
 
             } catch (e: Exception) {
-                Log.e("series", "Error: ${e.message}")
+                Timber.e("Error: ${e.message}")
                 _firstEpisode.value = NetworkResult.Error(e.message ?: "Unknown error")
             }
         }

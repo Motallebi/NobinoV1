@@ -93,6 +93,7 @@ import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.navigation.Screen
 import com.smcdeveloper.nobinoapp.ui.theme.ageSelectedButton
 import com.smcdeveloper.nobinoapp.ui.theme.divider
+import com.smcdeveloper.nobinoapp.ui.theme.filterBackGround
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMediumLight
@@ -412,7 +413,7 @@ fun ProfilePage(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF1A1818))
+            .background(color = MaterialTheme.colorScheme.filterBackGround)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp)
     )
@@ -420,15 +421,23 @@ fun ProfilePage(
 
     {
         ProfileSection(
-            uiState,
-            viewModel::selectProfileId,
-            viewModel::deleteCurrentUserProfileWithState,
-
-            navController,
+            uiState =  uiState,
+            onProfileClick = viewModel::selectProfileId,
+            onAgeSelected =   viewModel::updateProfileAgeSelection,
+            onDeleteProfileClick = viewModel::deleteCurrentUserProfile,
+            navController=navController,
             viewModel = viewModel,
+
+
+
+
+
+
+
            // loginViewModel = loginViewModel,
            // isUserLoggedIn = isUserLoggedIn,
             dataStore = dataStore,
+
           //  currentProfileId = uiState.activeProfileId
 
         )
@@ -455,6 +464,8 @@ fun ProfileSection(
 
     uiState: ProfileUiState,
     onProfileClick: (Int) -> Unit,
+    onAgeSelected: (String) -> Unit,
+
     onDeleteProfileClick: (Int) -> Unit,
 
     navController: NavHostController,
@@ -576,7 +587,12 @@ fun ProfileSection(
                         onActiveClick = {
 
                             Log.d("active_profile", "onActiveClick: ......")
+                            Log.d("active_profile", "onActiveClick: ......${profileData[selectedIndex].toString()}")
+                            
                             val currentId = profileData[selectedIndex].id
+                            val selectedAge = profileData[selectedIndex].ageRange
+                            Log.d("active_profile", "selectedAge: $selectedAge")
+                            onAgeSelected(selectedAge)
                             onProfileClick(currentId)
 
                             Log.d("active_profile", "onActiveClick: $currentId")
@@ -657,6 +673,10 @@ fun ProfileSection(
 
 
                         },
+
+
+
+
                         onDeleteClick = {
                             val currentId = profileData[selectedIndex].id
                             viewModel.deleteCurrentUserProfile(currentId)
@@ -693,6 +713,7 @@ fun ProfileSection(
 
 
                     ProfileAvatar(
+
                         name = activeUserProfile.name.toString(),
                         image = if (profileData[index].image.isNullOrBlank()) "default" else profileData[index].image.toString(),
                         //  isActiveProfile = profileData[index].id == currentProfileId?.toInt(),
@@ -914,8 +935,10 @@ fun ShowActiveProfileDialog(
     onProfileClick: (Int) -> Unit,
     onDeleteClick: () -> Unit,
 
+    )
 
-    ) {
+
+     {
 
     Log.d("active_profile", "ShowActiveProfileDialog")
 
@@ -1045,10 +1068,12 @@ fun ShowActiveProfileDialog(
 
 @Composable
 fun ProfileAvatar(
+
     name: String,
     image: String,
     isActiveProfile: Boolean = false,
     onProfileClick: () -> Unit,
+
 
 
     ) {
@@ -1059,6 +1084,9 @@ fun ProfileAvatar(
             modifier = Modifier
                 .size(80.dp)
                 .background(Color.Black, shape = CircleShape)
+                .border(if (isActiveProfile) BorderStroke(width =  1.dp,
+                    color =  Color.Red,) else BorderStroke(0.dp, Color.Transparent), shape = CircleShape)
+
                 .clickable { onProfileClick() },
             contentAlignment = Alignment.Center
 
@@ -1072,19 +1100,22 @@ fun ProfileAvatar(
 
 
                 Image(
-                    painter = painterResource(id = android.R.drawable.ic_menu_gallery),
+                    painter = painterResource(id = R.drawable.mian_profile_image1),
                     contentDescription = null,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .border(
+                    modifier = Modifier,
+                       // .fillMaxSize()
+                       /* .border(
                             border = if (isActiveProfile) BorderStroke(
-                                3.dp,
-                                Color.Red
-                            ) else BorderStroke(0.dp, Color.Transparent),
+                               width =  3.dp,
+                               color =  Color.Red,
+
+                            )
+
+                            else BorderStroke(0.dp, Color.Transparent),
                             shape = CircleShape
 
 
-                        ),
+                        ),*/
                     contentScale = ContentScale.Crop
 
 
@@ -1148,12 +1179,14 @@ fun SvgImage(
     Box(
         Modifier
             .clip(CircleShape)
-            .border(
-                if (isSelected) BorderStroke(2.dp, Color.Red) else BorderStroke(
+           /* .border(
+                if (isSelected) BorderStroke(
+                    0.dp, Color.Red)
+                else BorderStroke(
                     0.dp,
                     Color.Blue
                 ), CircleShape
-            )
+            )*/
 
 
     )
@@ -1167,12 +1200,12 @@ fun SvgImage(
                 //.border(width = 5.dp, shape = RectangleShape, color = if(isSelected) Color.Red else Color.Gray)
                 Modifier
                     .size(64.dp)
-                    .border(
+                   /* .border(
                         if (isSelected) BorderStroke(2.dp, Color.Red) else BorderStroke(
                             0.dp,
                             Color.Blue
                         ),
-                    )
+                    )*/
 
                     .clickable(onClick = onClick),
 
@@ -1306,7 +1339,7 @@ fun ProfileScreen1(
 
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        backgroundColor = Color.Black
+        backgroundColor = MaterialTheme.colorScheme.filterBackGround
 
 
     ) {

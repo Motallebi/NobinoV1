@@ -1,10 +1,8 @@
 package com.smcdeveloper.nobinoapp.data.repository
 
-import android.util.Log
 import com.smcdeveloper.nobinoapp.data.model.Category
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
 import com.smcdeveloper.nobinoapp.data.model.prducts.Section
-import com.smcdeveloper.nobinoapp.data.model.sliders.Slider
 import com.smcdeveloper.nobinoapp.data.model.sliders.SpecialPageSlider
 import com.smcdeveloper.nobinoapp.data.remote.BaseApiResponse2
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
@@ -13,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onStart
-
+import timber.log.Timber
 import javax.inject.Inject
 
 class SeriesRepository @Inject constructor(private val api:SeriesInterface):BaseApiResponse2() {
@@ -79,11 +77,11 @@ class SeriesRepository @Inject constructor(private val api:SeriesInterface):Base
 
 
     fun fetchSectionNames(id: Int): Flow<NetworkResult<List<Section.Data>>> = flow {
-        Log.d("FETCH_SECTIONS", "Fetching sections for ID: $id") // Log the start of the process
+        Timber.d("Fetching sections for ID: $id") // Log the start of the process
         emit(NetworkResult.Loading()) // Emit loading state
 
         val result = safeApiCall {
-            Log.d("FETCH_SECTIONS", "Making API call to fetch sections for ID: $id")
+            Timber.d("Making API call to fetch sections for ID: $id")
             api.getSectionNames(id) // API call
         }
 
@@ -91,23 +89,22 @@ class SeriesRepository @Inject constructor(private val api:SeriesInterface):Base
             val sectionData = result.data?.sectionData.orEmpty() // Extract sectionData list
 
 
-            Log.d("FETCH_SECTIONS", "section data" + result.data?.sectionData.toString())
-            Log.d("FETCH_SECTIONS", "section data" + result.data?.toString())
+            Timber.d("section data" + result.data?.sectionData.toString())
+            Timber.d("section data" + result.data?.toString())
 
 
-            Log.d(
-                "FETCH_SECTIONS",
+            Timber.d(
                 "Successfully fetched sections: ${sectionData.size} sections retrieved"
             )
             emit(NetworkResult.Success(sectionData)) // Emit success
         } else if (result is NetworkResult.Error) {
-            Log.e("FETCH_SECTIONS", "Error fetching sections: ${result.message}")
+            Timber.e("Error fetching sections: ${result.message}")
             emit(NetworkResult.Error(result.message ?: "Failed to fetch sections")) // Emit error
         }
     }.onStart {
-        Log.d("FETCH_SECTIONS", "Flow started for fetching sections")
+        Timber.d("Flow started for fetching sections")
     }.onCompletion {
-        Log.d("FETCH_SECTIONS", "Flow completed for fetching sections")
+        Timber.d("Flow completed for fetching sections")
     }
 
 
@@ -124,11 +121,11 @@ class SeriesRepository @Inject constructor(private val api:SeriesInterface):Base
 
 
     fun fetchMoviesByTag(tags: List<String>): Flow<NetworkResult<MovieResult>> = flow {
-        Log.d("FETCH_MOVIES_TAG", "Fetching movies for tags: $tags")
+        Timber.d("Fetching movies for tags: $tags")
         emit(NetworkResult.Loading()) // Emit loading state
 
         val result = safeApiCall {
-            Log.d("FETCH_MOVIES_TAG", "Making API call with tags: $tags")
+            Timber.d("Making API call with tags: $tags")
             val tag1="32dcb9a6-0b99-42c1-a2a0-f2dd20dbc7fa"
             val tags3= listOf("30980d7f-1a0c-4d23-a465-2a9c59b8bd6b",
             "8b6b91ff-046b-40f6-b834-e5bbe175ec65")
@@ -140,27 +137,27 @@ class SeriesRepository @Inject constructor(private val api:SeriesInterface):Base
             is NetworkResult.Success -> {
 
                 val movieResult = result.data
-                Log.d("FETCH_MOVIES_TAG","number of results"+movieResult?.movieInfo?.size.toString())
-                Log.d("FETCH_MOVIES_TAG","number of results"+movieResult?.movieInfo?.toString())
+                Timber.d("number of results"+movieResult?.movieInfo?.size.toString())
+                Timber.d("number of results"+movieResult?.movieInfo?.toString())
                 if (movieResult != null) {
-                    Log.d("FETCH_MOVIES_TAG", "Movies fetched successfully. MovieResult: $movieResult")
+                    Timber.d("Movies fetched successfully. MovieResult: $movieResult")
                     emit(NetworkResult.Success((movieResult)))
                 } else {
-                    Log.e("FETCH_MOVIES_TAG", "MovieResult is null")
+                    Timber.e("MovieResult is null")
                     emit(NetworkResult.Error("No movie results found"))
                 }
             }
             is NetworkResult.Error -> {
-                Log.e("FETCH_MOVIES_TAG", "Error fetching movies: ${result.message}")
+                Timber.e("Error fetching movies: ${result.message}")
                 emit(NetworkResult.Error(result.message ?: "Error fetching movies"))
             }
 
             is NetworkResult.Loading -> TODO()
         }
     }.onStart {
-        Log.d("FETCH_MOVIES_TAG", "Flow started")
+        Timber.d("Flow started")
     }.onCompletion {
-        Log.d("FETCH_MOVIES_TAG", "Flow completed")
+        Timber.d("Flow completed")
     }
 
 
@@ -183,37 +180,37 @@ class SeriesRepository @Inject constructor(private val api:SeriesInterface):Base
 
 
     fun fetchMoviesByTag3(tags: List<String>): Flow<NetworkResult<List<MovieResult.DataMovie.Item>>> = flow {
-        Log.d("FETCH_MOVIES1", "fetchMoviesByTag called: $tags") // Log the start of the process
-        Log.d("FETCH_MOVIES1", "Fetching movies for tags: $tags") // Log the start of the process
+        Timber.d("fetchMoviesByTag called: $tags") // Log the start of the process
+        Timber.d("Fetching movies for tags: $tags") // Log the start of the process
         emit(NetworkResult.Loading()) // Emit loading state
-        Log.d("FETCH_MOVIES2", "Loading state emitted")
+        Timber.d("Loading state emitted")
 
         val result = safeApiCall {
-            Log.d("FETCH_MOVIES1", "Making API call with tags: $tags") // Log before API call
+            Timber.d("Making API call with tags: $tags") // Log before API call
             api.getSeries(tags = tags) // API call
         }
 
         when (result) {
             is NetworkResult.Success -> {
-                Log.d("API_SUCCESS", "Raw response: ${result.data}") // Log the raw response
+                Timber.d("Raw response: ${result.data}") // Log the raw response
                 val items = result.data?.movieInfo?.items.orEmpty().filterNotNull()
-                Log.d("API_SUCCESS", "Parsed items: ${items.size} movies retrieved") // Log the parsed items
+                Timber.d("Parsed items: ${items.size} movies retrieved") // Log the parsed items
                 emit(NetworkResult.Success(items)) // Emit success
             }
 
             is NetworkResult.Error -> {
-                Log.e("API_ERROR", "Error fetching movies: ${result.message}") // Log the error message
+                Timber.e("Error fetching movies: ${result.message}") // Log the error message
                 emit(NetworkResult.Error(result.message ?: "Failed to fetch movies")) // Emit error
             }
 
             else -> {
-                Log.e("API_ERROR", "Unexpected result type: $result")
+                Timber.e("Unexpected result type: $result")
             }
         } as Unit
     }.onStart {
-        Log.d("FETCH_MOVIES", "Flow started for fetching movies") // Log flow start
+        Timber.d("Flow started for fetching movies") // Log flow start
     }.onCompletion {
-        Log.d("FETCH_MOVIES", "Flow completed for fetching movies") // Log flow completion
+        Timber.d("Flow completed for fetching movies") // Log flow completion
     }
 
 

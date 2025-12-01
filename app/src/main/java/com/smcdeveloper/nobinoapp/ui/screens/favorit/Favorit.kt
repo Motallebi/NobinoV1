@@ -54,6 +54,7 @@ import com.smcdeveloper.nobinoapp.navigation.Screen
 import com.smcdeveloper.nobinoapp.ui.component.HtmlText
 import com.smcdeveloper.nobinoapp.ui.component.NobinoMainTitleHeader
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoVazir_14
 
 
 import com.smcdeveloper.nobinoapp.util.Constants.IMAGE_BASE_URL
@@ -332,7 +333,7 @@ fun MovieItem(movie: Favorite.FavoriteData.Item,navController: NavHostController
                 Text(
                     text = movie.name.toString(),
                     color = Color.White,
-                    fontSize = 16.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 2,
                     softWrap = true
@@ -382,7 +383,7 @@ fun MovieItem(movie: Favorite.FavoriteData.Item,navController: NavHostController
             {
 
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(text = "پخش فیلم", style = MaterialTheme.typography.nobinoLarge
+                Text(text = "پخش فیلم", style = MaterialTheme.typography.nobinoVazir_14
 
 
                 )

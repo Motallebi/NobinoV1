@@ -1,6 +1,5 @@
 package com.smcdeveloper.nobinoapp.viewmodel
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
@@ -17,14 +16,10 @@ import com.smcdeveloper.nobinoapp.data.model.sliders.SliderMain
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.data.repository.HomeRepository
 import com.smcdeveloper.nobinoapp.data.source.ProductBySpecialCategoryDataSource
-import com.smcdeveloper.nobinoapp.navigation.Screen
 import com.smcdeveloper.nobinoapp.ui.screens.home.HomeScreenState
-import com.smcdeveloper.nobinoapp.util.Constants.NOBINO_LOG_TAG
-import com.smcdeveloper.nobinoapp.util.Constants.NOBINO_LOG_TAG1
 import com.smcdeveloper.nobinoapp.util.MovieDisplayData
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -34,7 +29,6 @@ import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flatMapLatest
@@ -46,6 +40,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
@@ -174,6 +169,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
     // private val _movieDisplayData = MutableStateFlow<List<MovieDisplayData>>(emptyList())
     // val movieDisplayData: StateFlow<List<MovieDisplayData>> = _movieDisplayData
 
+
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading
 
@@ -301,8 +297,8 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                     val tag = tagResult.data?.movieCatData?.title.toString()
                     val tag2 = tagResult.data?.movieCatData?.tags?.get(0).toString()
 
-                    Log.d(NOBINO_LOG_TAG, "fetchMoviesForTagGroup: ${tag}")
-                    Log.d(NOBINO_LOG_TAG, "fetchMoviesForTagGroup: ${tag2}")
+                    Timber.d("fetchMoviesForTagGroup: ${tag}")
+                    Timber.d("fetchMoviesForTagGroup: ${tag2}")
 
                     // Fetch movies for this tag
                     repository.fetchMoviesByTag(tag2).map { moviesResult ->
@@ -323,11 +319,11 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                                 /* val nonNullId = tagResult.data?.movieCatData?.id ?: -1 // Provide a default value for null IDs
                                 if (!_tagsAndMovies.value.containsKey(nonNullId)) {
 
-                                    Log.d(LOG_TAG, "State updated with tag: $tag")
+                                    Timber.d("State updated with tag: $tag")
                                 }
 
                                 else {
-                                    Log.d(LOG_TAG, "Tag already exists: $tag")
+                                    Timber.d("Tag already exists: $tag")
 
                                 }
 */
@@ -384,11 +380,11 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
     }
 
     fun getProductCategoryById(link: String) {
-        Log.d("MovieScreenHome","success click")
+        Timber.d("success click")
         // --- STEP 1: EXTRACT THE ID FROM THE URL ---
         // This is the simplest and most reliable way to get the number at the end.
         val extractedId = link.substringAfterLast('/').toIntOrNull()
-        Log.d("MovieScreenHome","success click ${extractedId}")
+        Timber.d("success click ${extractedId}")
 
         // If the ID could not be extracted (e.g., the URL is malformed), do nothing.
         if (extractedId == null) {
@@ -404,8 +400,8 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
             val result = repository.getMovieDetails(extractedId)
 
             if (result is NetworkResult.Success) {
-                Log.d("MovieScreenHome","success click")
-                Log.d("MovieScreenHome","success ${result.data?.data.toString()}")
+                Timber.d("success click")
+                Timber.d("success ${result.data?.data.toString()}")
 
 
                 val productCategory = result.data?.data?.category.toString()
@@ -414,7 +410,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
 
                 _homeScreenState.update { state ->
-                    Log.d("MovieScreenHome","category is $productCategory ")
+                    Timber.d("category is $productCategory ")
                     state.copy(productCategory = productCategory.toString(), productId =productId!! )
 
 
@@ -597,7 +593,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
             catch (e: Exception) {
 
-                Log.e("API_ERROR", "Error fetching data: ${e.message}")
+                Timber.e("Error fetching data: ${e.message}")
 
                 _product.value= NetworkResult.Error("API_ERROR")
 
@@ -626,7 +622,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
     fun fetchAllMovieData(tagIds: List<Int>) {
 
         if (hasFetchedData) {
-            Log.d("ProductViewModel", "Data already fetched. Skipping API call.")
+            Timber.d("Data already fetched. Skipping API call.")
             return
         }
 
@@ -651,7 +647,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                 val data = repository.getMainPageBanner()
 
 
-                Log.d("ProductViewModel1", "response banner data "+data.data.toString())
+                Timber.d("response banner data "+data.data.toString())
 
                 _bannerData.value= data
 
@@ -714,8 +710,8 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                 // val delimiterResponse = delimiterFlow.await()
                 val productResponse = productFlow.await()
 
-                Log.d("ProductViewModel", "response "+productResponse.toString())
-                Log.d("ProductViewModel", "response "+productResponse.data?.bannerData)
+                Timber.d("response "+productResponse.toString())
+                Timber.d("response "+productResponse.data?.bannerData)
 
 
                 _slider2.emit(sliderResponse)
@@ -725,7 +721,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
                 // If product is fetched successfully, fetch related products using productId
                 if (productResponse is NetworkResult.Success && productResponse.data?.bannerData?.size!=0 ) {
-                    Log.d("ProductViewModel", "response banner "+productResponse.data?.bannerData.toString())
+                    Timber.d("response banner "+productResponse.data?.bannerData.toString())
 
 
                     _product.emit(productResponse)
@@ -756,7 +752,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
             }
 
             catch (e: Exception) {
-                Log.e("API_ERROR", "Error fetching data: ${e.message}")
+                Timber.e("Error fetching data: ${e.message}")
 
                 _product.value= NetworkResult.Error("API_ERROR")
 
@@ -833,7 +829,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                     repository.getMoveListBySize(paramA)
                 }
                 .catch { error ->
-                    Log.d(NOBINO_LOG_TAG, "We have Error.......")
+                    Timber.d("We have Error.......")
                     // Handle any errors
                     _moviesByTags.value = NetworkResult.Loading()
                 }
@@ -854,8 +850,8 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
                 _movieState.value = result
 
-                Log.d(NOBINO_LOG_TAG, ".......FETCH......")
-                Log.d(NOBINO_LOG_TAG, ".......FETCH......" + _movieState.value.data.toString())
+                Timber.d(".......FETCH......")
+                Timber.d(".......FETCH......" + _movieState.value.data.toString())
 
 
             }
@@ -870,8 +866,8 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
                 _moviesByTag.value += (tagId to result)
 
-                Log.d(NOBINO_LOG_TAG, ".......FETCH......")
-                Log.d(NOBINO_LOG_TAG, ".......FETCH......" + _moviesByTag.value.toString())
+                Timber.d(".......FETCH......")
+                Timber.d(".......FETCH......" + _moviesByTag.value.toString())
 
 
             }
@@ -881,7 +877,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
     fun fetchMoviesForTags() {
         (1..3).forEach { tag ->
-            Log.d(NOBINO_LOG_TAG, "00000000000000000")
+            Timber.d("00000000000000000")
             fetchMoviesForTag(tag)
         }
     }
@@ -935,7 +931,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
             .flatMapConcat { tagResult ->
                 if (tagResult is NetworkResult.Success) {
-                    Log.d(NOBINO_LOG_TAG, "fetch by tagGroup Success-----")
+                    Timber.d("fetch by tagGroup Success-----")
 
                     val tag = MovieCat.MovieCatData(
                         title = tagResult.data?.movieCatData?.title,
@@ -948,7 +944,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                             tag to moviesResult
                         }
                 } else {
-                    Log.d(NOBINO_LOG_TAG, "fetch by tagGroup Error-----")
+                    Timber.d("fetch by tagGroup Error-----")
                     flowOf(
                         MovieCat.MovieCatData(
                             title = "Unknown",
@@ -975,11 +971,11 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
         name: String,
         size: Int
     ) {
-        Log.d(NOBINO_LOG_TAG, "getMoviesByCategory() called with tag: $tag")
+        Timber.d("getMoviesByCategory() called with tag: $tag")
 
         viewModelScope.launch {
             _isLoading1.value = true // ✅ Start loading before delay
-            Log.d(NOBINO_LOG_TAG, "Loading started...")
+            Timber.d("Loading started...")
 
             delay(2000) // ⏳ Simulate loading delay
 
@@ -989,7 +985,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                     enablePlaceholders = false
                 ),
                 pagingSourceFactory = {
-                    Log.d(NOBINO_LOG_TAG, "Creating new MoviePagingSource with tag: $tag")
+                    Timber.d("Creating new MoviePagingSource with tag: $tag")
                     ProductBySpecialCategoryDataSource(repository, tag, categoryName, countries, name, size)
                 }
             ).flow
@@ -997,7 +993,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                 .collectLatest { pagingData ->
                     _moviesFlow1.value = pagingData // ✅ Emit data to UI
                     _isLoading1.value = false // ✅ Stop loading when data is received
-                    Log.d(NOBINO_LOG_TAG, "Data loaded successfully.")
+                    Timber.d("Data loaded successfully.")
                 }
         }
     }
@@ -1038,8 +1034,8 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
 
     fun getMoviesByCategory(tag: String,categoryName:String,countries:String,name:String,size:Int): Flow<PagingData<MovieResult.DataMovie.Item>> {
-        Log.d(NOBINO_LOG_TAG,"getmovie......")
-        Log.d(NOBINO_LOG_TAG, "tag is......${tag.toString()}")
+        Timber.d("getmovie......")
+        Timber.d("tag is......${tag.toString()}")
 
         return Pager(
             config = PagingConfig(
@@ -1051,7 +1047,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
             pagingSourceFactory = {
 
-                Log.d(NOBINO_LOG_TAG, "Creating new MoviePagingSource with categoryId: ${tag.toString()}")
+                Timber.d("Creating new MoviePagingSource with categoryId: ${tag.toString()}")
 
                 ProductBySpecialCategoryDataSource(repository, tagName =tag,categoryName= categoryName, countries =countries, name = name, size = size )
 
@@ -1106,7 +1102,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
             return moviePager!! // ✅ Prevents re-triggering the Pager unnecessarily
         }
 
-        Log.d(NOBINO_LOG_TAG, "🎬 Fetching movies for tag=$tag")
+        Timber.d("🎬 Fetching movies for tag=$tag")
 
          moviePager = Pager(
             config = PagingConfig(
@@ -1114,7 +1110,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                 enablePlaceholders = false
             ),
             pagingSourceFactory = {
-                Log.d(NOBINO_LOG_TAG, "📡 Creating new PagingSource for tag=$tag")
+                Timber.d("📡 Creating new PagingSource for tag=$tag")
                 ProductBySpecialCategoryDataSource(repository, tag, categoryName, countries, name, size)
             }
         ).flow
@@ -1161,7 +1157,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                 repository.fetchTagById(tagId)
                 .flatMapConcat { tagResult ->
                     if (tagResult is NetworkResult.Success) {
-                        Log.d(NOBINO_LOG_TAG, "fetch by tagGroup Success-----")
+                        Timber.d("fetch by tagGroup Success-----")
 
                         val tag = MovieCat.MovieCatData(
                             title = tagResult.data?.movieCatData?.title,
@@ -1175,7 +1171,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                                 tag to moviesResult
                             }
                     } else {
-                        Log.d(NOBINO_LOG_TAG, "fetch by tagGroup Error-----")
+                        Timber.d("fetch by tagGroup Error-----")
                         flowOf(
                             MovieCat.MovieCatData(
                                 title = "Unknown",
@@ -1193,11 +1189,11 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                 /*val nonNullId = tag.id ?: -1 // Provide a default value for null IDs
                 if (!_tagsAndMovies.value.containsKey(nonNullId)) {
                     _tagsAndMovies.value = _tagsAndMovies.value + (nonNullId to result)
-                    Log.d(LOG_TAG, "State updated with tag: $tag")
+                    Timber.d("State updated with tag: $tag")
                 }
 
                 else {
-                    Log.d(LOG_TAG, "Tag already exists: $tag")
+                    Timber.d("Tag already exists: $tag")
 
                 }*/
 
@@ -1210,13 +1206,13 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                 _tagsAndMovies.value = _tagsAndMovies.value + (tag to result)
             }
             .catch { e ->
-                Log.e(NOBINO_LOG_TAG, "Error fetching movies: ${e.message}")
+                Timber.e("Error fetching movies: ${e.message}")
             }
             .launchIn(viewModelScope)
     }
 
     fun processTagsAndMovies(tagsAndMoviesState: Map<MovieCat.MovieCatData, NetworkResult<List<MovieResult.DataMovie.Item>>>) {
-        Log.d(NOBINO_LOG_TAG,"----processTagsAndMovies----")
+        Timber.d("----processTagsAndMovies----")
         tagsAndMoviesState.forEach { (tag, result) ->
             // Only process if the tag hasn't been processed yet
             if (tag !in processedTags) {
@@ -1226,16 +1222,16 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                 when (result) {
                     is NetworkResult.Success -> {
                         // Handle success case
-                        Log.d(NOBINO_LOG_TAG, "Processing tag: ${tag.title}, movies: ${result.data}")
+                        Timber.d("Processing tag: ${tag.title}, movies: ${result.data}")
                     }
                     is NetworkResult.Error -> {
                         // Handle error case
-                        Log.e(NOBINO_LOG_TAG, "Error processing tag: ${tag.title}, error: ${result.message}")
+                        Timber.e("Error processing tag: ${tag.title}, error: ${result.message}")
                     }
                     is NetworkResult.Loading -> {
-                        Log.d(NOBINO_LOG_TAG,"----processTagsAndMovies----Loading")
+                        Timber.d("----processTagsAndMovies----Loading")
                         // Handle loading state if necessary
-                        Log.d(NOBINO_LOG_TAG, "Loading movies for tag: ${tag.title}")
+                        Timber.d("Loading movies for tag: ${tag.title}")
                     }
                 }
             }
@@ -1252,7 +1248,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
             .filter { tagId -> // Skip already processed tags
 
                 val shouldProcess = !processedTagIds.contains(tagId)
-                Log.d(NOBINO_LOG_TAG, "Tag ID: $tagId, Should Process: $shouldProcess")
+                Timber.d("Tag ID: $tagId, Should Process: $shouldProcess")
                 if (shouldProcess) processedTagIds.add(tagId)
                 shouldProcess
 
@@ -1263,7 +1259,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
 
                 if (processedTagIds.contains(tagId)) {
-                    Log.d(NOBINO_LOG_TAG, "Skipping already processed tagId: $tagId")
+                    Timber.d("Skipping already processed tagId: $tagId")
                     false
                 } else {
                     processedTagIds.add(tagId)
@@ -1284,7 +1280,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                                 id = tagId
                             )
                             val firstTag = tagResult.data?.movieCatData?.tags?.getOrNull(0)
-                            Log.d(NOBINO_LOG_TAG,"tags new..${firstTag}")
+                            Timber.d("tags new..${firstTag}")
                             if (!firstTag.isNullOrEmpty()) {
                                 repository.fetchMoviesByTag(firstTag)
                                     .map { moviesResult ->
@@ -1313,16 +1309,16 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                     }
             }
             .onEach { (tag, result) ->
-                Log.d(NOBINO_LOG_TAG,"888888888"+tag.title.toString())
+                Timber.d("888888888"+tag.title.toString())
 
                 /*val nonNullId = tag.id ?: -1 // Provide a default value for null IDs
                 if (!_tagsAndMovies.value.containsKey(nonNullId)) {
                     _tagsAndMovies.value = _tagsAndMovies.value + (nonNullId to result)
-                    Log.d(LOG_TAG, "State updated with tag: $tag")
+                    Timber.d("State updated with tag: $tag")
                 }
 
                 else {
-                    Log.d(LOG_TAG, "Tag already exists: $tag")
+                    Timber.d("Tag already exists: $tag")
 
                 }*/
 
@@ -1335,8 +1331,8 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
 
               /*  if (!_tagsAndMovies.value.containsKey(tag)) {
-                  //  Log.d(LOG_TAG,"999999999"+tag.title.toString())
-                    Log.d(LOG_TAG, "Updating state for tag: ${tag.title}, result: $result")
+                  //  Timber.d("999999999"+tag.title.toString())
+                    Timber.d("Updating state for tag: ${tag.title}, result: $result")
                     _tagsAndMovies.value = _tagsAndMovies.value + (tag to result)*/
 
 
@@ -1345,7 +1341,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                 }
 
             .catch { e ->
-                Log.e(NOBINO_LOG_TAG, "Error fetching movies: ${e.message}")
+                Timber.e("Error fetching movies: ${e.message}")
             }
             .launchIn(viewModelScope)
     }
@@ -1356,7 +1352,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
             .filter { tagId ->
                 val shouldProcess = !processedTagIds.contains(tagId)
                 if (shouldProcess) processedTagIds.add(tagId)
-                Log.d(NOBINO_LOG_TAG, "Tag ID: $tagId, Should Process: $shouldProcess")
+                Timber.d("Tag ID: $tagId, Should Process: $shouldProcess")
                 shouldProcess
             }
             .flatMapConcat { tagId ->
@@ -1393,7 +1389,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                     }
             }
             .onEach { (tag, result) ->
-                Log.d(NOBINO_LOG_TAG, "Updating state for tag: ${tag.title}, Result: $result")
+                Timber.d("Updating state for tag: ${tag.title}, Result: $result")
                 //_tagsAndMovies.value = _tagsAndMovies.value + (tag to result)
                 /* val nonNullId = tag.id ?: -1 // Provide a default value for null IDs
                 if (!_tagsAndMovies.value.containsKey(nonNullId)) {
@@ -1404,7 +1400,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                 _tagsAndMovies.value = _tagsAndMovies.value + (tag to result)
 
             } .catch { e ->
-                Log.e(NOBINO_LOG_TAG, "Error fetching movies: ${e.message}")
+                Timber.e("Error fetching movies: ${e.message}")
             }
             .launchIn(viewModelScope)
     }
@@ -1417,7 +1413,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
         name: String,
         size: Int
     ): Flow<PagingData<MovieResult.DataMovie.Item>> {
-        Log.d(NOBINO_LOG_TAG, "getMoviesByCategory() called with tag: $tag")
+        Timber.d("getMoviesByCategory() called with tag: $tag")
 
         return Pager(
             config = PagingConfig(
@@ -1425,23 +1421,23 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                 enablePlaceholders = false
             ),
             pagingSourceFactory = {
-                Log.d(NOBINO_LOG_TAG, "Creating new MoviePagingSource with tag: $tag")
+                Timber.d("Creating new MoviePagingSource with tag: $tag")
                 ProductBySpecialCategoryDataSource(repository, tag, categoryName, countries, name, size)
             }
         ).flow
             .onStart {
                 _isLoading1.value = true  // ✅ Show loading state immediately
-                Log.d(NOBINO_LOG_TAG, "Loading started...")
+                Timber.d("Loading started...")
 
                 viewModelScope.launch {
                     delay(2000) // ✅ Simulate a small delay without blocking the flow
                     _isLoading1.value = false // ✅ Hide loading after delay
-                    Log.d(NOBINO_LOG_TAG, "Simulated delay finished. Loading state updated.")
+                    Timber.d("Simulated delay finished. Loading state updated.")
                 }
             }
             .catch { e ->
                 _isLoading1.value = false // ❌ Hide loading on error
-                Log.e(NOBINO_LOG_TAG, "Error fetching movies: ${e.message}", e)
+                Timber.e("Error fetching movies: ${e.message}", e)
             }
             .cachedIn(viewModelScope)
     }
@@ -1494,7 +1490,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
 
  /*fun getProductsBySpecialTag(tag:String) {
-    Log.e(LOG_TAG,"Route..........")
+    Timber.e("Route.........")
 
      productByCategoryList = Pager(
 

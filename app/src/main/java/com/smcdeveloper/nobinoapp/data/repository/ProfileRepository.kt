@@ -1,6 +1,5 @@
 package com.smcdeveloper.nobinoapp.data.repository
 
-import android.util.Log
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
@@ -21,18 +20,19 @@ import com.smcdeveloper.nobinoapp.data.remote.ProfileApiInterface
 import com.smcdeveloper.nobinoapp.data.source.PaymentDataSource
 import com.smcdeveloper.nobinoapp.util.DigitHelper
 import kotlinx.coroutines.flow.Flow
+import timber.log.Timber
 import javax.inject.Inject
 
 class ProfileRepository @Inject constructor(private val api: ProfileApiInterface): BaseApiResponse2() {
 
 
     suspend fun getOtp(mobile: String): NetworkResult<LoginResponse> {
-        Log.d("Repository", "Request: mobile=$mobile")
+        Timber.d("Request: mobile=$mobile")
         return safeApiCall {
             val response = api.getOtp(mobile = DigitHelper.digitByLocateFaToEn(mobile))
-            Log.d("Repository", "Response: ${response.body().toString()}")
-            Log.d("API Response", "Raw Response: ${response.raw()}")
-            Log.d("API Response", "Response Body: ${response.body()}")
+            Timber.d("Response: ${response.body().toString()}")
+            Timber.d("Raw Response: ${response.raw()}")
+            Timber.d("Response Body: ${response.body()}")
 
 
 
@@ -47,13 +47,13 @@ class ProfileRepository @Inject constructor(private val api: ProfileApiInterface
         token: String
     ): NetworkResult<LoginResponse> {
 
-        Log.d("Repository", "Request: ref_num=$ref_number")
-        Log.d("Repository", "Request: mobile_num=${DigitHelper.digitByLocateFaToEn(mobile)}")
-        //Log.d("Repository", "Request: ref_num=$ref_number")
+        Timber.d("Request: ref_num=$ref_number")
+        Timber.d("Request: mobile_num=${DigitHelper.digitByLocateFaToEn(mobile)}")
+        //Timber.d("Request: ref_num=$ref_number")
 
         return safeApiCall {
             val response = api.validateOtp(refNumber = ref_number, otp = otp, mobile = DigitHelper.digitByLocateFaToEn(mobile))
-            Log.d("Repository", "Request: ref_num=${response.body().toString()}")
+            Timber.d("Request: ref_num=${response.body().toString()}")
 
 
 
@@ -79,7 +79,7 @@ suspend fun getUserProfile(auth:String) :NetworkResult<UserInfo> {
 
     }
 
-    Log.d("user","Api call")
+    Timber.d("Api call")
 
 
     return result
@@ -268,7 +268,6 @@ suspend fun getUserProfile(auth:String) :NetworkResult<UserInfo> {
 
 
 }
-
 
 
 

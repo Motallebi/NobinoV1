@@ -1,6 +1,5 @@
 package com.smcdeveloper.nobinoapp.viewmodel
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smcdeveloper.nobinoapp.data.model.plans.Plan
@@ -12,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
@@ -52,7 +52,7 @@ class SubsCriptionViewModel @Inject constructor(private val repository: SubsCrip
         viewModelScope.launch {
             _isLoading.value = true
             val data = repository.showPlanDetails(id)
-            Log.d("plan","Plan data ")
+            Timber.d("Plan data ")
             _currentPlan.value = data
             _isLoading.value = false
         }

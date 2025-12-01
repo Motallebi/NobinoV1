@@ -29,7 +29,9 @@ class SearchDataSource(
     var size: Int=10,
     var persons:String?=null,
     val subtitle:String?=null,
-    val sounds:String?=null
+    val sounds:String?=null,
+    val startYear:Int?=null,
+    val endYear:Int?=null,
 
 
     //  val specialId:Int
@@ -94,7 +96,9 @@ class SearchDataSource(
                 name = name,
                 persons = persons,
                 sounds = sounds,
-                subtitle = subtitle
+                subtitle = subtitle,
+                startYear = startYear,
+                endYear = endYear
 
 
             )
@@ -152,7 +156,10 @@ class SearchDataSource(
                 name = name,
                 persons = persons,
                 sounds = sounds,
-                subtitle = subtitle
+                subtitle = subtitle,
+                startYear = startYear,
+                endYear = endYear
+
 
             )
             Log.d("PagingSource", "✅ Received ${response.data?.movieInfo!!.size} items from API")
@@ -202,7 +209,9 @@ class SearchDataSource(
                 offset = nextPageNumber,
                 persons = persons,
                 sounds = sounds,
-                subtitle = subtitle
+                subtitle = subtitle,
+                startYear = startYear,
+                endYear = endYear
             ).data
 
 
@@ -287,7 +296,9 @@ class SearchDataSource(
                 name = name,
                 persons = persons,
                 sounds = sounds,
-                subtitle = subtitle
+                subtitle = subtitle,
+                startYear = startYear,
+                endYear = endYear
             )
             val movies = response.data?.movieInfo?.items?.filterNotNull() ?: emptyList()
 
@@ -376,7 +387,9 @@ class SearchDataSource(
                 offset = offset,
                 persons = persons,
                 sounds = sounds,
-                subtitle = subtitle
+                subtitle = subtitle,
+                startYear = startYear,
+                endYear = endYear
 
 
 

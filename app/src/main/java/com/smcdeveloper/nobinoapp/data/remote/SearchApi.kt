@@ -39,7 +39,11 @@ interface SearchApi {
         @Query("name") name: String? ,
         @Query("persons") persons: String? = null,
         @Query("sounds") sounds: String? = null,
-        @Query("subtitles") subtitles: String? = null
+        @Query("subtitles") subtitles: String? = null,
+        @Query("startYear") startYear: Int? = null,
+        @Query("endYear") endYear: Int? = null
+
+
 
 
 

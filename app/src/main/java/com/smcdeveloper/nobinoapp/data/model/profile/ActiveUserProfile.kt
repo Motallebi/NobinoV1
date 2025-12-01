@@ -4,7 +4,7 @@ import com.google.gson.annotations.SerializedName
 
 data class ActiveUserProfile(
 
-    @SerializedName("ageRange")
+    @SerializedName("age")
     val ageRange: String,
     @SerializedName("id")
     val id: Int,

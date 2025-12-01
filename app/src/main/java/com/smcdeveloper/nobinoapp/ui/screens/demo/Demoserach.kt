@@ -1,6 +1,7 @@
 package com.smcdeveloper.nobinoapp.ui.screens.demo
 
 import android.util.Log
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -58,8 +59,12 @@ import androidx.navigation.NavHostController
 import com.smcdeveloper.nobinoapp.R
 import com.smcdeveloper.nobinoapp.ui.screens.search.FilterType
 import com.smcdeveloper.nobinoapp.ui.screens.search.ParentModalContent
+import com.smcdeveloper.nobinoapp.ui.theme.ageSelectedButton
+import com.smcdeveloper.nobinoapp.ui.theme.iconColor
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMediumCheckBox
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoVazir_14
+import com.smcdeveloper.nobinoapp.ui.theme.roundedShape
 import com.smcdeveloper.nobinoapp.viewmodel.FilterViewModel
 import kotlinx.coroutines.launch
 
@@ -410,19 +415,28 @@ fun SelectionCheckboxItem(
 @Composable
 fun FilterChip(text: String, onRemove: () -> Unit) {
     Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.padding(vertical = 4.dp)
+        color = MaterialTheme.colorScheme.ageSelectedButton,
+        shape = MaterialTheme.roundedShape.large,
+        modifier = Modifier.padding(vertical = 4.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.iconColor)
+
+
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = text, color = MaterialTheme.colorScheme.onSecondaryContainer)
-            Spacer(modifier = Modifier.width(8.dp))
             IconButton(onClick = onRemove, modifier = Modifier.size(20.dp)) {
-                Icon(Icons.Default.Close, contentDescription = "Remove Filter", tint = Color.Red)
+                Icon(Icons.Default.Close, contentDescription = "Remove Filter", tint = Color.White)
             }
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Text(text = text,
+                style = MaterialTheme.typography.nobinoVazir_14
+
+            )
+
+
         }
     }
 }

@@ -3,6 +3,7 @@ package com.smcdeveloper.nobinoapp.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smcdeveloper.nobinoapp.data.datastore.DataStoreRepository
+import com.smcdeveloper.nobinoapp.util.AgeSelection
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +45,9 @@ class DataStoreViewModel @Inject constructor(
         const val FLOW_USER_TOKEN_KEY = "FLOW_USER_TOKEN_KEY"
         const val FLOW_USER_PROFILE_ID_KEY = "FLOW_USER_PROFILE_ID_KEY"
         const val FLOW_USER_PHONE = "FLOW_USER_PHONE"
+
+        const val FLOW_USER_PROFILE_AGE_KEY = "USER_PROFILE_AGE_KEY"
+
 
 
 
@@ -118,6 +122,20 @@ class DataStoreViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = 1 // Provide a sensible default
         )
+
+
+
+    val userProfileAgedFlow: StateFlow<String> = repository.getStringFlow(FLOW_USER_PROFILE_AGE_KEY)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = AgeSelection.AGE_18_ABOVE.value // Provide a sensible default
+        )
+
+
+
+
+
 
 
 
