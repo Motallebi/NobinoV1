@@ -118,7 +118,8 @@ class FilterViewModel @Inject constructor(private val filterRepository: FilterRe
     val subtitleCheckBoxStates: StateFlow<Map<String, Boolean>> = _subtitleCheckBoxStates.asStateFlow()
 
 
-
+    private val _yearSelectedStates = MutableStateFlow<MutableMap<Int, Boolean>>(mutableMapOf())
+    val yearSelectedStates: StateFlow<Map<Int, Boolean>> = _yearSelectedStates.asStateFlow()
 
 
 

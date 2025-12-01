@@ -98,6 +98,7 @@ import com.smcdeveloper.nobinoapp.viewmodel.HomeViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.SearchViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.Calendar
 
 /*
 val audioOptions = listOf(
@@ -322,6 +323,10 @@ fun BottomSheetSearch(
     var scrollToIndex: (suspend (Int) -> Unit)? by remember { mutableStateOf(null) }
     val searchScope = rememberCoroutineScope()
     var performSearchFromOutside by remember { mutableStateOf(sourceRequest) }
+     val currentYear = Calendar.getInstance().get(Calendar.YEAR)
+
+
+
 
 
 
@@ -364,8 +369,8 @@ fun BottomSheetSearch(
 
 
 
-    var selectedFromYear by remember { mutableStateOf<Int?>(null) }
-    var selectedToYear by remember { mutableStateOf<Int?>(null) }
+    var selectedFromYear by remember { mutableStateOf<Int?>(1990) }
+    var selectedToYear by remember { mutableStateOf<Int?>(2025) }
     var selectedAudioIds by remember { mutableStateOf(setOf<String>()) }
     var selectedSubtitleIds by remember { mutableStateOf(setOf<String>()) }
 
@@ -403,8 +408,8 @@ fun BottomSheetSearch(
     var firstSearch by remember { mutableStateOf(false) }
     var isAllCheckBoxesclear by remember { mutableStateOf(false) }
     var showRemoveAllCheckBoxesIcon by remember { mutableStateOf(false) }
-    var _selectedYearFrom by remember { mutableStateOf("1920") }
-    var _selectedYearto by remember { mutableStateOf("2025") }
+    var _selectedYearFrom by remember { mutableStateOf(1990) }
+    var _selectedYearto by remember { mutableStateOf(2025) }
     val selectedYears = mutableListOf(_selectedYearFrom,_selectedYearto)
     var isYearSelectorVisible by remember { mutableStateOf(false) }
 
@@ -741,7 +746,10 @@ fun BottomSheetSearch(
             query = searchQuery,
             persons =actorsForApi,
             sounds = audioForApi,
-            subtitle = subTitleForApi
+            subtitle = subTitleForApi,
+            startYear = selectedYears[0],
+            endYear = selectedYears[1]
+
 
 
 
@@ -1053,6 +1061,17 @@ fun BottomSheetSearch(
                                         }
                                         FilterType.YEAR -> {
 
+
+
+
+
+
+
+
+
+
+
+
                                         }
                                         FilterType.ACTOR -> {
 
@@ -1124,7 +1143,9 @@ fun BottomSheetSearch(
                                         countries = "",
                                         persons = "",
                                         subtitle = "",
-                                        sounds = ""
+                                        sounds = "",
+                                        startYear = null,
+                                        endYear = null
                                     )
 
 
@@ -1423,6 +1444,36 @@ fun BottomSheetSearch(
                     appliedFilters = appliedFilters.toMutableList().apply {
                         removeAll {
                             it.filterType==FilterType.SUBTITLE
+
+
+                            //  Log.d("OnRemoveAll", "remove $it")
+
+                        }
+                    }
+
+
+
+
+
+
+
+
+                    // filterViewModel.updateIconVisibility(false)
+
+
+
+                    Log.d("OnRemoveAll","Genre Filter Clicked")
+                }
+
+
+                if(selectedFilterType==FilterType.YEAR)
+                {
+                    filterViewModel.onRemoveAllClick(FilterType.YEAR)
+                    filterViewModel.setCurrentFilter(FilterType.YEAR.name)
+
+                    appliedFilters = appliedFilters.toMutableList().apply {
+                        removeAll {
+                            it.filterType==FilterType.YEAR
 
 
                             //  Log.d("OnRemoveAll", "remove $it")
@@ -1925,6 +1976,7 @@ fun BottomSheetSearch(
                     }
 
                     FilterType.YEAR -> {
+                        filterViewModel.setCurrentFilter(FilterType.YEAR.name)
 
 
                        /* YearSelectionSheet(
@@ -1947,17 +1999,49 @@ fun BottomSheetSearch(
 
                         YearSelectionSheet2(
                             isVisible = isYearSelectorVisible,
-                            data =listOf(1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000) ,
+                            data =(1990..2025).toList() ,
                             onYearSelected = {selectedItem->
 
-                              if(selectedYears[0]=="1")
 
-                             _selectedYearFrom=selectedItem
+
+
+
+
+                              if(selectedYears[0]==1)
+                              {
+
+                             _selectedYearFrom=selectedItem.toInt()
+                                appliedFilters = appliedFilters.toMutableList().apply {
+
+                                        add( Filter(filterName = _selectedYearFrom.toString(),
+                                            filterType = FilterType.YEAR,
+                                            filterId = ""))
+                                }
+
+                              }
+
+
+
                               else
-                              if(selectedYears[1]=="2")
-                             _selectedYearto=selectedItem
+                              if(selectedYears[1]==2) {
+                                  _selectedYearto = selectedItem.toInt()
+
+                                  appliedFilters = appliedFilters.toMutableList().apply {
+
+                                      add( Filter(filterName = _selectedYearto.toString(),
+                                          filterType = FilterType.YEAR,
+                                          filterId = ""))
+                                  }
 
 
+
+
+
+
+
+
+
+                              }
 
 
 
@@ -1983,8 +2067,8 @@ fun BottomSheetSearch(
 
                                  when(it)
                                  {
-                                     1->{ selectedYears[0]="1" }
-                                     2->{selectedYears[1]="2"}
+                                     1->{ selectedYears[0]=1 }
+                                     2->{selectedYears[1]=2}
 
 
 
@@ -3587,7 +3671,9 @@ private fun SearchBox(
                             countries = "",
                             persons = "",
                             sounds = "",
-                            subtitle = ""
+                            subtitle = "",
+                            startYear = null,
+                            endYear = null
                         )
                         viewModel.onSearchTextChange(it)
 

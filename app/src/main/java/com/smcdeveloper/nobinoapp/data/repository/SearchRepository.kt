@@ -102,7 +102,10 @@ class SearchRepository @Inject constructor(val api:SearchApi) : BaseApiResponse2
         name:String?,
         persons:String?,
         sounds:String?,
-        subtitle:String?
+        subtitle:String?,
+        startYear:Int?,
+        endYear:Int?,
+
 
 
 
@@ -123,6 +126,9 @@ class SearchRepository @Inject constructor(val api:SearchApi) : BaseApiResponse2
                 persons = persons,
                 sounds = sounds ,
                 subtitles = subtitle ,
+                startYear = startYear,
+                endYear = endYear,
+
 
 
 

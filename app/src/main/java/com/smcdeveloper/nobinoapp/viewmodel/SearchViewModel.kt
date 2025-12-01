@@ -100,13 +100,15 @@ class SearchViewModel @Inject constructor(private val repository: SearchReposito
 
 
     fun updateSearchParams(
-        query:String ,
+        query:String,
         tag: String,
         category: List<String>,
         countries: String,
         persons:String,
         sounds:String,
-        subtitle:String
+        subtitle:String,
+        startYear: Int?,
+        endYear: Int?
 
 
     ) {
@@ -121,7 +123,9 @@ class SearchViewModel @Inject constructor(private val repository: SearchReposito
             countries,
             persons,
             sounds,
-            subtitle
+            subtitle,
+            startYear,
+            endYear
 
 
 
@@ -164,6 +168,9 @@ class SearchViewModel @Inject constructor(private val repository: SearchReposito
                             subtitle = params.subtitle,
                             sounds = params.sounds,
                             persons = params.persons,
+                            startYear = params.startYear,
+                            endYear = params.endYear,
+
                             size = 18
 
                         )
@@ -189,7 +196,13 @@ class SearchViewModel @Inject constructor(private val repository: SearchReposito
 
 
                 Timber.d(
-                    "Searching with query: ${params.query}, tag: ${params.tag}, category: ${params.category}, countries: ${params.countries}"
+                    "Searching with query: ${params.query}, " +
+                            "tag: ${params.tag}, " +
+                            "category: ${params.category}, " +
+                            "countries: ${params.countries}"+
+                           "startYear: ${params.startYear}, " +
+                            "endYear: ${params.endYear}"
+
                 )
 
                 Pager(
@@ -207,6 +220,9 @@ class SearchViewModel @Inject constructor(private val repository: SearchReposito
                             subtitle = params.subtitle,
                             sounds =params.sounds,
                             name =params.query,
+                            startYear = params.startYear,
+                            endYear = params.endYear,
+
                             size = 10
 
                         )
