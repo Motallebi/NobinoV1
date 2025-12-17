@@ -35,7 +35,10 @@ data class ProductModel(
         val updatedAt: Long,
         val videos: List<Video>,
         val videoLink: String,
-        val bookmarked:Boolean
+        val bookmarked:Boolean,
+        val liked:Boolean,
+        val disliked:Boolean
+
 
 
 

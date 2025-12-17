@@ -1,8 +1,8 @@
 package com.smcdeveloper.nobinoapp.data.repository
 
 import com.smcdeveloper.nobinoapp.data.model.advertise.Advertise
-import com.smcdeveloper.nobinoapp.data.model.prducts.BookMarKRequest
-import com.smcdeveloper.nobinoapp.data.model.prducts.BookMark
+import com.smcdeveloper.nobinoapp.data.model.prducts.UserInteractionRequest
+import com.smcdeveloper.nobinoapp.data.model.prducts.UserInteractionResponse
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
 import com.smcdeveloper.nobinoapp.data.model.prducts.ProductModel
 import com.smcdeveloper.nobinoapp.data.model.search.Actor
@@ -230,16 +230,16 @@ class ProductDetailsRepository @Inject constructor(
 
 
 
-   suspend fun saveBookMark(bookMarKRequest: BookMarKRequest,auth: String):NetworkResult<BookMark> =
+   suspend fun saveUserInteraction(userInteractionRequest: UserInteractionRequest, auth: String):NetworkResult<UserInteractionResponse> =
 
 
 
 
        safeApiCall {
 
-           api.saveBookMark(
+           api.saveUserInteraction(
               // auth = auth,
-               bookMark =bookMarKRequest
+               userInteraction =userInteractionRequest
            )
 
 
@@ -251,17 +251,17 @@ class ProductDetailsRepository @Inject constructor(
 
 
 
-    suspend fun removeBookMark(bookMarKRequest: BookMarKRequest,auth: String):NetworkResult<BookMark>
+    suspend fun removeUserInteraction(userInteractionRequest: UserInteractionRequest, auth: String):NetworkResult<UserInteractionResponse>
 
     {
         Timber.d("removing bookmark")
-        Timber.d(bookMarKRequest.toString())
+        Timber.d(userInteractionRequest.toString())
 
      val result=   safeApiCall {
 
-         api.removeBookMark(
+         api.removeUserInteraction(
              //auth = auth,
-             bookMark = bookMarKRequest
+             userInteraction = userInteractionRequest
          )
 
      }

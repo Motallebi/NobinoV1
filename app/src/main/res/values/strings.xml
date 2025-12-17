@@ -25,7 +25,10 @@
     <string name="other_episodes">سایر قسمت‌ها</string>
     <string name="video_quality">کیفیت پخش</string>
     <string name="audio_tarcks">انتخاب صوت</string>
+    <string name="subtitle_tracks">انتخاب زیرنویس</string>
+
     <string name="select_speed">سرعت پخش</string>
+
     <string name="reminding_time_string">مانده تا دریافت مجدد کد</string>
     <string name="subscriptionType">نوع اشتراک</string>
     <string name="startDay">تاریخ شروع</string>

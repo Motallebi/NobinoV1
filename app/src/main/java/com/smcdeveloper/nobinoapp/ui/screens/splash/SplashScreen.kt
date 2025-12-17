@@ -1,5 +1,8 @@
 package com.smcdeveloper.nobinoapp.ui.screens.splash
 
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
+import android.os.Build
 import android.widget.Toast
 import androidx.collection.emptyLongSet
 import androidx.compose.foundation.Image
@@ -42,6 +45,7 @@ import com.smcdeveloper.nobinoapp.R
 import com.smcdeveloper.nobinoapp.data.remote.CheckConnection.isNetworkAvailable
 import com.smcdeveloper.nobinoapp.navigation.Screen
 import com.smcdeveloper.nobinoapp.ui.component.Loading3Dots
+import com.smcdeveloper.nobinoapp.util.AppConfig
 import com.smcdeveloper.nobinoapp.util.ConnectivityObserver
 import com.smcdeveloper.nobinoapp.util.NetworkConnectivityObserver
 import kotlinx.coroutines.delay
@@ -218,12 +222,34 @@ fun SplashScreen(navController: NavHostController) {
 @Composable
 fun ShowContent(isNetworkAvailable: Boolean,onRetryClick: () -> Unit )
 {
+    val context=LocalContext.current
+    val appVersion = try {
+        val packageInfo: PackageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.packageManager.getPackageInfo(context.packageName, PackageManager.PackageInfoFlags.of(0))
+        } else {
+            @Suppress("DEPRECATION")
+            context.packageManager.getPackageInfo(context.packageName, 0)
+        }
+        packageInfo.versionName
+    } catch (e: PackageManager.NameNotFoundException) {
+        "N/A" // Fallback text if version can't be found
+    }
+
+
+
+
+
+
+
+
+
 
 
     Box(
 
         modifier =
-            Modifier.fillMaxSize()
+            Modifier
+                .fillMaxSize()
                 .background(Color.Black),
         contentAlignment = Alignment.Center
 
@@ -271,6 +297,17 @@ fun ShowContent(isNetworkAvailable: Boolean,onRetryClick: () -> Unit )
 
 
             }
+            Row(modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center
+
+            )
+            {
+                Text("ویرایش :  ${appVersion.toString()} ",)
+
+            }
+
+
+
 
         }
 

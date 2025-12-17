@@ -3,7 +3,7 @@ package com.smcdeveloper.nobinoapp.data.model.prducts
 
 import com.google.gson.annotations.SerializedName
 
-data class BookMark(
+data class UserInteractionResponse(
     @SerializedName("data")
     val `data`: Data?,
     @SerializedName("success")

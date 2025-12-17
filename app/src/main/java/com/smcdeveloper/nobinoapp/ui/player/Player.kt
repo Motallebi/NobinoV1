@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -47,13 +49,17 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.media3.common.text.Cue
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.DefaultTimeBar
+import androidx.media3.ui.SubtitleView
 import androidx.media3.ui.TimeBar
 import com.smcdeveloper.nobinoapp.R
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoVazir_14
 import com.smcdeveloper.nobinoapp.util.DigitHelper
 import com.smcdeveloper.nobinoapp.util.DigitHelper.formatMsToString
+import timber.log.Timber
 
 
 @Composable
@@ -151,6 +157,7 @@ fun VideoPlayer(
         modifier
             .aspectRatio(playerUiModel.videoAspectRatio)
             .clickable {
+                playerViewModel.showPlayControls()
                 /*   if(!isOverLayClicked){
                     playerViewModel.showPlayControls()
                     isOverLayClicked=true
@@ -210,7 +217,8 @@ fun VideoPlayer(
                 playerViewModel.handleAction(it)
 
 
-            }
+            },
+
 
 
         )
@@ -225,11 +233,16 @@ fun VideoPlayer(
 @Composable
 fun VideoPlayer1(
     modifier: Modifier = Modifier,
-    playerViewModel: PlayerViewModel
+    playerViewModel: PlayerViewModel,
+
+
 
 
 ) {
     val playerUiModel by playerViewModel.playerUiModel.collectAsState()
+    Timber.d("video player1 update subtitle view ${playerUiModel.currentSubtitles}")
+    Timber.d("video player1 update is track selector visible ${playerUiModel.isTrackSelectorVisible}")
+
     var isOverLayClicked by remember { mutableStateOf(false) }
     Log.d("VideoPlayer", "created.......")
     Log.d("VideoPlayer", "created.......$isOverLayClicked")
@@ -280,6 +293,7 @@ fun VideoPlayer1(
                        playerViewModel.hidePlayControls()
                    }*/
                 playerViewModel.showPlayControls()
+                Timber.d("video player1 Clicked.....")
                 playerViewModel.makeLog()
                 //  Log.d("VideoPlayer","clicked")
 
@@ -305,7 +319,15 @@ fun VideoPlayer1(
         }
 
         VideoOverlay(
-            modifier = Modifier.matchParentSize(),
+            modifier = Modifier.matchParentSize()
+                .clickable{
+
+                    Timber.d("video player1 Clicked.....")
+                    playerViewModel.showPlayControls()
+
+
+                },
+
             playerViewModel = playerViewModel,
             onCollapseClicked = {
                 //playerViewModel.exitFullScreen()
@@ -330,7 +352,10 @@ fun VideoPlayer1(
                 playerViewModel.handleAction(it)
 
 
-            }
+            },
+
+
+
 
 
         )
@@ -578,8 +603,10 @@ fun PlaybackControls(
 
                     )
                     Row(
-                       modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                       modifier = Modifier.fillMaxWidth()
+                           .padding(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+
 
                     )
                     {
@@ -687,6 +714,41 @@ fun TimeBar(
 
 }
 
+
+@OptIn(UnstableApi::class)
+@Composable
+fun Subtitles(
+    modifier: Modifier = Modifier,
+    cues: List<Cue>,
+) {
+
+
+    AndroidView(
+        modifier = modifier,
+        factory = { context ->
+            SubtitleView(context)
+        },
+        update = { subtitleView ->
+
+            subtitleView.setCues(cues)
+        }
+    )
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @Composable
 fun PlayBackPosition(
     contentDurationInMs: Long,
@@ -713,15 +775,19 @@ fun PlayBackPosition(
 fun VideoOverlay(
     modifier: Modifier = Modifier,
     playerViewModel: PlayerViewModel,
+   // playerUiModel: PlayerUiModel,
     onCollapseClicked: () -> Unit,
     onExpandClicked: () -> Unit,
     onControlsClicked: () -> Unit,
     onSettingsClicked: () -> Unit,
     onAction: (Action) -> Unit,
 ) {
-    val playerUiModel by playerViewModel.playerUiModel.collectAsState()
+     val playerUiModel by playerViewModel.playerUiModel.collectAsState()
+    Timber.d("update subtitle view ${playerUiModel.currentSubtitles}")
 
-    Box(
+
+
+  /*  Box(
         modifier =modifier,
        //contentAlignment = Alignment.Center
 
@@ -739,7 +805,7 @@ fun VideoOverlay(
             )
         }
 
-    }
+    }*/
 
 
 
@@ -775,7 +841,32 @@ fun VideoOverlay(
                 onSettingsClicked = onSettingsClicked,
                 onAction = onAction,
             )
+
+            Text(playerUiModel.videoTitle,
+                modifier = Modifier.wrapContentSize()
+                    .align(Alignment.TopEnd)
+                    .padding(16.dp),
+                style = MaterialTheme.typography.nobinoVazir_14
+
+
+
+
+
+            )
+
+
+
+
+
         }
+
+        Subtitles(
+            modifier =
+                Modifier.matchParentSize(),
+            cues = playerUiModel.currentSubtitles
+        )
+
+
 
 
 
@@ -825,7 +916,7 @@ fun TrackSelector(
                             .padding(horizontal = 16.dp, vertical = 8.dp)
                     )
                     Text(
-                        text = "Subtitle Tracks",
+                        text = stringResource(R.string.subtitle_tracks),
                         modifier = Modifier
                             .clickable {
                                 currentTrackState = TrackState.SUBTITLE
@@ -951,10 +1042,11 @@ fun TrackSelector(
 
 
 @Composable
-fun PlaybackButton(size: Dp = 64.dp,
-                   @DrawableRes resourceId: Int,
-                   description: String,
-                   onClick: () -> Unit = {},
+fun PlaybackButton(
+    size: Dp = 64.dp,
+    @DrawableRes resourceId: Int,
+    description: String,
+    onClick: () -> Unit = {},
 ) {
     Image(
         modifier = Modifier

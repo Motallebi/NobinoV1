@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -75,7 +74,7 @@ import androidx.navigation.NavHostController
 import coil3.compose.AsyncImage
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import com.smcdeveloper.nobinoapp.R
-import com.smcdeveloper.nobinoapp.data.model.prducts.BookMarKRequest
+import com.smcdeveloper.nobinoapp.data.model.prducts.UserInteractionRequest
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
 import com.smcdeveloper.nobinoapp.data.model.prducts.ProductModel
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
@@ -85,16 +84,14 @@ import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoSmall
 import com.smcdeveloper.nobinoapp.ui.theme.primaryDark
-import com.smcdeveloper.nobinoapp.ui.theme.productDescription
 import com.smcdeveloper.nobinoapp.ui.theme.roundedShape
 import com.smcdeveloper.nobinoapp.util.Constants.DEFAULT_IMAGE_POSETR
-import com.smcdeveloper.nobinoapp.util.Constants.USER_LOGIN_STATUS
 import com.smcdeveloper.nobinoapp.util.Constants.USER_TOKEN
 import com.smcdeveloper.nobinoapp.util.DigitHelper
 import com.smcdeveloper.nobinoapp.util.ImageType
 import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
-import com.smcdeveloper.nobinoapp.viewmodel.LoginViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.ProductDetailsViewModel
+import timber.log.Timber
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
@@ -102,13 +99,16 @@ import java.nio.charset.StandardCharsets
 @Composable
 fun ProductDetailPage(
     navController: NavHostController,
-    productDetailsViewModel: ProductDetailsViewModel = hiltViewModel(),
+
+
     productId: Int,
+
     //loginViewModel: LoginViewModel
 
 
 ) {
   val  dataStoreViewModel: DataStoreViewModel =hiltViewModel()
+   val productDetailsViewModel: ProductDetailsViewModel = hiltViewModel()
 
     val systemUiController = rememberSystemUiController()
     SideEffect {
@@ -136,6 +136,11 @@ fun ProductDetailPage(
     val bookmarked by productDetailsViewModel.isBookmarked.collectAsState()
     //val isUserLogedIn = loginViewModel.isUserLogin.collectAsState()
     val isUserLogedIn = dataStoreViewModel.userLoginStatusFlow.collectAsState()
+    val userInteraction by productDetailsViewModel.userInteraction.collectAsState()
+    val userInteractionState by productDetailsViewModel.userInteractionState.collectAsState()
+
+
+
 
 
 
@@ -262,10 +267,76 @@ fun ProductDetailPage(
                                     viewModel = productDetailsViewModel,
                                     bookmark = bookmarked,
                                     tags = product.tags,
-                                    isUserLogedIn = isUserLogedIn.value
+                                    isUserLogedIn = isUserLogedIn.value,
+                                    isLiked = product.liked,
+                                    isDisliked = product.disliked,
+
+                                    onLikeClick = {
+                                        if (!userInteractionState.isLikeSelected || userInteractionState.isDislikeClicked) {
+                                            Timber.d("User Interaction: ${it.productId} ${it.type}")
+                                            productDetailsViewModel.saveUserInteraction(
+
+                                                it
 
 
-                                )
+                                            )
+
+                                        }
+                                        else {
+
+                                            productDetailsViewModel.removeUserInteraction(
+
+                                                it,
+                                                ""
+
+
+                                            )
+
+
+                                        }
+
+
+
+
+                                    },
+                                    onDislikeClick =
+                                        {
+                                            if (!userInteractionState.isDislikeSelected || userInteractionState.isLikeClicked)
+                                            {
+                                                productDetailsViewModel.saveUserInteraction(
+
+                                                    userInteractionRequest = it,
+                                                    ""
+
+
+                                                )
+
+                                            }
+
+                                            else{
+
+                                                productDetailsViewModel.removeUserInteraction(
+
+
+                                                    userInteractionRequest = it,
+                                                    ""
+
+                                                )
+
+                                            }
+
+
+
+
+
+                                        },
+
+                                    state = userInteractionState
+                                   // Timber.d("User Interaction: ${it.productId} ${it.type}")
+
+                                    )
+
+
                             }
                         }
                     }
@@ -302,7 +373,17 @@ fun ShowOtherProductDetailWithTabs(
     productId: Int,
     bookmark: Boolean,
     tags: List<ProductModel.MovieInfo.Tag>,
-    isUserLogedIn: Boolean
+    isUserLogedIn: Boolean,
+    onLikeClick: (userInteractionRequest: UserInteractionRequest) -> Unit,
+    onDislikeClick: (userInteractionRequest: UserInteractionRequest) -> Unit,
+    isLiked: Boolean = false,
+    isDisliked: Boolean = false,
+    state: ProductDetailsViewModel.UserInteractionState,
+
+
+
+
+
 
 
 ) {
@@ -335,7 +416,13 @@ fun ShowOtherProductDetailWithTabs(
             isUserLogedIn = isUserLogedIn,
             category = product.category,
             categoryID = 1,
-            imdbRating = product.imdbRating.toString()
+            imdbRating = product.imdbRating.toString(),
+            onLikeClick = onLikeClick,
+            onDislikeClick = onDislikeClick,
+            isLiked = isLiked,
+            isDisliked = isDisliked,
+            state = state
+
 
 
         )
@@ -1086,7 +1173,16 @@ fun ProductBanner(
     isUserLogedIn: Boolean,
     category: String,
     categoryID: Int,
-    imdbRating: String=""
+    imdbRating: String="",
+    onLikeClick: (userInteractionRequest: UserInteractionRequest) -> Unit,
+    onDislikeClick: (userInteractionRequest: UserInteractionRequest) -> Unit,
+    state: ProductDetailsViewModel.UserInteractionState,
+    isLiked: Boolean = false,
+    isDisliked: Boolean = false,
+
+
+
+
 
 
 
@@ -1102,6 +1198,7 @@ fun ProductBanner(
             playerButton,
             tags,
             imdbRating,
+            like_dislike
 
 
         ) = createRefsFor(
@@ -1111,7 +1208,8 @@ fun ProductBanner(
             "productEnglishTitle",
             "playerButton",
             "tags",
-            "imdbRating"
+            "imdbRating",
+            "like_dislike"
         )
 
 
@@ -1133,7 +1231,7 @@ fun ProductBanner(
 
         constrain(tags)
         {
-            top.linkTo(productEnglishTitle.bottom, margin = 20.dp)
+            top.linkTo(like_dislike.bottom, margin = 15.dp)
             // bottom.linkTo(parent.bottom)
             start.linkTo(mainContent.start, margin = 20.dp)
             // end.linkTo(parent.end)
@@ -1189,6 +1287,23 @@ fun ProductBanner(
 
         }
 
+        constrain(like_dislike)
+        {
+            top.linkTo(productEnglishTitle.bottom,
+                margin = 15.dp
+
+            )
+            // bottom.linkTo(parent.bottom)
+            start.linkTo(productTitle.start)
+
+
+
+
+
+        }
+
+
+
 
 
 
@@ -1217,9 +1332,25 @@ fun ProductBanner(
 
         constrain(productTitle)
         {
-            top.linkTo(parent.top)
-            bottom.linkTo(parent.bottom)
+            top.linkTo(
+                mainContent.top,
+                //   margin = 40.dp
+
+
+            )
+            bottom.linkTo(
+                mainContent.bottom,
+
+                //  margin = 70.dp
+
+
+            )
             start.linkTo(parent.start, margin = 20.dp)
+           verticalBias = 0.35f
+            // end.linkTo(parent.end)
+
+
+
 
 
         }
@@ -1353,10 +1484,8 @@ fun ProductBanner(
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier
-              //  .padding(top = 20.dp)
-                .layoutId("productTitle")
-
-            ,
+                //  .padding(top = 20.dp)
+                .layoutId("productTitle"),
 
 
             )
@@ -1371,6 +1500,76 @@ fun ProductBanner(
                 .padding(top = 10.dp)
                 .layoutId("productEnglishTitle")
         )
+
+
+        ShowLikeRow(
+            modifier =
+                Modifier.layoutId("like_dislike"),
+
+
+            onLikeClick = {
+                if(isUserLogedIn) {
+                    Timber.d("onLikeClick")
+                    val userInteractionRequest = UserInteractionRequest(
+                        productId = productId,
+                        type = "LIKE"
+
+                    )
+
+
+
+                    onLikeClick(userInteractionRequest)
+
+                }
+                else{
+
+
+                    navController.navigate(Screen.SignUp.route)
+
+
+                }
+
+
+
+            },
+            onDislikeClick = {
+
+                if(isUserLogedIn) {
+
+
+                    val userInteractionRequest = UserInteractionRequest(
+                        productId = productId,
+                        type = "DISLIKE"
+
+                    )
+                    onDislikeClick(userInteractionRequest)
+                }
+
+                else{
+                    navController.navigate(Screen.SignUp.route)
+
+                }
+
+
+
+
+            },
+            state = state,
+            isLiked = isLiked,
+            isDisliked = isDisliked,
+
+
+
+
+
+
+        )
+
+
+
+
+
+
 
 
         val productTag = tags.filter {
@@ -1530,16 +1729,16 @@ fun FloatingActionButtons(
                 onClick = {
 
 
-                    Log.d("stat", "Bookmark:${bookmark}")
+                    Timber.d("Bookmark:${bookmark}")
 
                     if (bookmarkStat) {
 
 
                         Log.d("stat", "removing bookmark")
-                        viewModel.removeBookMark(
+                        viewModel.removeUserInteraction(
                             auth = "Bearer $USER_TOKEN",
 
-                            bookmark = BookMarKRequest(
+                            userInteractionRequest = UserInteractionRequest(
 
 
                                 productId = productId,
@@ -1553,10 +1752,10 @@ fun FloatingActionButtons(
                     } else {
                         if (isUserLogedIn) {
 
-                            viewModel.saveBookMark(
+                            viewModel.saveUserInteraction(
                                 auth = "Bearer $USER_TOKEN",
 
-                                bookmark = BookMarKRequest(
+                                userInteractionRequest = UserInteractionRequest(
 
 
                                     productId = productId,
@@ -1687,6 +1886,159 @@ fun TransparentIconButton(
         )
     }
 }
+
+
+@Composable
+fun TransparentLikeDislikeIconButton(
+    icon: Painter,
+    contentDescription: String,
+    onIconClick: () -> Unit,
+  //  onUserInteraction: (userInteractionRequest: UserInteractionRequest) -> Unit,
+    color: Color,
+    modifier: Modifier,
+    isSelected: Boolean = false
+
+
+
+
+    ) {
+   // var isSelected by remember { mutableStateOf(false) }
+
+
+
+    IconButton(
+        onClick = {
+            Timber.d("onClick")
+
+           // isSelected = !isSelected // ✅ Toggle selection state
+            onIconClick()
+
+
+
+        },
+        modifier = Modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .background(Color.Black.copy(alpha = 0.6f)) // ✅ Semi-transparent background
+    )
+    {
+        Icon(
+
+
+            painter = icon,
+            contentDescription = contentDescription,
+            tint = if (isSelected) color else Color.White, // ✅ Change icon color when selected
+            modifier = Modifier.size(24.dp)
+
+        )
+    }
+}
+
+
+
+@Composable
+fun ShowLikeRow(
+    modifier: Modifier,
+    onLikeClick: () -> Unit,
+    onDislikeClick: () -> Unit,
+    state: ProductDetailsViewModel.UserInteractionState,
+    isLiked: Boolean = false,
+    isDisliked: Boolean = false,
+
+
+
+)
+{
+   Row(modifier.fillMaxWidth(),
+       horizontalArrangement = Arrangement.spacedBy(16.dp)
+   )
+   {
+      TransparentLikeDislikeIconButton(
+
+          modifier = modifier,
+          icon = painterResource(R.drawable.like),
+          contentDescription = "Like",
+         // onClick = onLikeClick,
+         onIconClick ={
+             Timber.d("onLikeClick")
+             onLikeClick()
+
+
+         }
+
+
+
+
+
+          ,
+          color = Color.Green,
+          isSelected = state.isLikeClicked
+
+
+
+
+
+
+
+      )
+
+       TransparentLikeDislikeIconButton(
+
+           icon = painterResource(R.drawable.dislike),
+           modifier = modifier,
+
+
+           contentDescription = "dislike",
+           onIconClick =
+               onDislikeClick
+
+           ,
+         //  onUserInteraction = onDislikeClick,
+           //onClick = onDislikeClick
+
+
+           color = Color.Red
+           ,
+           isSelected = state.isDislikeClicked
+
+
+
+
+
+
+       )
+
+
+
+
+
+
+
+
+   }
+
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 @Preview(showBackground = true)
 @Composable

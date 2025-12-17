@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smcdeveloper.nobinoapp.data.datastore.DataStoreRepository
 import com.smcdeveloper.nobinoapp.data.model.advertise.Advertise
-import com.smcdeveloper.nobinoapp.data.model.prducts.BookMarKRequest
-import com.smcdeveloper.nobinoapp.data.model.prducts.BookMark
+import com.smcdeveloper.nobinoapp.data.model.prducts.UserInteractionRequest
+import com.smcdeveloper.nobinoapp.data.model.prducts.UserInteractionResponse
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
 import com.smcdeveloper.nobinoapp.data.model.prducts.ProductModel
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
@@ -18,6 +18,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
@@ -25,7 +26,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ProductDetailsViewModel @Inject constructor(
     private val repository: ProductDetailsRepository,
-    private val dataStoreRepository:DataStoreRepository
+    private val dataStoreRepository: DataStoreRepository
 ) : ViewModel() {
 
     private val _product = MutableStateFlow<NetworkResult<ProductModel>>(NetworkResult.Loading())
@@ -38,43 +39,51 @@ class ProductDetailsViewModel @Inject constructor(
     private val _episodes = MutableStateFlow<NetworkResult<MovieResult>>(NetworkResult.Loading())
     val episodes: StateFlow<NetworkResult<MovieResult>> get() = _episodes.asStateFlow()
 
-    private val _lastSessionepisodes = MutableStateFlow<NetworkResult<MovieResult>>(NetworkResult.Loading())
+    private val _lastSessionepisodes =
+        MutableStateFlow<NetworkResult<MovieResult>>(NetworkResult.Loading())
     val lastSessionepisodes: StateFlow<NetworkResult<MovieResult>> get() = _lastSessionepisodes.asStateFlow()
 
 
-    private val _productAdv=MutableStateFlow<NetworkResult<Advertise>>(NetworkResult.Loading())
-    val productAdv: StateFlow<NetworkResult<Advertise>>  = _productAdv.asStateFlow()
-    val _episodeIds =MutableStateFlow<List<Int>>(emptyList())
+    private val _productAdv = MutableStateFlow<NetworkResult<Advertise>>(NetworkResult.Loading())
+    val productAdv: StateFlow<NetworkResult<Advertise>> = _productAdv.asStateFlow()
+    val _episodeIds = MutableStateFlow<List<Int>>(emptyList())
     val episodeIds: StateFlow<List<Int>> = _episodeIds.asStateFlow()
 
 
-
-
-
-
-
-
-
-
-
-    private val _episodes1 = MutableStateFlow<NetworkResult<List<MovieResult.DataMovie.Item>>>(NetworkResult.Loading())
+    private val _episodes1 =
+        MutableStateFlow<NetworkResult<List<MovieResult.DataMovie.Item>>>(NetworkResult.Loading())
     val episodes1: StateFlow<NetworkResult<List<MovieResult.DataMovie.Item>>> get() = _episodes1.asStateFlow()
 
 
-    val _saveBookMarkResponse = MutableStateFlow<NetworkResult<BookMark>>(NetworkResult.Loading())
-    val saveBookMarkResponse: StateFlow<NetworkResult<BookMark>> get() = _saveBookMarkResponse.asStateFlow()
+    private val _userInteraction =
+        MutableStateFlow<NetworkResult<UserInteractionResponse>>(NetworkResult.Loading())
+    val userInteraction: StateFlow<NetworkResult<UserInteractionResponse>> get() = _userInteraction.asStateFlow()
+
+    private val _userInteractionState =
+        MutableStateFlow<UserInteractionState>(UserInteractionState())
+    val userInteractionState: StateFlow<UserInteractionState> get() = _userInteractionState.asStateFlow()
+
 
     val _isBookmarked = MutableStateFlow(false)
     val isBookmarked: StateFlow<Boolean> = _isBookmarked.asStateFlow()
 
 
-
-
-    private val _firstEpisode = MutableStateFlow<NetworkResult<ProductModel>>(NetworkResult.Loading())
+    private val _firstEpisode =
+        MutableStateFlow<NetworkResult<ProductModel>>(NetworkResult.Loading())
     val firstEpisode: StateFlow<NetworkResult<ProductModel>> get() = _firstEpisode.asStateFlow()
 
     private val _isUserLoging = MutableStateFlow(false)
-    val isUserLoging : StateFlow<Boolean> = _isUserLoging.asStateFlow()
+    val isUserLoging: StateFlow<Boolean> = _isUserLoging.asStateFlow()
+
+
+    data class UserInteractionState(
+        val isBookmarked: Boolean = false,
+        val isLikeClicked: Boolean = false,
+        val isDislikeClicked: Boolean = false,
+        val isLikeSelected: Boolean = false,
+        val isDislikeSelected: Boolean = false
+
+    )
 
 
     fun getProductAdv(productId: Int) {
@@ -90,42 +99,25 @@ class ProductDetailsViewModel @Inject constructor(
 
     }
 
-fun saveEpisodeIds(episodeId:Int) {
-    val currentList = _episodeIds.value.toMutableList()
-    currentList.add(episodeId)
-    _episodeIds.value = currentList
+    fun saveEpisodeIds(episodeId: Int) {
+        val currentList = _episodeIds.value.toMutableList()
+        currentList.add(episodeId)
+        _episodeIds.value = currentList
 
-}
+    }
 
-fun getEpisodeIds():List<Int>
-{
-    return _episodeIds.value
-
-
-}
-
-
-
-
-
-
-
-
-
-
-
-
-    fun ChangeUserLogin()
-    {
-        _isUserLoging.value=true
-
-
-
+    fun getEpisodeIds(): List<Int> {
+        return _episodeIds.value
 
 
     }
 
 
+    fun ChangeUserLogin() {
+        _isUserLoging.value = true
+
+
+    }
 
 
     // Fetch product details
@@ -135,21 +127,49 @@ fun getEpisodeIds():List<Int>
             val token = dataStoreRepository.getString(USER_TOKEN_KEY).toString()
 
 
-
             //val results = repository.getProductDetails(productId,"Bearer "+token)
             Timber.d("product id is:...${productId}")
             Timber.d("product id is:...${token}")
             _product.value = NetworkResult.Loading()
 
-            if(USER_TOKEN_KEY.isNotBlank() && USER_LOGIN_STATUS) {
+            if (USER_TOKEN_KEY.isNotBlank() && USER_LOGIN_STATUS) {
 
                 _product.value = repository.getProductDetails(productId, auth = "Bearer " + token)
-                _isBookmarked.value=_product.value.data?.data?.bookmarked!!
+                _isBookmarked.value = _product.value.data?.data?.bookmarked!!
+                _userInteractionState.update {
+                    it.copy(
+                       isLikeClicked = _product.value.data!!.data.liked,
+                       isDislikeClicked =_product.value.data!!.data.disliked
+                    )
+
+
+
+
+
+
+
+
+
+
+                }
+
+
+
+
+
+            } else
+
+                _product.value = repository.getProductDetails(productId)
+            _userInteractionState.update {
+                it.copy(
+                    isLikeClicked = _product.value.data!!.data.liked,
+                    isDislikeClicked = _product.value.data!!.data.disliked,
+                    isLikeSelected =!_userInteractionState.value.isLikeSelected,
+                    isDislikeSelected =!_userInteractionState.value.isDislikeSelected
+                )
             }
 
-            else
 
-            _product.value = repository.getProductDetails(productId)
 
 
 
@@ -162,90 +182,119 @@ fun getEpisodeIds():List<Int>
     }
 
 
+    fun saveUserInteraction(
+        userInteractionRequest: UserInteractionRequest,
+        auth: String = ""
+    ) {
 
-    fun saveBookMark(bookmark:BookMarKRequest,auth:String)
-    {
+        Timber.d("user interaction is called")
+
+
+
+
+
+
         viewModelScope.launch {
 
 
-          val result=  repository.saveBookMark(bookmark,auth)
-
-            _saveBookMarkResponse.value=result
-
-
+            val result = repository.saveUserInteraction(userInteractionRequest, auth)
+            when (result) {
+                is NetworkResult.Error -> {
 
 
-            _isBookmarked.value =  result.data?.data?.bookmarked!!
+                }
+
+                is NetworkResult.Loading -> TODO()
+                is NetworkResult.Success -> {
+
+                    val oldLikeState = _userInteractionState.value.isLikeClicked
+                    val oldDisLikeState = _userInteractionState.value.isDislikeClicked
+                    val oldBookmarkState = _userInteractionState.value.isBookmarked
 
 
 
+                    _userInteractionState.update { state ->
+                        state.copy(
+                            isBookmarked = result.data?.data?.bookmarked!!,
+                            isDislikeClicked =  result.data.data.disliked!!,
+                            isLikeClicked = result.data.data.liked!!,
+                            isLikeSelected =!_userInteractionState.value.isLikeSelected,
+                            isDislikeSelected =!_userInteractionState.value.isDislikeSelected
+                        )
+                    }
+                    _isBookmarked.value = result.data?.data?.bookmarked!!
+
+
+                }
+            }
+
+
+
+
+
+
+            _userInteraction.value = result
 
 
         }
 
 
-
-
-
-
     }
 
 
-
-
-
-    fun removeBookMark(bookmark:BookMarKRequest,auth:String)
-    {
+    fun removeUserInteraction(userInteractionRequest: UserInteractionRequest, auth: String) {
         viewModelScope.launch {
 
-            val result1=  repository.removeBookMark(
-                bookMarKRequest = BookMarKRequest(12965,type="BOOKMARK"),
+            val result1 = repository.removeUserInteraction(
+                userInteractionRequest = UserInteractionRequest(12965, type = "BOOKMARK"),
                 auth = auth
-
-
 
 
             )
 
-            val result=  repository.removeBookMark(bookmark,auth)
+            val result = repository.removeUserInteraction(userInteractionRequest, auth)
+            when(result)
+            {
+                is NetworkResult.Error -> TODO()
+                is NetworkResult.Loading -> TODO()
+                is NetworkResult.Success -> {
+
+                    _userInteractionState.update { state ->
+                        state.copy(
+                            isBookmarked = result.data?.data?.bookmarked!!,
+                            isDislikeClicked =  result.data.data.disliked!!,
+                            isLikeClicked = result.data.data.liked!!,
+                            isLikeSelected =!_userInteractionState.value.isLikeSelected
+                            ,isDislikeSelected =!_userInteractionState.value.isDislikeSelected
+                        )
+                    }
+
+
+
+
+                }
+            }
+
+
+
+
 
             Timber.d("result is ${result.data.toString()}")
             Timber.d(auth)
 
 
-            _saveBookMarkResponse.value=result
-            _isBookmarked.value =  result.data?.data?.bookmarked!!
-
-
-
-
+            _userInteraction.value = result
+            _isBookmarked.value = result.data?.data?.bookmarked!!
 
 
         }
 
 
-
-
-
-
     }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
     // Fetch related movies
-    fun getRelatedMovies(tags: String ) {
+    fun getRelatedMovies(tags: String) {
         Timber.d(
             "Fetching related movies. Product ID: , Tags: $tags"
         )
@@ -277,14 +326,7 @@ fun getEpisodeIds():List<Int>
     }
 
 
-
-
-
-
-
-
-
-    fun getRelatedMovies(tags: List<String> ) {
+    fun getRelatedMovies(tags: List<String>) {
         Timber.d(
             "Fetching related movies. Product ID: , Tags: $tags"
         )
@@ -312,9 +354,6 @@ fun getEpisodeIds():List<Int>
                     }
 
 
-
-
-
                 }
 
                 is NetworkResult.Error -> {
@@ -331,10 +370,7 @@ fun getEpisodeIds():List<Int>
     }
 
 
-
-
-
-    fun getSeriesEpisodes(seriesId:Int) {
+    fun getSeriesEpisodes(seriesId: Int) {
 
         viewModelScope.launch {
             Timber.d("product id is$seriesId")
@@ -342,31 +378,26 @@ fun getEpisodeIds():List<Int>
             _episodes.value = NetworkResult.Loading()
 
             val result = repository.getSeriesEpisodes(seriesId)
-           // result.data.movieInfo.items.get(0).id
+            // result.data.movieInfo.items.get(0).id
 
-            Timber.d("total episodes"+result.data?.movieInfo?.total.toString())
-           // Timber.d("total episodes"+result.data.movieInfo.i)
+            Timber.d("total episodes" + result.data?.movieInfo?.total.toString())
+            // Timber.d("total episodes"+result.data.movieInfo.i)
 
-            result.data?.movieInfo?.items?.forEach { movie->
-                Timber.d("series..."+movie?.name.toString())
-
+            result.data?.movieInfo?.items?.forEach { movie ->
+                Timber.d("series..." + movie?.name.toString())
 
 
             }
 
 
 
-            _episodes.value=result
+            _episodes.value = result
 
         }
     }
 
 
-
-
-
-
-    fun getSeriesEpisodes2(seriesId: Int,seriesNum:Int) {
+    fun getSeriesEpisodes2(seriesId: Int, seriesNum: Int) {
         viewModelScope.launch {
             try {
                 Timber.d("Product ID is $seriesId")
@@ -391,7 +422,6 @@ fun getEpisodeIds():List<Int>
                 // Second API call using the extracted ID
                 val movieResult = repository.getSeriesEpisodes(firstItemId)
                 Timber.d("Movie result retrieved successfully")
-
 
 
                 // Process the result as needed
@@ -443,7 +473,7 @@ fun getEpisodeIds():List<Int>
                 }
 
                 // Update state with the list of MovieResult objects
-               // _relatedSeries.value = NetworkResult.Success(allMovieResults)
+                // _relatedSeries.value = NetworkResult.Success(allMovieResults)
 
             } catch (e: Exception) {
                 Timber.e("Error: ${e.message}")
@@ -453,74 +483,39 @@ fun getEpisodeIds():List<Int>
     }
 
 
+    fun getSeriesLastSessionEpisodes(productId: Int) {
+        viewModelScope.launch {
 
+            _lastSessionepisodes.value = NetworkResult.Loading()
 
+            val result = repository.getSeriesEpisodes(productId)
+            val totalItemSize = result.data?.movieInfo?.items?.size ?: 1
 
+            val item = result.data?.movieInfo?.items?.get(totalItemSize - 1)
+            val relatedId = item?.id
 
+            if (relatedId != null) {
 
+                val data = repository.getSeriesEpisodes(relatedId)
+                if (data.code == 403) {
+                    _lastSessionepisodes.value = NetworkResult.Error(data.message.toString())
+                    return@launch
 
+                }
+                data.data?.movieInfo?.items?.forEach {
+                    Timber.d("Session ${it?.name.toString()}")
+                }
 
+                _lastSessionepisodes.value = NetworkResult.Success(data.data)
 
-
-
-fun getSeriesLastSessionEpisodes(productId: Int)
-{
-    viewModelScope.launch {
-
-        _lastSessionepisodes.value=NetworkResult.Loading()
-
-         val result= repository.getSeriesEpisodes(productId)
-         val totalItemSize= result.data?.movieInfo?.items?.size ?: 1
-
-       val item=  result.data?.movieInfo?.items?.get(totalItemSize-1)
-        val relatedId= item?.id
-
-        if (relatedId!=null)
-        {
-
-            val data= repository.getSeriesEpisodes(relatedId)
-            if(data.code==403)
-            {
-                _lastSessionepisodes.value=NetworkResult.Error(data.message.toString())
-                return@launch
 
             }
-            data.data?.movieInfo?.items?.forEach  {
-                Timber.d("Session ${it?.name.toString()}")
-            }
-
-            _lastSessionepisodes.value=NetworkResult.Success(data.data)
 
 
-
-}
-
-
-
-
-
-
-
-
+        }
 
 
     }
-
-
-
-
-
-
-
-}
-
-
-
-
-
-
-
-
 
 
     fun getSeriesEpisodes4(seriesId: Int, seriesNum: Int) {
@@ -531,7 +526,7 @@ fun getSeriesLastSessionEpisodes(productId: Int)
 
                 // First API call to get series episodes
                 val result = repository.getSeriesEpisodes(seriesId)
-                val totalItemSize= result.data?.movieInfo?.items?.size ?: 1
+                val totalItemSize = result.data?.movieInfo?.items?.size ?: 1
 
 
 
@@ -556,17 +551,14 @@ fun getSeriesLastSessionEpisodes(productId: Int)
 
                 // Second API call to get episodes
                 val movieResult = repository.getSeriesEpisodes(firstItemId)
-                val currentEpisodes=
-                Timber.d("Movie result retrieved successfully")
+                val currentEpisodes =
+                    Timber.d("Movie result retrieved successfully")
 
                 val episodeList = movieResult.data?.movieInfo?.items?.filterNotNull().orEmpty()
 
 
-
-
                 // ✅ Store only the list of episodes, not the whole response
                 _episodes1.value = NetworkResult.Success(episodeList)
-
 
 
             } catch (e: Exception) {
@@ -577,9 +569,6 @@ fun getSeriesLastSessionEpisodes(productId: Int)
     }
 
 
-
-
-
     fun getSeriesEpisodes5(seriesId: Int, sessionNum: Int) {
         viewModelScope.launch {
             try {
@@ -588,13 +577,13 @@ fun getSeriesLastSessionEpisodes(productId: Int)
 
                 // First API call to get series episodes
                 val result = repository.getSeriesEpisodes(seriesId)
-                val totalItemSize= result.data?.movieInfo?.items?.size ?: 1
+                val totalItemSize = result.data?.movieInfo?.items?.size ?: 1
 
 
-                val item=  result.data?.movieInfo?.items?.get(sessionNum)
-                val relatedId= item?.id
+                val item = result.data?.movieInfo?.items?.get(sessionNum)
+                val relatedId = item?.id
 
-                val data= repository.getSeriesEpisodes(relatedId!!)
+                val data = repository.getSeriesEpisodes(relatedId!!)
 
 
 
@@ -607,11 +596,11 @@ fun getSeriesLastSessionEpisodes(productId: Int)
 
                 Timber.d("Total episodes: ${result.data?.movieInfo?.total}")
 
-              //  Timber.d("series is: ${seriesId} series num ${seriesNum}")
+                //  Timber.d("series is: ${seriesId} series num ${seriesNum}")
 
 
                 // Extract the session ID
-               // val firstItemId = result.data?.movieInfo?.items?.getOrNull(seriesNum)?.id
+                // val firstItemId = result.data?.movieInfo?.items?.getOrNull(seriesNum)?.id
                 if (relatedId == null) {
                     Timber.e("No items found in series")
                     _episodes1.value = NetworkResult.Error("No items found in series")
@@ -622,17 +611,15 @@ fun getSeriesLastSessionEpisodes(productId: Int)
 
                 // Second API call to get episodes
                 val movieResult = repository.getSeriesEpisodes(relatedId)
-                val currentEpisodes=
+                val currentEpisodes =
                     Timber.d("Movie result retrieved successfully")
 
-             //   val episodeList = movieResult.data?.movieInfo?.items?.filterNotNull().orEmpty()
-
-
+                //   val episodeList = movieResult.data?.movieInfo?.items?.filterNotNull().orEmpty()
 
 
                 // ✅ Store only the list of episodes, not the whole response
-             //   _episodes1.value = NetworkResult.Success(episodeList)
-                _lastSessionepisodes.value=NetworkResult.Success(movieResult.data)
+                //   _episodes1.value = NetworkResult.Success(episodeList)
+                _lastSessionepisodes.value = NetworkResult.Success(movieResult.data)
 
 
             } catch (e: Exception) {
@@ -641,20 +628,6 @@ fun getSeriesLastSessionEpisodes(productId: Int)
             }
         }
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
     fun getSeriesFirtsEpisodes1(seriesId: Int, seriesNum: Int) {
@@ -687,17 +660,14 @@ fun getSeriesLastSessionEpisodes(productId: Int)
                 val firstEpisodeData = movieResult.data?.movieInfo?.items?.filterNotNull().orEmpty()
 
 
-
                 // ✅ Store only the list of episodes, not the whole response
                 val episodeId = firstEpisodeData[0].id
                 Timber.d(_firstEpisode.value.data.toString())
                 Timber.d(USER_TOKEN_KEY)
 
 
-               val episodeResult= repository.getProductDetails(episodeId!!, "Bearer $USER_TOKEN")
-                _firstEpisode.value=episodeResult
-
-
+                val episodeResult = repository.getProductDetails(episodeId!!, "Bearer $USER_TOKEN")
+                _firstEpisode.value = episodeResult
 
 
             } catch (e: Exception) {
@@ -706,7 +676,6 @@ fun getSeriesLastSessionEpisodes(productId: Int)
             }
         }
     }
-
 
 
     fun getSeriesFirstEpisode(seriesId: Int, seriesNum: Int) {
@@ -761,20 +730,6 @@ fun getSeriesLastSessionEpisodes(productId: Int)
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 /* // Fetch related movies

@@ -41,10 +41,12 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import coil3.network.ConnectivityChecker
 import com.smcdeveloper.nobinoapp.navigation.BottomNavigationBar
 import com.smcdeveloper.nobinoapp.navigation.Screen
 import com.smcdeveloper.nobinoapp.navigation.SetupNavGraph
 import com.smcdeveloper.nobinoapp.ui.component.ChangeStatusBarColor
+import com.smcdeveloper.nobinoapp.ui.component.NobinoBasicDialog
 import com.smcdeveloper.nobinoapp.ui.screens.home.NobinoTop1
 import com.smcdeveloper.nobinoapp.ui.theme.AppTheme
 import com.smcdeveloper.nobinoapp.ui.theme.backgroundDark
@@ -109,12 +111,119 @@ class MainActivity : ComponentActivity() {
                 ChangeStatusBarColor()
 
                 val status by connectivityObserver.observe().collectAsState(
-                    initial = ConnectivityObserver.Status.Available
+                    initial = ConnectivityObserver.Status.Idle
                 )
                 //   val loginViewModel:LoginViewModel= hiltViewModel()
                 // val dataStoreViewModel: DataStoreViewModel = hiltViewModel()
 
                 var showInternetDialoge by remember { mutableStateOf(false) }
+
+                when (status) {
+                    ConnectivityObserver.Status.Available -> {
+
+                        showInternetDialoge = false
+
+
+
+
+
+
+
+
+
+                    }
+
+                    ConnectivityObserver.Status.Unavailable -> {
+                        showInternetDialoge = true
+
+
+
+
+
+
+                    }
+
+                    ConnectivityObserver.Status.Lost -> {
+
+
+                        showInternetDialoge = true
+
+
+
+
+
+
+
+
+                    }
+
+
+                    else -> {
+
+                        /*
+                                                            NobinoBasicDialog(
+                                                                okText = "تلاش دوباره",
+                                                                cancelText = "خروج",
+                                                                title = "خطا دسترسی به اینترنت",
+                                                                imageIcon = R.drawable.error,
+                                                                onDismissRequest = {
+
+                                                                    showInternetDialoge = false
+
+
+
+
+                                                                },
+                                                                onAcceptClicked = {
+
+                                                                    showInternetDialoge = false
+
+
+
+
+                                                                }
+
+
+                                                            ) {
+
+                                                                showInternetDialoge=false
+                                                                this.finish()
+
+
+                                                            }*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                    }
+                }
+
+
+
+
+
+
+
+
+
                 var selectedTopTab by remember { mutableStateOf("نوبینو") }
                 // 3. Define your colors. Let's assume you have a kidsPageColor in your theme.
                 val defaultAppBarColor = backgroundDark // Your default color
@@ -284,77 +393,29 @@ class MainActivity : ComponentActivity() {
 
                         content = { it ->
 
+                          if(showInternetDialoge)
+                          {
 
-                            when (status) {
-                                ConnectivityObserver.Status.Available -> {
-                                    showInternetDialoge = false
-                                    Log.d(
-                                        "connect",
-                                        "Connection Status: ${ConnectivityObserver.Status.Available}"
-                                    )
+                              ShowInternetDialog(
+                                  onAcceptClicked = {
+                                      showInternetDialoge = false
+                                  },
+                                  onDismissRequest = {
 
+                                      showInternetDialoge = true
 
-                                }
+                                  },
+                                  oncancelClicked = {
+                                      this.finish()
 
-                                ConnectivityObserver.Status.Unavailable -> {
-                                    Log.d(
-                                        "connect",
-                                        "Connection Status: ${ConnectivityObserver.Status.Unavailable}"
-                                    )
-
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .background(Color.Red),
-                                        contentAlignment = Alignment.Center
-                                    )
-                                    {
-                                        Text(
-                                            "No Internet Connection.... ",
-                                            style = MaterialTheme.typography.nobinoLarge
+                                  }
 
 
-                                        )
 
 
-                                    }
 
 
-                                }
-
-
-                                else -> {
-                                    showInternetDialoge = true
-
-
-                                    AlertDialog(
-                                        containerColor = Color.White,
-                                        onDismissRequest = { showInternetDialoge = false },
-                                        title = { Text("No InterNet") },
-                                        text = { Text("Are you sure you want to exit?") },
-                                        confirmButton = {
-                                            TextButton(
-                                                onClick = {
-                                                    showInternetDialoge = false
-                                                    // Exit the app by finishing the activity
-                                                    this.finish()
-                                                }
-                                            ) {
-                                                Text("Exit")
-                                            }
-                                        },
-                                        dismissButton = {
-                                            TextButton(onClick = { showInternetDialoge = false }) {
-
-                                                Text("Cancel")
-                                                Log.d(
-                                                    "connect",
-                                                    "dialog Status: $showInternetDialoge"
-                                                )
-
-                                            }
-                                        }
-                                    )
+                                  )
 
 
 
@@ -363,30 +424,13 @@ class MainActivity : ComponentActivity() {
 
 
 
+                          }
 
 
 
 
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .background(Color.Red),
-                                        contentAlignment = Alignment.Center
-                                    )
-                                    {
-                                        Text(
-                                            "No Internet Connection.... ",
-                                            style = MaterialTheme.typography.nobinoLarge
 
 
-                                        )
-
-
-                                    }
-
-
-                                }
-                            }
 
 
 
@@ -406,7 +450,41 @@ class MainActivity : ComponentActivity() {
                             )
 
 
+
+
+
+
+
+
+
+
+
+
+
+
                             {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
                                 SetupNavGraph(
                                     navController, context
                                 )
@@ -435,6 +513,59 @@ class MainActivity : ComponentActivity() {
 
 
 }
+
+
+@Composable
+fun ShowInternetDialog(
+    onDismissRequest: () -> Unit ,
+    onAcceptClicked: () -> Unit,
+    oncancelClicked: () -> Unit,
+
+
+
+)
+{
+
+    NobinoBasicDialog(
+        okText = "تلاش دوباره",
+        cancelText = "خروج",
+        title = "خطا دسترسی به اینترنت",
+        imageIcon = R.drawable.error,
+        onDismissRequest =
+
+          onDismissRequest
+
+
+
+
+        ,
+        onAcceptClicked =
+
+            onAcceptClicked
+
+
+
+
+
+
+
+    ) {
+
+      oncancelClicked()
+
+
+    }
+
+
+
+
+
+
+
+}
+
+
+
 
 
 @Composable

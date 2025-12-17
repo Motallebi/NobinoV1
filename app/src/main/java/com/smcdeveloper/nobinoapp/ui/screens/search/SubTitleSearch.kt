@@ -32,6 +32,7 @@ import com.smcdeveloper.nobinoapp.R
 import com.smcdeveloper.nobinoapp.data.model.AudioSubtitle
 import com.smcdeveloper.nobinoapp.ui.screens.demo.SelectionCheckboxItem
 import com.smcdeveloper.nobinoapp.ui.theme.ageSelectedButton
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoVazir_14
 import com.smcdeveloper.nobinoapp.util.Constants.FILTER_AUDIO_SUBTITLE
 import com.smcdeveloper.nobinoapp.viewmodel.FilterViewModel
 
@@ -61,8 +62,13 @@ fun FilterSubtitleSelectionSheet(
         // 🔴 Header with Close Button
         TextField(
             value = searchQuery,
+            textStyle = MaterialTheme.typography.nobinoVazir_14,
             onValueChange = { searchQuery = it },
-            placeholder = { Text("جستجو...") }, // "Search..."
+            placeholder = { Text("جستجو...",
+                style = MaterialTheme.typography.nobinoVazir_14,
+
+
+            ) }, // "Search..."
             leadingIcon = {
                 Icon(painterResource(R.drawable.bottom_nav_serach_not_selected), contentDescription = "Search")
             },

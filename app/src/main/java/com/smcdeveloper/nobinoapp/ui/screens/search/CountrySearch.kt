@@ -35,6 +35,7 @@ import com.smcdeveloper.nobinoapp.ui.component.ParentFilterBottomSheet
 
 import com.smcdeveloper.nobinoapp.ui.screens.demo.SelectionCheckboxItem
 import com.smcdeveloper.nobinoapp.ui.theme.ageSelectedButton
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoVazir_14
 import com.smcdeveloper.nobinoapp.viewmodel.FilterViewModel
 
 
@@ -75,8 +76,12 @@ fun FilterCountriesSelectionSheet(
             TextField(
 
                 value = searchQuery,
+                textStyle = MaterialTheme.typography.nobinoVazir_14,
                 onValueChange = { searchQuery = it },
-                placeholder = { Text("جستجو...") }, // "Search..."
+                placeholder = { Text("جستجو...",
+                    style = MaterialTheme.typography.nobinoVazir_14,
+
+                    ) }, // "Search..."
                 leadingIcon = {
                     Icon(painterResource(R.drawable.bottom_nav_serach_not_selected), contentDescription = "Search")
                 },

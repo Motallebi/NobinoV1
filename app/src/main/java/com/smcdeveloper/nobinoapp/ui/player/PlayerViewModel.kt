@@ -15,6 +15,7 @@ import androidx.media3.common.TrackGroup
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
 import androidx.media3.common.VideoSize
+import androidx.media3.common.text.CueGroup
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
@@ -29,6 +30,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
@@ -81,6 +83,7 @@ class PlayerViewModel @Inject constructor(
                 val videoWidth = videoSize.width
                 val videoHeight = videoSize.height / videoSize.pixelWidthHeightRatio
                 val videoAspectRatio = videoWidth / videoHeight
+                Timber.d("videoAspectRatio $videoAspectRatio")
                 _playerUiModel.value = _playerUiModel.value.copy(
                     videoAspectRatio = videoAspectRatio
                 )
@@ -184,6 +187,42 @@ class PlayerViewModel @Inject constructor(
 
         }
 
+        override fun onCues(cueGroup: CueGroup) {
+            Timber.d("cueGroup ${cueGroup.cues}")
+            Timber.d("cueGroup size ${ cueGroup.cues.size}")
+            cueGroup.cues.forEach {
+
+
+                Timber.d("cueGroup ${it.text}")
+
+            }
+            _playerUiModel.update {
+                it.copy(
+                    currentSubtitles = cueGroup.cues
+
+
+                )
+
+
+            }
+
+           /* _playerUiModel.value.copy(
+                currentSubtitles = cueGroup.cues
+
+
+
+
+            )*/
+
+
+
+        }
+
+
+
+
+
+
         @OptIn(UnstableApi::class)
         override fun onTracksChanged(tracks: Tracks) {
 
@@ -276,6 +315,13 @@ class PlayerViewModel @Inject constructor(
 
 
         }
+
+
+
+
+
+
+
 
 
     }
