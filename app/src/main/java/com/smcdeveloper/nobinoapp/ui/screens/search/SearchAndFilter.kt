@@ -90,6 +90,7 @@ import com.smcdeveloper.nobinoapp.ui.screens.demo.SelectionCheckboxItem
 import com.smcdeveloper.nobinoapp.ui.screens.product.InfoCard
 import com.smcdeveloper.nobinoapp.ui.screens.product.MovieCard
 import com.smcdeveloper.nobinoapp.ui.screens.product.SeriesCard
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoMediumCheckBox
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoVazir_10
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoVazir_14
 import com.smcdeveloper.nobinoapp.ui.theme.searchIndicatorLine
@@ -3885,7 +3886,8 @@ fun ShowBadgeBox(
             modifier = modifier
                 .clickable { onSelected(!isSelected) }
                 .padding(vertical = 8.dp),
-            horizontalArrangement = Arrangement.Start
+            horizontalArrangement = Arrangement.Start,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Checkbox(
                 checked = isSelected,
@@ -3898,6 +3900,7 @@ fun ShowBadgeBox(
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = text,
+                style = MaterialTheme.typography.nobinoMediumCheckBox,
                 color = if (isSelected) Color.Red else MaterialTheme.colorScheme.onSurface
             )
         }

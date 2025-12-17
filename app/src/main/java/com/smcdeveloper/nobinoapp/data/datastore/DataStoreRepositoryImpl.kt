@@ -1,9 +1,6 @@
 package com.smcdeveloper.nobinoapp.data.datastore
 
 import android.content.Context
-
-import android.util.Log
-import androidx.compose.runtime.key
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -12,7 +9,6 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.smcdeveloper.nobinoapp.util.AES
 import com.smcdeveloper.nobinoapp.util.Constants.DATASTORE_NAME
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch

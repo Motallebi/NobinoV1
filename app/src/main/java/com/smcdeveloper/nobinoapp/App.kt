@@ -6,10 +6,10 @@ import timber.log.Timber
 
 @HiltAndroidApp
 class App:Application() {
-    override fun onCreate() {
+  /*  override fun onCreate() {
         super.onCreate()
-        if (BuildConfig.DEBUG) {
+      *//*  if (BuildConfig.DEBUG) {
             Timber.plant(Timber.DebugTree())
-        }
-    }
+        }*//*
+    }*/
 }

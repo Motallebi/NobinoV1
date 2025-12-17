@@ -1921,7 +1921,8 @@ fun NobinoBasicDialog(
                             containerColor = Color.Red,
                             contentColor = Color.White
                         ),
-                        onClick = { onAcceptClicked() }) {
+                        onClick =  onAcceptClicked )
+                    {
 
                         Text(okText)
 
@@ -1937,7 +1938,7 @@ fun NobinoBasicDialog(
                             containerColor = Color.Transparent,
                             contentColor = Color.Red
                         ),
-                        onClick = { onCancelClicked() }) {
+                        onClick =  onCancelClicked) {
                         Text(cancelText)
 
 

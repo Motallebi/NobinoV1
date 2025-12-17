@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.smcdeveloper.nobinoapp.R
-import com.smcdeveloper.nobinoapp.data.model.prducts.BookMarKRequest
+import com.smcdeveloper.nobinoapp.data.model.prducts.UserInteractionRequest
 import com.smcdeveloper.nobinoapp.navigation.Screen
 
 
@@ -112,10 +112,10 @@ fun FloatingActionButtons(
 
 
                         Log.d("stat", "removing bookmark")
-                        viewModel.removeBookMark(
+                        viewModel.removeUserInteraction(
                             auth = "Bearer $USER_TOKEN",
 
-                            bookmark = BookMarKRequest(
+                            userInteractionRequest = UserInteractionRequest(
 
 
                                 productId = productId,
@@ -131,10 +131,10 @@ fun FloatingActionButtons(
                     else {
                         if (isUserLogedIn) {
 
-                            viewModel.saveBookMark(
+                            viewModel.saveUserInteraction(
                                 auth = "Bearer $USER_TOKEN",
 
-                                bookmark = BookMarKRequest(
+                                userInteractionRequest = UserInteractionRequest(
 
 
                                     productId = productId,

@@ -1,8 +1,8 @@
 package com.smcdeveloper.nobinoapp.data.remote
 
 import com.smcdeveloper.nobinoapp.data.model.advertise.Advertise
-import com.smcdeveloper.nobinoapp.data.model.prducts.BookMarKRequest
-import com.smcdeveloper.nobinoapp.data.model.prducts.BookMark
+import com.smcdeveloper.nobinoapp.data.model.prducts.UserInteractionRequest
+import com.smcdeveloper.nobinoapp.data.model.prducts.UserInteractionResponse
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieCat
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
 import com.smcdeveloper.nobinoapp.data.model.prducts.ProductModel
@@ -132,19 +132,23 @@ interface ProductDetailsApiInterface {
 
 
     @POST("/api/v2/user-interactions")
-    suspend fun saveBookMark(
+    suspend fun saveUserInteraction(
        //@Header("Authorization") auth: String ="",
-        @Body bookMark: BookMarKRequest
-    ): Response<BookMark>
+        @Body userInteraction: UserInteractionRequest
+    ): Response<UserInteractionResponse>
+
+
+
+
 
 
 
 
     @HTTP(method = "DELETE", path = "/api/v2/user-interactions", hasBody = true)
-    suspend fun removeBookMark(
+    suspend fun removeUserInteraction(
         //@Header("Authorization") auth: String ="",
-        @Body bookMark: BookMarKRequest
-    ): Response<BookMark>
+        @Body userInteraction: UserInteractionRequest
+    ): Response<UserInteractionResponse>
 
 
 

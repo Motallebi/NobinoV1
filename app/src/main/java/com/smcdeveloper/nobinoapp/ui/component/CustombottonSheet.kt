@@ -26,6 +26,7 @@ import com.smcdeveloper.nobinoapp.R
 import com.smcdeveloper.nobinoapp.ui.theme.disabledButtonColor
 import com.smcdeveloper.nobinoapp.ui.theme.filterBackGround
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoVazir_14
 import com.smcdeveloper.nobinoapp.viewmodel.FilterViewModel
 
 @Composable
@@ -54,7 +55,8 @@ fun ParentFilterBottomSheet(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                //.background(MaterialTheme.colorScheme.filterBackGround) // 🔴 Dims background when sheet is open
+
+                // 🔴 Dims background when sheet is open
                 .clickable(onClick = onDismiss), // 🔴 Click outside to dismiss
             contentAlignment = Alignment.BottomCenter
         ) {
@@ -224,7 +226,7 @@ fun FilterBottomSheet(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                //.background(color = Color.Black) // 🔴 Dims background when sheet is open
+                .background(color = MaterialTheme.colorScheme.filterBackGround.copy(alpha = 0.8f)) // 🔴 Dims background when sheet is open
                 .clickable(onClick = onDismiss), // 🔴 Click outside to dismiss
             contentAlignment = Alignment.BottomCenter
         ) {
@@ -280,7 +282,7 @@ fun FilterBottomSheet(
 
                         Text(
                             text = title ?: "",
-                            style = MaterialTheme.typography.nobinoLarge,
+                            style = MaterialTheme.typography.nobinoVazir_14,
                             modifier = Modifier.weight(1f),
 
                             textAlign = TextAlign.Center

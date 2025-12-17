@@ -56,6 +56,7 @@ import com.smcdeveloper.nobinoapp.viewmodel.VideoPlayerViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.VideoState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 
 @OptIn(UnstableApi::class)
@@ -396,6 +397,9 @@ fun VideoPlayerScreen(productId: String) {
     val context = LocalContext.current
     val activity = context as? Activity
 
+   // Timber.d("VideoPlayerScreen ${playerUiModel.currentSubtitles}" )
+   // Timber.d("VideoPlayerScreen state changed" )
+
 
     when(videoUri)
     {
@@ -441,15 +445,22 @@ fun VideoPlayerScreen(productId: String) {
            // viewModel.startPlayback()
             Surface() {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
+                    modifier = Modifier.fillMaxSize()
+                        .background(Color.LightGray),
+
+                  //  modifier = Modifier.aspectRatio(playerUiModel.videoAspectRatio),
+                   contentAlignment = Alignment.Center
 
 
                 )
                 {
                     VideoPlayer1(
-                        modifier = Modifier.aspectRatio(playerUiModel.videoAspectRatio),
-                        playerViewModel = viewModel
+                        modifier =
+
+                            Modifier.fillMaxSize()
+                                .aspectRatio(playerUiModel.videoAspectRatio),
+                        playerViewModel = viewModel,
+
 
 
                     )

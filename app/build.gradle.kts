@@ -1,3 +1,4 @@
+import com.android.build.api.dsl.LintOptions
 import java.util.Properties
 
 plugins {
@@ -25,8 +26,18 @@ android {
     namespace = "com.smcdeveloper.nobinoapp"
     compileSdk = 35
 
+    lint {
+        // Disables the specific 'NullSafeMutableLiveData' check
+        disable.add("NullSafeMutableLiveData")
 
 
+        // You can disable multiple checks by providing a list
+        // disable "OldTargetApi", "UnusedResources"
+
+        // Other common options:
+        // abortOnError false // Don't stop the build on lint errors
+        // checkReleaseBuilds false // Skip lint for release builds
+    }
 
 
 
@@ -35,7 +46,7 @@ android {
         minSdk = 24
         targetSdk = 35
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField(
@@ -82,7 +93,7 @@ dependencies {
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
-    implementation(libs.androidx.material3)
+    implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.constraintlayout.compose)
 
     //Retrofit For Remote Api Call

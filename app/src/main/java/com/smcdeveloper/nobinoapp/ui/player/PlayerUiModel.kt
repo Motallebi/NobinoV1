@@ -1,5 +1,6 @@
 package com.smcdeveloper.nobinoapp.ui.player
 
+import androidx.media3.common.text.Cue
 import com.smcdeveloper.nobinoapp.util.DigitHelper
 
 data class PlayerUiModel(
@@ -14,6 +15,8 @@ data class PlayerUiModel(
     val isTrackSelectorVisible: Boolean = false,
     val isAddPlaying:Boolean=true,
     val isAddSkippable:Boolean=false,
+    val currentSubtitles: List<Cue> = emptyList()
+
 
 
 
@@ -38,6 +41,7 @@ data class TrackSelectionUiModel(
     val subtitleTracks: List<SubtitleTrack>,
     val selectedSpeedTrack: SpeedTrack,
     val speedTracks: List<SpeedTrack>
+
 
 
 

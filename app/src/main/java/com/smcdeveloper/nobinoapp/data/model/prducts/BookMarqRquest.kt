@@ -1,10 +1,10 @@
 package com.smcdeveloper.nobinoapp.data.model.prducts
 
-data class BookMarKRequest(
+data class UserInteractionRequest(
 
 
-    val productId: Int,
-    val type: String,
+    val productId: Int=0,
+    val type: String="",
 
 
 
@@ -14,3 +14,5 @@ data class BookMarKRequest(
 
 
 )
+
+
