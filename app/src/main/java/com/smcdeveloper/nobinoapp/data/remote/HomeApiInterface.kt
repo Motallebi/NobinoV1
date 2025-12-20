@@ -30,21 +30,21 @@ interface HomeApiInterface {
     @GET("api/products")
     suspend fun getMoviesByQueryParams(
         @Query("size") size: Int = 10,
-        @Query("category") category: String = "SERIES",
+        @Query("category") category: String = "",
         @Query("tags") tags: String = "",
         @Query("offset") offset: Int = 0,
-        @Header("Authorization") token: String? = null, // Optional header
-        @Header("Profile-Id") profileId: String? = null // Optional header
+      //  @Header("Authorization") token: String? = null, // Optional header
+     //   @Header("Profile-Id") profileId: String? = null // Optional header
 
         ): Response<MovieResult>
 
 
     @GET("api/products")
     suspend fun getMoviesWithPages(
-        @Query("size") size: Int = 20,
+        @Query("size") size: Int ,
         @Query("category") category: String = "",
         @Query("tags") tags: String = "",
-        @Query("offset") offset: Int = 18,
+        @Query("offset") offset: Int ,
         @Query("countries") countries: String = "",
         @Query("name") name: String = "",
        // @Header("Authorization") token: String? = null, // Optional header
@@ -55,6 +55,28 @@ interface HomeApiInterface {
 
 
     ): Response<MovieResult>
+
+
+    @GET("api/products")
+    suspend fun getMoviesForPaging(
+        @Query("size") size: Int ,
+        @Query("category") category: String = "",
+        @Query("tags") tags: String = "",
+        @Query("offset") offset: Int ,
+        @Query("countries") countries: String = "",
+        @Query("name") name: String = "",
+        // @Header("Authorization") token: String? = null, // Optional header
+        // @Header("Profile-Id") profileId: String? = null // Optional header
+
+
+
+
+
+    ): Response<MovieResult>
+
+
+
+
 
 
 
@@ -183,6 +205,15 @@ interface HomeApiInterface {
 
 
     ):Response<Delimiter>
+
+
+    @GET("/api/settings/mainPage/bigDelimiters/{id}")
+    suspend fun getBigDelimiter(
+        @Path("id") id :Int
+
+
+    ):Response<Delimiter>
+
 
 
 

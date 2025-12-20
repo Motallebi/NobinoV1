@@ -8,7 +8,12 @@ import android.view.View.TEXT_DIRECTION_RTL
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -18,6 +23,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,6 +35,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -58,6 +70,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
@@ -108,6 +121,7 @@ import com.smcdeveloper.nobinoapp.ui.theme.nobinoSmall_12
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoVazir_10
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoVazir_14
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoVazir_16
+import com.smcdeveloper.nobinoapp.ui.theme.primaryDark
 import com.smcdeveloper.nobinoapp.ui.theme.productDescription
 import com.smcdeveloper.nobinoapp.ui.theme.roundedShape
 import com.smcdeveloper.nobinoapp.ui.theme.spacing
@@ -159,7 +173,7 @@ fun NobinoText() {
 
 
 @Composable
-fun HtmlText(html: String, modifier: Modifier = Modifier, textColor: Color = Color.Black) {
+fun HtmlText(html: String, modifier: Modifier = Modifier, textColor: Color = Color.Black,maxLine:Int=3) {
 
     val Description = HtmlCompat.FROM_HTML_MODE_LEGACY.toString()
 
@@ -177,7 +191,7 @@ fun HtmlText(html: String, modifier: Modifier = Modifier, textColor: Color = Col
                 gravity = Gravity.START
                 textDirection = TEXT_DIRECTION_RTL
                 maxWidth = 20
-                maxLines=3
+                maxLines=maxLine
 
 
             }
@@ -1203,8 +1217,9 @@ fun MovieCardtestByTag(
         {
 
             Column(
-                modifier = Modifier.fillMaxWidth()
-                .padding(start = 15.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 15.dp),
 
 
                 // .background(Color.Red),
@@ -1269,7 +1284,7 @@ fun MovieCardtestByTag(
 fun FeatureIconsRow(isMicAvailable: Boolean, isKeyboardAvailable: Boolean) {
     Row(
         modifier = Modifier
-             //.fillMaxWidth()
+            //.fillMaxWidth()
              //.background(Color.Cyan)
             .padding(horizontal = 16.dp)
             .padding(bottom = 10.dp)  ,
@@ -1867,7 +1882,7 @@ fun NobinoBasicDialog(
         Box(
             modifier = Modifier
                 .height(273.dp)
-              //  .wrapContentSize()
+                //  .wrapContentSize()
                 .clip(RoundedCornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.ageSelectedButton)
 
@@ -1897,7 +1912,8 @@ fun NobinoBasicDialog(
                     modifier = Modifier.size(78.dp),
                     contentDescription = ""
                 )
-                Text(title,
+                Text(
+                    title,
                     style = MaterialTheme.typography.nobinoMediumLightWithColor,
                     textAlign = TextAlign.Center,
 
@@ -1962,6 +1978,225 @@ fun NobinoBasicDialog(
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@Composable
+fun ShimmerBrush(targetValue: Float): Brush {
+    val shimmerColors = listOf(
+        Color.DarkGray.copy(alpha = 0.8f),
+        Color.DarkGray.copy(alpha = 0.4f),
+        Color.DarkGray.copy(alpha = 0.8f),
+    )
+    return Brush.linearGradient(
+        colors = shimmerColors,
+        start = Offset(x = 0f, y = 0f),
+        end = Offset(x = targetValue, y = targetValue)
+    )
+}
+
+
+// IN: ProductDetail.kt
+
+/**
+ * A placeholder composable that shows a shimmer animation
+ * mimicking the layout of the ProductDetailPage.
+ */
+@Composable
+fun ProductDetailShimmerPlaceholder() {
+    // This is the animated brush you already have.
+    val transition = rememberInfiniteTransition(label = "shimmer_transition")
+    val translateAnim by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1500f, // Use a large value
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ), label = "shimmer_animation"
+    )
+    val brush = ShimmerBrush(targetValue = translateAnim)
+
+    // Now, we build the placeholder UI layout
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(primaryDark) // Set a base background color
+    ) {
+        // 1. Shimmer for the main banner image
+        item {
+            Spacer(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(300.dp) // Match the height of your ProductBanner
+                    .background(brush)
+            )
+        }
+
+        item { Spacer(modifier = Modifier.height(16.dp)) }
+
+        // 2. Shimmer for the title and description
+        item {
+            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                // Title placeholder
+                Spacer(
+                    modifier = Modifier
+                        .fillMaxWidth(0.7f) // 70% of the width
+                        .height(24.dp)
+                        .background(brush)
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                // Subtitle placeholder
+                Spacer(
+                    modifier = Modifier
+                        .fillMaxWidth(0.5f) // 50% of the width
+                        .height(20.dp)
+                        .background(brush)
+                )
+            }
+        }
+
+        item { Spacer(modifier = Modifier.height(24.dp)) }
+
+        // 3. Shimmer for the tabs
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                // Placeholder for Tab 1
+                Spacer(modifier = Modifier
+                    .weight(1f)
+                    .height(40.dp)
+                    .background(brush))
+                // Placeholder for Tab 2
+                Spacer(modifier = Modifier
+                    .weight(1f)
+                    .height(40.dp)
+                    .background(brush))
+                // Placeholder for Tab 3
+                Spacer(modifier = Modifier
+                    .weight(1f)
+                    .height(40.dp)
+                    .background(brush))
+            }
+        }
+    }
+}
+
+
+
+
+@Composable
+fun ShimmerMovieRowPlaceholder() {
+    // 1. Create an infinite transition. This is the engine of the animation.
+    val transition = rememberInfiniteTransition(label = "shimmer_transition")
+
+    // 2. Animate a float value from 0f to a large number (e.g., 1200f).
+    //    This value will be used to move the gradient brush.
+    val translateAnim by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1200f,
+        animationSpec = infiniteRepeatable(
+            // The animation will take 1 second and loop forever.
+            animation = tween(durationMillis = 1000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "shimmer_animation_value"
+    )
+
+    // 3. Create the dynamic shimmer brush using the animated value.
+    val brush = ShimmerBrush(targetValue = translateAnim)
+
+    // 4. Build the placeholder UI.
+    LazyRow(
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items(5) {
+            Spacer(
+                modifier = Modifier
+                    .width(180.dp)
+                    .height(260.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    // 5. Apply the ANIMATED brush as the background.
+                    .background(brush) // <-- THE FIX IS HERE
+            )
+        }
+    }
+}
+
+
+@Composable
+fun ShimmerBrushGrid(targetValue: Float = 1000f): Brush {
+    val shimmerColors = listOf(
+        Color.LightGray.copy(alpha = 0.6f),
+        Color.LightGray.copy(alpha = 0.2f),
+        Color.LightGray.copy(alpha = 0.6f),
+    )
+
+    val transition = rememberInfiniteTransition(label = "shimmer_transition")
+    val translateAnimation = transition.animateFloat(
+        initialValue = 0f,
+        targetValue = targetValue,
+        animationSpec = infiniteRepeatable(
+            animation = tween(800),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "shimmer_animation"
+    )
+
+    return Brush.linearGradient(
+        colors = shimmerColors,
+        start = Offset.Zero,
+        end = Offset(x = translateAnimation.value, y = translateAnimation.value)
+    )
+}
+
+
+@Composable
+fun ShimmerMovieCardPlaceholder(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .width(100.dp)
+            .height(200.dp)
+            .clip(RoundedCornerShape(15.dp))
+            .background(ShimmerBrushGrid())
+    )
+}
+
+@Composable
+fun ShimmerProductGrid(modifier: Modifier = Modifier) {
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
+        modifier = modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(32.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items(10) { // Display 10 placeholder items
+            ShimmerMovieCardPlaceholder()
+        }
+    }
+}
 
 
 
@@ -2336,11 +2571,11 @@ fun NobinoSpecialRowWithText(
                 painterResource(R.drawable.left),
                 "",
                 tint = Color.White,
-                modifier = Modifier.size(32.dp)
-                    .clickable{
+                modifier = Modifier
+                    .size(32.dp)
+                    .clickable {
 
                         navController.popBackStack()
-
 
 
                     }

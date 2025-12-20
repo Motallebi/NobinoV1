@@ -91,7 +91,29 @@ sealed class Screen(val route: String) {
 
 
     data object PaymentHistory : Screen("payment_history_screen")
-    data object PaymentResult : Screen("payment_result_screen")
+    data object PaymentResult : Screen("payment_verify_screen")
+
+
+    fun createRoute(id: String, planId: String, discountCode: String?): String {
+        // Start with the base route
+        var path = "$route?id=$id&planId=$planId"
+        // Only add the discountCode if it's not null or blank
+        if (!discountCode.isNullOrBlank()) {
+            path += "&discountCode=$discountCode"
+        }
+        return path
+    }
+
+
+
+
+
+    data object PaymentResultProcess : Screen("payment_result_screen")
+
+
+
+
+
 
     data object FAQ : Screen("faq_screen")
     data object TermsAndConditions : Screen("terms_conditions")

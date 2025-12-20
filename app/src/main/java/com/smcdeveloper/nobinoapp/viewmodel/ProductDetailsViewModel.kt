@@ -1,5 +1,6 @@
 package com.smcdeveloper.nobinoapp.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smcdeveloper.nobinoapp.data.datastore.DataStoreRepository
@@ -15,6 +16,7 @@ import com.smcdeveloper.nobinoapp.util.Constants.USER_TOKEN
 import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel.Companion.USER_TOKEN_KEY
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -81,7 +83,9 @@ class ProductDetailsViewModel @Inject constructor(
         val isLikeClicked: Boolean = false,
         val isDislikeClicked: Boolean = false,
         val isLikeSelected: Boolean = false,
-        val isDislikeSelected: Boolean = false
+        val isDislikeSelected: Boolean = false,
+        val showUserReportDialog: Boolean = false,
+        val reportText: String = ""
 
     )
 
@@ -131,6 +135,8 @@ class ProductDetailsViewModel @Inject constructor(
             Timber.d("product id is:...${productId}")
             Timber.d("product id is:...${token}")
             _product.value = NetworkResult.Loading()
+            // delay(5000)
+
 
             if (USER_TOKEN_KEY.isNotBlank() && USER_LOGIN_STATUS) {
 
@@ -676,6 +682,52 @@ class ProductDetailsViewModel @Inject constructor(
             }
         }
     }
+
+
+
+    fun showUserReportDialog(isShowDialog: Boolean) {
+
+        _userInteractionState.update {
+            it.copy(showUserReportDialog = isShowDialog)
+        }
+
+
+
+    }
+
+    fun updateUserReportText(reportText: String) {
+        _userInteractionState.update {
+            it.copy(reportText = reportText)
+
+        }
+
+
+
+
+
+
+    }
+
+    fun submitUserReport(productId: Int) {
+
+        Log.d("report","user report is called ${productId}")
+        Log.d("report","user report is called  ${_userInteractionState.value.reportText}")
+
+        Timber.tag("report").d("product id is$productId")
+        Timber.tag("report").d("user report is ${_userInteractionState.value.reportText}")
+
+
+
+
+
+    }
+
+
+
+
+
+
+
 
 
     fun getSeriesFirstEpisode(seriesId: Int, seriesNum: Int) {

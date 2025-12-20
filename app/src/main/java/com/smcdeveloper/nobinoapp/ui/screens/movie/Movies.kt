@@ -50,14 +50,17 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import coil3.compose.rememberAsyncImagePainter
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
+import com.smcdeveloper.nobinoapp.data.model.prducts.Section
 import com.smcdeveloper.nobinoapp.data.model.sliders.Slider
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.ui.component.NobinoSpecialRowBySection2
 import com.smcdeveloper.nobinoapp.ui.component.NobinoSpecialRowBySection3
+import com.smcdeveloper.nobinoapp.ui.component.ShimmerMovieRowPlaceholder
 import com.smcdeveloper.nobinoapp.ui.screens.home.CustomSlider
 import com.smcdeveloper.nobinoapp.ui.screens.home.NobinoSectionSlider3
 import com.smcdeveloper.nobinoapp.ui.screens.home.SliderByMoveTag
 import com.smcdeveloper.nobinoapp.ui.screens.home.SpecialPageSlider
+import com.smcdeveloper.nobinoapp.ui.screens.product.MovieSection
 import com.smcdeveloper.nobinoapp.ui.screens.series.SliderItemByTags
 
 
@@ -152,7 +155,7 @@ fun SectionListScreen(
                 "SectionListScreen",
                 "Loading state detected: Displaying global loading indicator"
             )
-            //CircularProgressIndicator(modifier = Modifier.fillMaxSize()) // Global loading indicator
+           CircularProgressIndicator(modifier = Modifier.fillMaxSize()) // Global loading indicator
         }
 
         sectionsResult is NetworkResult.Error -> {
@@ -202,6 +205,11 @@ fun SectionListScreen(
                             navController = navController
                         )
 
+
+
+
+
+
                         // AnimatedImageSlider(sliderData)
                         Log.d("slider", "not null")
 
@@ -217,13 +225,13 @@ fun SectionListScreen(
 
                 itemsIndexed(moviesBySection.entries.toList()) { index, entry ->
                     val sectionTitle = entry.key // The section title (key of the map)
-                    val movies = entry.value.orEmpty().filterNotNull()
+                  //  val movies = entry.value.orEmpty().filterNotNull()
                     val sectionTags =
                         sectionTagsMap[sectionTitle].orEmpty() // Retrieve tags for this section
-                    Log.d(
+                  /*  Log.d(
                         "SectionListScreen",
-                        "Displaying section: $sectionTitle with ${movies.size} movies"
-                    )
+                       // "Displaying section: $sectionTitle with ${movies.size} movies"
+                    )*/
 
                     Row(
                         modifier = Modifier
@@ -262,7 +270,35 @@ fun SectionListScreen(
                          navController = navController
                      )*/
 
-                    SliderByMoveTag(items = movies, navController)
+                   // SliderByMoveTag(items = movies, navController)
+
+                  /*  sectionsResult.data.let { movies->
+                        movies.let { data->
+                            MoviesBySection(data[index],navController,viewModel)
+
+
+                        }
+
+
+
+
+
+                    }*/
+
+
+
+                            MoviesBySection(sectionsResult.data!![index], navController, viewModel)
+
+
+
+
+
+
+
+
+
+
+
 
 
                 }
@@ -270,6 +306,67 @@ fun SectionListScreen(
         }
     }
 }
+
+
+
+
+
+
+
+@Composable
+fun MoviesBySection(
+    section: Section.Data, // It receives the ID it needs to fetch
+    navController: NavHostController,
+    viewModel: SeriesViewModel // Receive the shared ViewModel
+) {
+    // This triggers the data fetch for THIS section when it first appears
+    LaunchedEffect(section) {
+        viewModel.fetchMoviesForSection(section)
+    }
+
+    // It collects the entire map from the ViewModel...
+    val moviesByTagState = viewModel.moviesBySectionName.collectAsState()
+
+    // ...but it only cares about the state for its own tagId.
+    val movieState = moviesByTagState.value[section.title]
+
+    // It decides what to show based on its own state
+    when (movieState) {
+        is NetworkResult.Loading, null -> {
+            // While loading or before the first fetch, show the shimmer
+            ShimmerMovieRowPlaceholder() // Assuming you have this from previous answers
+        }
+        is NetworkResult.Error -> {
+            // On error, show an error message for just this row
+            // (You can create a UI for this)
+        }
+        is NetworkResult.Success -> {
+            // On success, show the actual movie slider
+            val movies = movieState.data ?: emptyList()
+            if (movies.isNotEmpty()) {
+                SliderByMoveTag( // Assuming you have this "dumb" composable
+                    items = movies,
+                    navController = navController,
+                    // onItemClick = { /* You would pass a click handler from the parent */ }
+                )
+            }
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 @Composable

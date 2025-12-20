@@ -1,10 +1,12 @@
 package com.smcdeveloper.nobinoapp.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.smcdeveloper.nobinoapp.data.model.prducts.KidsBanner
 import com.smcdeveloper.nobinoapp.data.model.prducts.KidsBannerPics
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
+import com.smcdeveloper.nobinoapp.data.model.prducts.Section
 import com.smcdeveloper.nobinoapp.data.model.sliders.Slider
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.data.repository.KidsRepository
@@ -16,10 +18,15 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
+import kotlin.collections.filterNotNull
+import kotlin.collections.orEmpty
+import kotlin.collections.plus
 
 @HiltViewModel
 class KidsViewModel @Inject constructor(private val repository: KidsRepository):ViewModel() {
@@ -60,6 +67,17 @@ class KidsViewModel @Inject constructor(private val repository: KidsRepository):
         MutableStateFlow<NetworkResult<MovieResult>>(NetworkResult.Loading())
     val relatedProducts: StateFlow<NetworkResult<MovieResult>> get() = _relatedProducts
 
+
+    private val _moviesBySectionName =
+        MutableStateFlow<Map<String, NetworkResult<List<MovieResult.DataMovie.Item>>>>(emptyMap())
+    val moviesBySectionName: StateFlow<Map<String, NetworkResult<List<MovieResult.DataMovie.Item>>>> = _moviesBySectionName.asStateFlow()
+
+
+
+    private val _moviesByTagId =
+        MutableStateFlow<Map<Int, NetworkResult<List<MovieResult.DataMovie.Item>>>>(emptyMap())
+    val moviesByTagId: StateFlow<Map<Int, NetworkResult<List<MovieResult.DataMovie.Item>>>> =
+        _moviesByTagId
 
 
 
@@ -195,6 +213,65 @@ class KidsViewModel @Inject constructor(private val repository: KidsRepository):
 
 
     }
+
+
+    fun fetchSectionMoviesByTagID(tagId: Int) {
+        // Indicate loading for the current tag
+
+        val currentState = _moviesByTagId.value[tagId]
+        if (currentState is NetworkResult.Loading || currentState is NetworkResult.Success) {
+            Timber.d("Skipping fetch for tagId $tagId, data already present or loading.")
+            Log.d("sectionmovie", "Result for tagId $tagId")
+
+
+            return
+        }
+
+
+
+
+
+
+
+        _moviesByTagId.update { currentMap ->
+            currentMap + (tagId to NetworkResult.Loading())
+        }
+
+        repository.fetchMoviesByCategory(tagId)
+            .onEach {
+                    result ->
+                Log.d("sectionmovie", "Result for tagId ${result.data.toString()}")
+                _moviesByTagId.update { currentMap ->
+
+                    currentMap + (tagId to result)
+                }
+
+                // Update the map with the result for the tag
+
+
+                // Timber.d("Result for tagId $tagId: ${data.javaClass.simpleName}")
+                // Log.d("sectionmovie", "Result for tagId $tagId: ${data.}")
+
+
+
+            }.launchIn(viewModelScope)
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

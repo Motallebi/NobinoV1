@@ -40,7 +40,9 @@
                 <data
                     android:scheme="nobinoapp"
                     android:host="payment_result_screen"
-                    android:pathPattern="/.*"
+                    android:pathPrefix=""
+
+
 
 
                     />

@@ -82,6 +82,7 @@ import com.smcdeveloper.nobinoapp.data.model.prducts.ProductModel
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.navigation.Screen
 import com.smcdeveloper.nobinoapp.ui.component.HtmlText
+import com.smcdeveloper.nobinoapp.ui.component.ProductDetailShimmerPlaceholder
 import com.smcdeveloper.nobinoapp.ui.screens.product.MovieInfoItem
 import com.smcdeveloper.nobinoapp.ui.theme.iconColor
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
@@ -246,7 +247,8 @@ fun SeriesDetailPage(
 
     { paddingValues ->
         Box(modifier = Modifier.padding(paddingValues)
-            .padding(bottom = 20.dp)
+            .padding(bottom = 20.dp),
+            contentAlignment = Alignment.Center
 
 
 
@@ -254,9 +256,15 @@ fun SeriesDetailPage(
             when (products) {
                 is NetworkResult.Loading -> {
                     Log.d("ProductDetailPage", "Loading product details...")
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
-                    }
+                    ProductDetailShimmerPlaceholder()
+
+
+                   /* Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(
+
+                            color = Color.Red
+                        )
+                    }*/
                 }
                 is NetworkResult.Error -> {
                     Log.e(
@@ -1237,6 +1245,10 @@ fun RelatedSeriesItem(
     Column(
         modifier = Modifier
             .padding(8.dp)
+            .clickable{
+                onItemClick()
+
+            }
             //.background(Color.DarkGray, RoundedCornerShape(16.dp))
             .size(96.dp,140.dp)
             .clip(RoundedCornerShape(8.dp)),
@@ -1248,9 +1260,15 @@ fun RelatedSeriesItem(
 
     {
 
+        val imagePath = movie.images?.filter {
+            it?.imageType== "POSTER"
+
+
+        }?.get(0)?.src ?:DEFAULT_IMAGE_POSETR
+
 
         AsyncImage(
-            model = "https://vod.nobino.ir/vod/${movie.images?.get(1)?.src}",
+            model = "https://vod.nobino.ir/vod/${imagePath}",
             contentDescription = movie.name,
             contentScale = ContentScale.FillBounds ,
             modifier = Modifier
@@ -1264,11 +1282,11 @@ fun RelatedSeriesItem(
 
         Box(modifier = Modifier.fillMaxSize()
             .clickable {
-                onItemClick()
 
-            }
-            ,
-            //.background(Color.Green),
+
+            },
+
+          //  .background(Color.Green),
             contentAlignment = Alignment.BottomCenter
 
 

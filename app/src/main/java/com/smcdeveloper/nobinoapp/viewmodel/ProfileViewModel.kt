@@ -1,5 +1,6 @@
 package com.smcdeveloper.nobinoapp.viewmodel
 
+import android.util.Log
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,8 +14,11 @@ import com.smcdeveloper.nobinoapp.data.datastore.DataStoreRepository
 import com.smcdeveloper.nobinoapp.data.model.avatar.Avatar
 import com.smcdeveloper.nobinoapp.data.model.payment.PaymentHistory
 import com.smcdeveloper.nobinoapp.data.model.payment.PaymentRequest
+import com.smcdeveloper.nobinoapp.data.model.payment.PaymentRequestWithoutDiscount
 import com.smcdeveloper.nobinoapp.data.model.payment.PaymentResponse
 import com.smcdeveloper.nobinoapp.data.model.profile.ActiveUserProfile
+import com.smcdeveloper.nobinoapp.data.model.profile.DiscountStatus
+import com.smcdeveloper.nobinoapp.data.model.profile.DiscountUiState
 import com.smcdeveloper.nobinoapp.data.model.profile.LoginResponse
 import com.smcdeveloper.nobinoapp.data.model.profile.NewUserProfileRequest
 import com.smcdeveloper.nobinoapp.data.model.profile.ProfileActivationRequest
@@ -133,6 +137,13 @@ class ProfileViewModel @Inject constructor(
 
         )
     )
+
+
+
+
+
+
+
 
     // Initial state
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
@@ -1423,6 +1434,31 @@ fun updateProfileAgeSelection(age: String)
     }
 
 
+    fun postPaymentWithoutDiscount(paymentRequest: PaymentRequestWithoutDiscount) {
+
+        viewModelScope.launch {
+
+
+            _isLoading.value = true
+            val result = repository.sendUserPaymentWithoutDiscount(paymentRequest)
+            _paymentResponse.value = result
+
+
+            _isLoading.value = false
+
+
+        }
+
+
+    }
+
+
+
+
+
+
+
+
     fun getPaymentHistory() {
 
         viewModelScope.launch {
@@ -1801,6 +1837,8 @@ fun updateProfileAgeSelection(age: String)
 
 
 
+
+
     fun updateEmail(email: String) {
         //_userEmail.value=email
         _userEmail.value = email
@@ -1883,8 +1921,6 @@ private fun checkUserLogin() {
 
 
 }
-
-
 
 
 

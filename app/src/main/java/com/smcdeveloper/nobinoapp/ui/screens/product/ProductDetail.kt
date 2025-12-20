@@ -4,6 +4,12 @@ import android.annotation.SuppressLint
 import android.text.method.LinkMovementMethod
 import android.util.Log
 import android.widget.TextView
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,6 +37,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -40,6 +47,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -52,11 +60,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.BrushPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -72,17 +82,23 @@ import androidx.core.text.HtmlCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import com.smcdeveloper.nobinoapp.R
-import com.smcdeveloper.nobinoapp.data.model.prducts.UserInteractionRequest
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
 import com.smcdeveloper.nobinoapp.data.model.prducts.ProductModel
+import com.smcdeveloper.nobinoapp.data.model.prducts.UserInteractionRequest
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.navigation.Screen
 import com.smcdeveloper.nobinoapp.ui.component.NobinoGradientCardWithImdb
+import com.smcdeveloper.nobinoapp.ui.component.ProductDetailShimmerPlaceholder
+import com.smcdeveloper.nobinoapp.ui.component.ShimmerBrush
+import com.smcdeveloper.nobinoapp.ui.theme.ageSelectedButton
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoSmall
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoVazir_14
 import com.smcdeveloper.nobinoapp.ui.theme.primaryDark
 import com.smcdeveloper.nobinoapp.ui.theme.roundedShape
 import com.smcdeveloper.nobinoapp.util.Constants.DEFAULT_IMAGE_POSETR
@@ -91,6 +107,7 @@ import com.smcdeveloper.nobinoapp.util.DigitHelper
 import com.smcdeveloper.nobinoapp.util.ImageType
 import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.ProductDetailsViewModel
+import kotlinx.coroutines.delay
 import timber.log.Timber
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
@@ -107,8 +124,8 @@ fun ProductDetailPage(
 
 
 ) {
-  val  dataStoreViewModel: DataStoreViewModel =hiltViewModel()
-   val productDetailsViewModel: ProductDetailsViewModel = hiltViewModel()
+    val dataStoreViewModel: DataStoreViewModel = hiltViewModel()
+    val productDetailsViewModel: ProductDetailsViewModel = hiltViewModel()
 
     val systemUiController = rememberSystemUiController()
     SideEffect {
@@ -138,6 +155,9 @@ fun ProductDetailPage(
     val isUserLogedIn = dataStoreViewModel.userLoginStatusFlow.collectAsState()
     val userInteraction by productDetailsViewModel.userInteraction.collectAsState()
     val userInteractionState by productDetailsViewModel.userInteractionState.collectAsState()
+    var showUserReportDialog by remember { mutableStateOf(false) }
+
+
 
 
 
@@ -199,157 +219,200 @@ fun ProductDetailPage(
 
 
     Scaffold(
+        modifier = Modifier.fillMaxSize(),
+
 
 
     ) {
 
 
-        LazyColumn(modifier = Modifier.padding(bottom = 20.dp)
+        Box(
+            modifier = Modifier
+                .padding(bottom = 20.dp)
+                .fillMaxSize()
+               // .background(Color.Gray)
 
 
         )
 
         {
 
-            item {
 
-
-                Box {
-
-                    when (products) {
-                        is NetworkResult.Loading -> {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                CircularProgressIndicator()
-                            }
-                        }
-
-                        is NetworkResult.Error -> {
-
-
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(text = "Error: ${(products as NetworkResult.Error).message}")
-
-
-                            }
-                        }
-
-                        is NetworkResult.Success -> {
-
-                            val productData =
-                                (products as NetworkResult.Success<ProductModel>).data?.data
-                            val productImage = productData?.images?.let {
-                                it.filter { name ->
-                                    name.imageType == ImageType.BANNER_MOBILE.name
-                                }[0].src
-
-
-                            }
-                            productData?.let { product ->
-                                ShowOtherProductDetailWithTabs(
-                                    productTitle = product.name,
-                                    productEnglishTitle = product.translatedName,
-                                    productImage = productImage ?: DEFAULT_IMAGE_POSETR,
-                                    productDescription = product.longDescription,
-                                    productApproval = 200,
-                                    videoUrl = product.videoLink,
-                                    navController = navController,
-                                    selectedTabIndex = selectedTabIndex,
-                                    onTabSelected = { index -> selectedTabIndex = index },
-                                    relatedMovies = relatedMovies,
-                                    product = product, // Pass the entire ProductModel object
-                                    productId = productId,
-                                    viewModel = productDetailsViewModel,
-                                    bookmark = bookmarked,
-                                    tags = product.tags,
-                                    isUserLogedIn = isUserLogedIn.value,
-                                    isLiked = product.liked,
-                                    isDisliked = product.disliked,
-
-                                    onLikeClick = {
-                                        if (!userInteractionState.isLikeSelected || userInteractionState.isDislikeClicked) {
-                                            Timber.d("User Interaction: ${it.productId} ${it.type}")
-                                            productDetailsViewModel.saveUserInteraction(
-
-                                                it
-
-
-                                            )
-
-                                        }
-                                        else {
-
-                                            productDetailsViewModel.removeUserInteraction(
-
-                                                it,
-                                                ""
-
-
-                                            )
-
-
-                                        }
+            when (products) {
+                is NetworkResult.Loading -> {
+                    /*val transition = rememberInfiniteTransition(label = "shimmer")
+                    val translateAnim by transition.animateFloat(
+                        initialValue = 0f,
+                        targetValue = 1200f,
+                        animationSpec = infiniteRepeatable(
+                            animation = tween(durationMillis = 1000, easing = LinearEasing),
+                            repeatMode = RepeatMode.Restart
+                        ), label = "shimmer_anim"
+                    )
+                    val brush = ShimmerBrush(targetValue = translateAnim)
+                    BrushPainter(brush)*/
 
 
 
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxSize(),
+                               // .background(brush = brush),
 
-                                    },
-                                    onDislikeClick =
-                                        {
-                                            if (!userInteractionState.isDislikeSelected || userInteractionState.isLikeClicked)
-                                            {
-                                                productDetailsViewModel.saveUserInteraction(
-
-                                                    userInteractionRequest = it,
-                                                    ""
+                        contentAlignment = Alignment.Center
+                    ) {
 
 
-                                                )
-
-                                            }
-
-                                            else{
-
-                                                productDetailsViewModel.removeUserInteraction(
-
-
-                                                    userInteractionRequest = it,
-                                                    ""
-
-                                                )
-
-                                            }
+                          ProductDetailShimmerPlaceholder()
 
 
 
 
 
-                                        },
-
-                                    state = userInteractionState
-                                   // Timber.d("User Interaction: ${it.productId} ${it.type}")
-
-                                    )
 
 
-                            }
-                        }
+
+
+                       /* CircularProgressIndicator(
+                            color = Color.Red,
+
+                        )*/
                     }
                 }
 
+                is NetworkResult.Error -> {
 
+
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(text = "Error: ${(products as NetworkResult.Error).message}")
+
+
+                    }
+                }
+
+                is NetworkResult.Success -> {
+
+                    val productData =
+                        (products as NetworkResult.Success<ProductModel>).data?.data
+                    val productImage = productData?.images?.let {
+                        it.filter { name ->
+                            name.imageType == ImageType.BANNER_MOBILE.name
+                        }[0].src
+
+
+                    }
+
+                    productData?.let { product ->
+                    ShowOtherProductDetailWithTabs(
+                    productTitle = product.name,
+                    productEnglishTitle = product.translatedName,
+                    productImage = productImage ?: DEFAULT_IMAGE_POSETR,
+                    productDescription = product.longDescription,
+                    productApproval = 200,
+                    videoUrl = product.videoLink,
+                    navController = navController,
+                    selectedTabIndex = selectedTabIndex,
+                    onTabSelected = { index -> selectedTabIndex = index },
+                    relatedMovies = relatedMovies,
+                    product = product, // Pass the entire ProductModel object
+                    productId = productId,
+                    viewModel = productDetailsViewModel,
+                    bookmark = bookmarked,
+                    tags = product.tags,
+                    isUserLogedIn = isUserLogedIn.value,
+                    isLiked = product.liked,
+                    isDisliked = product.disliked,
+
+                    onLikeClick = {
+                    if (!userInteractionState.isLikeSelected || userInteractionState.isDislikeClicked) {
+                    Timber.d("User Interaction: ${it.productId} ${it.type}")
+                    productDetailsViewModel.saveUserInteraction(
+
+                    it
+
+
+                    )
+
+                    } else {
+
+                    productDetailsViewModel.removeUserInteraction(
+
+                    it,
+                    ""
+
+
+                    )
+
+
+                    }
+
+
+                    },
+                    onDislikeClick =
+                    {
+                    if (!userInteractionState.isDislikeSelected || userInteractionState.isLikeClicked) {
+                    productDetailsViewModel.saveUserInteraction(
+
+                    userInteractionRequest = it,
+                    ""
+
+
+                    )
+
+                    } else {
+
+                    productDetailsViewModel.removeUserInteraction(
+
+
+                    userInteractionRequest = it,
+                    ""
+
+                    )
+
+                    }
+
+
+                    },
+
+                    state = userInteractionState,
+                    onReportIconClick = {
+                    productDetailsViewModel.showUserReportDialog(true)
+
+                    },
+                    onSubmitReport = {
+
+                    productDetailsViewModel.submitUserReport(product.id)
+                    productDetailsViewModel.showUserReportDialog(false)
+
+
+
+
+                    }
+
+                    // Timber.d("User Interaction: ${it.productId} ${it.type}")
+
+                    )
+
+
+                    }
+
+                }
             }
+        }
+            ////endbox
+
+
+
 
 
         }
 
 
-    }
+
 
 
 }
@@ -379,20 +442,19 @@ fun ShowOtherProductDetailWithTabs(
     isLiked: Boolean = false,
     isDisliked: Boolean = false,
     state: ProductDetailsViewModel.UserInteractionState,
+    onReportIconClick: () -> Unit,
+    onSubmitReport: () -> Unit,
 
 
 
 
-
-
-
-) {
+    ) {
     val scrollState = rememberScrollState() // Remember scroll state
 
-    Column(
+    LazyColumn(
 
-         modifier = Modifier.fillMaxSize()
-         //.background(Color.Blue)
+        modifier = Modifier.fillMaxSize()
+        //.background(Color.Blue)
 
 
     )
@@ -401,33 +463,58 @@ fun ShowOtherProductDetailWithTabs(
     {
 
         ///Product Banner
-
-        ProductBanner(
-            productImage = productImage,
-            productTitle = productTitle,
-            productEnglishTitle = productEnglishTitle,
-            productApproval = productApproval,
-            videoUrl = videoUrl,
-            navController = navController,
-            viewModel = viewModel,
-            productId = productId,
-            bookmark = bookmark,
-            tags = tags,
-            isUserLogedIn = isUserLogedIn,
-            category = product.category,
-            categoryID = 1,
-            imdbRating = product.imdbRating.toString(),
-            onLikeClick = onLikeClick,
-            onDislikeClick = onDislikeClick,
-            isLiked = isLiked,
-            isDisliked = isDisliked,
-            state = state
+        item {
+            if (state.showUserReportDialog) {
+                ReportDialog(
+                    text = state.reportText,
+                    onDismissRequest = {
+                        viewModel.showUserReportDialog(false)
+                    },
 
 
+                    onTextChanged = {
+                        viewModel.updateUserReportText(it)
 
-        )
+
+                    },
+                    onSubmitted = onSubmitReport
 
 
+                )
+
+
+            }
+        }
+
+
+
+
+   item {
+       ProductBanner(
+           productImage = productImage,
+           productTitle = productTitle,
+           productEnglishTitle = productEnglishTitle,
+           productApproval = productApproval,
+           videoUrl = videoUrl,
+           navController = navController,
+           viewModel = viewModel,
+           productId = productId,
+           bookmark = bookmark,
+           tags = tags,
+           isUserLogedIn = isUserLogedIn,
+           category = product.category,
+           categoryID = 1,
+           imdbRating = product.imdbRating.toString(),
+           onLikeClick = onLikeClick,
+           onDislikeClick = onDislikeClick,
+           isLiked = isLiked,
+           isDisliked = isDisliked,
+           state = state,
+           onReportClick = onReportIconClick
+
+
+       )
+   }
 
         /* val constarins = ConstraintSet{
 
@@ -511,28 +598,23 @@ fun ShowOtherProductDetailWithTabs(
                   modifier = Modifier.padding(16.dp)
               )
           }*/
-        val tabTitles =
-            listOf(stringResource(R.string.Description), stringResource(R.string.RelatedMovies))
+        item {
+            val tabTitles =
+                listOf(stringResource(R.string.Description), stringResource(R.string.RelatedMovies))
 
-        TabRow(
-            selectedTabIndex = selectedTabIndex,
-            backgroundColor = primaryDark,
-            contentColor = Color.Red,
-
-
-        )
-
-        {
+            TabRow(
+                selectedTabIndex = selectedTabIndex,
+                backgroundColor = primaryDark,
+                contentColor = Color.Red,
 
 
+                )
 
-
-
-
+            {
 
 
                 tabTitles.forEachIndexed { index, title ->
-                   Tab (
+                    Tab(
                         selected = selectedTabIndex == index,
                         onClick = { onTabSelected(index) },
                         text = {
@@ -545,46 +627,47 @@ fun ShowOtherProductDetailWithTabs(
 
 
                         },
-                     //   selectedContentColor = Color.Red,
-                      //  unselectedContentColor = Color.White
+                        //   selectedContentColor = Color.Red,
+                        //  unselectedContentColor = Color.White
 
 
                     )
                 }
 
 
+            }
 
 
+            // Tabs
+
+            /* TabRow(
+             selectedTabIndex = selectedTabIndex,
+             backgroundColor = Color.Black,
+             contentColor = Color.Red,
+             //backgroundColor = Color.Transparent,
 
 
+             // divider = {},
+
+
+         )
+
+
+         {}*/
+
+            // Tab Content
+            when (selectedTabIndex) {
+                2 -> ProductDescription(description = productDescription)
+                1 -> RelatedTab(
+                    relatedMovies = relatedMovies,
+                    productId,
+                    navController = navController
+                )
+
+                0 -> ProductDescriptionWithExtras(product = product, navController = navController)
 
 
             }
-
-        // Tabs
-
-       /* TabRow(
-            selectedTabIndex = selectedTabIndex,
-            backgroundColor = Color.Black,
-            contentColor = Color.Red,
-            //backgroundColor = Color.Transparent,
-
-
-            // divider = {},
-
-
-        )
-
-
-        {}*/
-
-        // Tab Content
-        when (selectedTabIndex) {
-            2 -> ProductDescription(description = productDescription)
-            1 -> RelatedTab(relatedMovies = relatedMovies, productId, navController = navController)
-            0 -> ProductDescriptionWithExtras(product = product, navController = navController)
-
-
         }
     }
 }
@@ -593,7 +676,8 @@ fun ShowOtherProductDetailWithTabs(
 fun ProductDescription(description: String) {
     Column(
         modifier =
-            Modifier.padding(5.dp)
+            Modifier
+                .padding(5.dp)
                 .background(Color.LightGray)
 
 
@@ -659,7 +743,7 @@ fun ProductDescriptionWithExtras(
 
 
             year = product.productionYear.toString(),
-            time = DigitHelper.formatMsToString   (((product.videos[0].duration)!! * 1000L) ),
+            time = DigitHelper.formatMsToString(((product.videos[0].duration)!! * 1000L)),
             rating = product.imdbRating.toString(),
             country = product.countries[0].name
 
@@ -921,7 +1005,7 @@ fun RelatedTab(
 @Composable
 fun RelatedMovieItem(
     movie: MovieResult.DataMovie.Item,
-    onItemClick: () -> Unit = {},
+    onItemClick: () -> Unit
 
 
     ) {
@@ -937,14 +1021,25 @@ fun RelatedMovieItem(
 
     {
 
+        val imagePath= movie.images?.filter {
+
+            it?.imageType=="POSTER"
+
+
+        }?.filterNotNull()?.first()?.src
 
         AsyncImage(
-            model = "https://vod.nobino.ir/vod/${movie.images?.get(1)?.src}",
+            model = "https://vod.nobino.ir/vod/$imagePath",
             contentDescription = movie.name,
             contentScale = ContentScale.FillBounds,
             modifier = Modifier
                 .size(96.dp, 120.dp)
                 .clip(RoundedCornerShape(8.dp))
+                .clickable{
+
+                    onItemClick()
+
+                }
 
 
         )
@@ -1064,9 +1159,9 @@ fun MovieInfoItem(icon: ImageVector?, text: String, showSpacer: Boolean = true) 
     Row(
         modifier = Modifier
             .padding(start = 5.dp),
-           // .background(Color.Blue)
-           // .fillMaxHeight(),
-          //  .width(70.dp),
+        // .background(Color.Blue)
+        // .fillMaxHeight(),
+        //  .width(70.dp),
 
 
         verticalAlignment = Alignment.CenterVertically,
@@ -1173,20 +1268,26 @@ fun ProductBanner(
     isUserLogedIn: Boolean,
     category: String,
     categoryID: Int,
-    imdbRating: String="",
+    imdbRating: String = "",
     onLikeClick: (userInteractionRequest: UserInteractionRequest) -> Unit,
     onDislikeClick: (userInteractionRequest: UserInteractionRequest) -> Unit,
     state: ProductDetailsViewModel.UserInteractionState,
     isLiked: Boolean = false,
     isDisliked: Boolean = false,
-
-
-
-
-
+    onReportClick: () -> Unit
 
 
 ) {
+
+
+
+
+
+
+
+
+
+
 
 
     val constarins = ConstraintSet {
@@ -1220,7 +1321,7 @@ fun ProductBanner(
             // bottom.linkTo(parent.bottom)
             start.linkTo(parent.start)
             end.linkTo(parent.end)
-         //   top.linkTo(parent.top, margin = 20.dp)
+            //   top.linkTo(parent.top, margin = 20.dp)
 
 
             //  width= androidx.constraintlayout.compose.Dimension.value(100.dp)
@@ -1249,10 +1350,10 @@ fun ProductBanner(
 
 
             top.linkTo(productTitle.top)
-           // end.linkTo(parent.end)
+            // end.linkTo(parent.end)
 
-           // bottom.linkTo(productTitle.top)
-            start.linkTo(productTitle.end,margin = 40.dp)
+            // bottom.linkTo(productTitle.top)
+            start.linkTo(productTitle.end, margin = 40.dp)
 
 
             // Constrain the end of the Text to the end of the parent
@@ -1289,15 +1390,13 @@ fun ProductBanner(
 
         constrain(like_dislike)
         {
-            top.linkTo(productEnglishTitle.bottom,
+            top.linkTo(
+                productEnglishTitle.bottom,
                 margin = 15.dp
 
             )
             // bottom.linkTo(parent.bottom)
             start.linkTo(productTitle.start)
-
-
-
 
 
         }
@@ -1323,7 +1422,6 @@ fun ProductBanner(
             end.linkTo(parent.end)
 
 
-
             //  end.linkTo(playerButton.start)
 
 
@@ -1346,11 +1444,8 @@ fun ProductBanner(
 
             )
             start.linkTo(parent.start, margin = 20.dp)
-           verticalBias = 0.35f
+            verticalBias = 0.35f
             // end.linkTo(parent.end)
-
-
-
 
 
         }
@@ -1367,7 +1462,7 @@ fun ProductBanner(
 
             // end.linkTo(mainContent.end)
             start.linkTo(mainContent.start, margin = 20.dp)
-            bottom.linkTo(mainContent.bottom,margin = 20.dp)
+            bottom.linkTo(mainContent.bottom, margin = 20.dp)
 
             //   end.linkTo(minContent.end)
             // end.linkTo(parent.end)
@@ -1390,7 +1485,7 @@ fun ProductBanner(
 
     ConstraintLayout(
         modifier = Modifier.fillMaxSize()
-       //  .background(Color.Gray)
+        //  .background(Color.Gray)
         ,
 
         constraintSet = constarins
@@ -1398,6 +1493,10 @@ fun ProductBanner(
 
     )
     {
+
+
+
+
 
 
 
@@ -1415,12 +1514,27 @@ fun ProductBanner(
 
                     .fillMaxSize()
                     .layoutId("banner"),
-            contentScale = ContentScale.FillBounds
+            contentScale = ContentScale.FillBounds,
+            placeholder = run {
+                val transition = rememberInfiniteTransition(label = "shimmer")
+                val translateAnim by transition.animateFloat(
+                    initialValue = 0f,
+                    targetValue = 1200f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(durationMillis = 1000, easing = LinearEasing),
+                        repeatMode = RepeatMode.Restart
+                    ), label = "shimmer_anim"
+                )
+                val brush = ShimmerBrush(targetValue = translateAnim)
+                BrushPainter(brush)
+            }
+
+
         )
         FloatingActionButtons(
             modifier = Modifier
                 .layoutId("fab")
-                //.background(Color.Cyan)
+            //.background(Color.Cyan)
             //  .fillMaxWidth(0.5f)
             ,
             navController, viewModel,
@@ -1429,23 +1543,23 @@ fun ProductBanner(
             isUserLogedIn
         )
 
-       if(imdbRating!="0.0" && imdbRating!="null") {
+        if (imdbRating != "0.0" && imdbRating != "null") {
 
-           NobinoGradientCardWithImdb(
-               modifier = Modifier.layoutId("imdbRating"),
+            NobinoGradientCardWithImdb(
+                modifier = Modifier.layoutId("imdbRating"),
 
-               text = imdbRating
-           )
-       }
-      /*
-        Text(
-            "hi there....",
-            style = MaterialTheme.typography.nobinoMedium,
-            modifier = Modifier
-                .layoutId("rating")
-              //  .size(height = 120.dp,width = 160.dp)
-                .background(Color.Yellow)
-        )*/
+                text = imdbRating
+            )
+        }
+        /*
+          Text(
+              "hi there....",
+              style = MaterialTheme.typography.nobinoMedium,
+              modifier = Modifier
+                  .layoutId("rating")
+                //  .size(height = 120.dp,width = 160.dp)
+                  .background(Color.Yellow)
+          )*/
 
 
 
@@ -1508,7 +1622,7 @@ fun ProductBanner(
 
 
             onLikeClick = {
-                if(isUserLogedIn) {
+                if (isUserLogedIn) {
                     Timber.d("onLikeClick")
                     val userInteractionRequest = UserInteractionRequest(
                         productId = productId,
@@ -1520,8 +1634,7 @@ fun ProductBanner(
 
                     onLikeClick(userInteractionRequest)
 
-                }
-                else{
+                } else {
 
 
                     navController.navigate(Screen.SignUp.route)
@@ -1530,11 +1643,10 @@ fun ProductBanner(
                 }
 
 
-
             },
             onDislikeClick = {
 
-                if(isUserLogedIn) {
+                if (isUserLogedIn) {
 
 
                     val userInteractionRequest = UserInteractionRequest(
@@ -1543,33 +1655,20 @@ fun ProductBanner(
 
                     )
                     onDislikeClick(userInteractionRequest)
-                }
-
-                else{
+                } else {
                     navController.navigate(Screen.SignUp.route)
 
                 }
-
-
 
 
             },
             state = state,
             isLiked = isLiked,
             isDisliked = isDisliked,
-
-
-
-
+            onReportClick = onReportClick
 
 
         )
-
-
-
-
-
-
 
 
         val productTag = tags.filter {
@@ -1893,26 +1992,22 @@ fun TransparentLikeDislikeIconButton(
     icon: Painter,
     contentDescription: String,
     onIconClick: () -> Unit,
-  //  onUserInteraction: (userInteractionRequest: UserInteractionRequest) -> Unit,
+    //  onUserInteraction: (userInteractionRequest: UserInteractionRequest) -> Unit,
     color: Color,
     modifier: Modifier,
     isSelected: Boolean = false
 
 
-
-
-    ) {
-   // var isSelected by remember { mutableStateOf(false) }
-
+) {
+    // var isSelected by remember { mutableStateOf(false) }
 
 
     IconButton(
         onClick = {
             Timber.d("onClick")
 
-           // isSelected = !isSelected // ✅ Toggle selection state
+            // isSelected = !isSelected // ✅ Toggle selection state
             onIconClick()
-
 
 
         },
@@ -1935,109 +2030,118 @@ fun TransparentLikeDislikeIconButton(
 }
 
 
+@Composable
+fun TransparentReportIconButton(
+    icon: Painter,
+    contentDescription: String,
+    onIconClick: () -> Unit,
+    //  onUserInteraction: (userInteractionRequest: UserInteractionRequest) -> Unit,
+    color: Color,
+    modifier: Modifier,
+    isSelected: Boolean = false
+
+
+) {
+    // var isSelected by remember { mutableStateOf(false) }
+
+
+    IconButton(
+        onClick = {
+            Timber.d("onClick")
+
+            // isSelected = !isSelected // ✅ Toggle selection state
+            onIconClick()
+
+
+        },
+        modifier = Modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .background(Color.Black.copy(alpha = 0.6f)) // ✅ Semi-transparent background
+    )
+    {
+        Icon(
+
+
+            painter = icon,
+            contentDescription = contentDescription,
+            tint = if (isSelected) color else Color.White, // ✅ Change icon color when selected
+            modifier = Modifier.size(24.dp)
+
+        )
+    }
+}
+
 
 @Composable
 fun ShowLikeRow(
     modifier: Modifier,
     onLikeClick: () -> Unit,
     onDislikeClick: () -> Unit,
+    onReportClick: () -> Unit,
     state: ProductDetailsViewModel.UserInteractionState,
     isLiked: Boolean = false,
     isDisliked: Boolean = false,
 
 
+    ) {
+    Row(
+        modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
+    )
+    {
+        TransparentLikeDislikeIconButton(
 
-)
-{
-   Row(modifier.fillMaxWidth(),
-       horizontalArrangement = Arrangement.spacedBy(16.dp)
-   )
-   {
-      TransparentLikeDislikeIconButton(
-
-          modifier = modifier,
-          icon = painterResource(R.drawable.like),
-          contentDescription = "Like",
-         // onClick = onLikeClick,
-         onIconClick ={
-             Timber.d("onLikeClick")
-             onLikeClick()
-
-
-         }
+            modifier = modifier,
+            icon = painterResource(R.drawable.like),
+            contentDescription = "Like",
+            // onClick = onLikeClick,
+            onIconClick = {
+                Timber.d("onLikeClick")
+                onLikeClick()
 
 
+            },
+            color = Color.Green,
+            isSelected = state.isLikeClicked
 
 
+        )
 
-          ,
-          color = Color.Green,
-          isSelected = state.isLikeClicked
+        TransparentLikeDislikeIconButton(
 
-
-
-
+            icon = painterResource(R.drawable.dislike),
+            modifier = modifier,
 
 
-
-      )
-
-       TransparentLikeDislikeIconButton(
-
-           icon = painterResource(R.drawable.dislike),
-           modifier = modifier,
+            contentDescription = "dislike",
+            onIconClick =
+                onDislikeClick,
+            //  onUserInteraction = onDislikeClick,
+            //onClick = onDislikeClick
 
 
-           contentDescription = "dislike",
-           onIconClick =
-               onDislikeClick
-
-           ,
-         //  onUserInteraction = onDislikeClick,
-           //onClick = onDislikeClick
+            color = Color.Red,
+            isSelected = state.isDislikeClicked
 
 
-           color = Color.Red
-           ,
-           isSelected = state.isDislikeClicked
+        )
+
+        TransparentReportIconButton(
+            icon = painterResource(R.drawable.report),
+            modifier = modifier,
+            contentDescription = "dislike",
+            onIconClick = onReportClick,
+            color = Color.Red,
 
 
+            )
 
 
-
-
-       )
-
-
-
-
-
-
-
-
-   }
-
-
-
-
-
-
-
+    }
 
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 @Preview(showBackground = true)
@@ -2050,5 +2154,84 @@ fun show() {
 
 
     )
+
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ReportDialog(
+    onDismissRequest: () -> Unit,
+    onTextChanged: (String) -> Unit,
+    onSubmitted: () -> Unit,
+    text: String = "",
+
+
+    ) {
+    BasicAlertDialog(
+        onDismissRequest = onDismissRequest,
+        modifier = Modifier
+            .size(300.dp, 400.dp)
+            .background(MaterialTheme.colorScheme.ageSelectedButton)
+
+
+
+
+    )
+    {
+        Column(
+            modifier = Modifier.padding(16.dp)
+
+        ) {
+
+            Text("ثبت گزارش تخلف")
+            Text(
+                "پبام گزارش",
+                style = MaterialTheme.typography.nobinoVazir_14,
+
+
+                )
+            TextField(
+
+                value = text,
+                onValueChange = onTextChanged,
+                maxLines = 20,
+                modifier = Modifier
+                    .height(200.dp)
+                    .padding(16.dp),
+                textStyle = MaterialTheme.typography.nobinoVazir_14,
+
+
+
+
+            )
+            Row(modifier = Modifier.fillMaxWidth())
+            {
+                Button(
+
+
+                    onClick = onSubmitted,
+                    modifier = Modifier.weight(1f),
+                    shape = MaterialTheme.roundedShape.large,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.Red,
+                ))
+                    {
+
+
+                    Text("تایید")
+
+
+                }
+
+
+            }
+
+
+
+        }
+
+
+    }
+
 
 }

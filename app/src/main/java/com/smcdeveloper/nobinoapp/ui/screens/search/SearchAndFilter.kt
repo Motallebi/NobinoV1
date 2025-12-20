@@ -84,6 +84,7 @@ import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.navigation.Screen
 import com.smcdeveloper.nobinoapp.ui.component.FilterBottomSheet
 import com.smcdeveloper.nobinoapp.ui.component.MainFilterScreen
+import com.smcdeveloper.nobinoapp.ui.component.ShimmerProductGrid
 import com.smcdeveloper.nobinoapp.ui.screens.demo.FilterChip
 import com.smcdeveloper.nobinoapp.ui.screens.demo.FilterListItem
 import com.smcdeveloper.nobinoapp.ui.screens.demo.SelectionCheckboxItem
@@ -2233,7 +2234,11 @@ LaunchedEffect(Unit) {
          is LoadState.Loading -> {
              Log.d("loadingsate", "REFRESH")
              Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                 CircularProgressIndicator()
+                 //CircularProgressIndicator()
+                 ShimmerProductGrid()
+
+
+
              }
          }
 

@@ -4,8 +4,10 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import com.smcdeveloper.nobinoapp.data.model.avatar.Avatar
+import com.smcdeveloper.nobinoapp.data.model.payment.DiscountResult
 import com.smcdeveloper.nobinoapp.data.model.payment.PaymentHistory
 import com.smcdeveloper.nobinoapp.data.model.payment.PaymentRequest
+import com.smcdeveloper.nobinoapp.data.model.payment.PaymentRequestWithoutDiscount
 import com.smcdeveloper.nobinoapp.data.model.payment.PaymentResponse
 import com.smcdeveloper.nobinoapp.data.model.profile.ActiveUserProfile
 import com.smcdeveloper.nobinoapp.data.model.profile.LoginResponse
@@ -257,7 +259,25 @@ suspend fun getUserProfile(auth:String) :NetworkResult<UserInfo> {
 
         }
 
+    suspend fun sendUserPaymentWithoutDiscount(paymentRequest: PaymentRequestWithoutDiscount): NetworkResult<PaymentResponse> =
 
+        safeApiCall {
+
+            api.postUserPaymentWithoutDiscount(paymentRequest)
+
+
+        }
+
+
+
+    suspend fun getUserDiscount(discountCode: String): NetworkResult<DiscountResult> =
+
+        safeApiCall {
+
+            api.getDiscount(code = discountCode)
+
+
+        }
 
 
 

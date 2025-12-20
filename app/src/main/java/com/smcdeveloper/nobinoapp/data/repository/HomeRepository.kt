@@ -80,6 +80,35 @@ class HomeRepository @Inject constructor(private val api:HomeApiInterface):BaseA
 
         }
 
+
+    suspend fun getBigDelimiter(id:Int): NetworkResult<Delimiter> =
+
+        safeApiCall {
+
+            try {
+                Timber.d("Fetching delimiter from API...") // Log before calling API
+                val response = api.getBigDelimiter(id)
+                Timber.d("Delimiter fetched successfully: ${response.body()}") // Log success response
+                Timber.d("Delimiter fetched successfully: ${response.raw()}") // Log success response
+
+
+
+                response
+            } catch (e: Exception) {
+                Timber.e(e, "Error fetching delimiter: ${e.message}") // Log error
+                throw e // Ensure the error is still handled
+            }
+
+
+        }
+
+
+
+
+
+
+
+
     suspend fun getSpecialBannerData():NetworkResult<SpecialBanner> =
 
 
@@ -255,6 +284,8 @@ class HomeRepository @Inject constructor(private val api:HomeApiInterface):BaseA
 
                                         size = 10,
                                         category = "",
+                                        offset = 0,
+
 
                                         tags = firstTag.toString()
                                     )
@@ -332,7 +363,7 @@ class HomeRepository @Inject constructor(private val api:HomeApiInterface):BaseA
             when (categoryResult) {
                 is NetworkResult.Success -> {
                     val firstTag =
-                        categoryResult.data?.movieCatData?.tags?.filterNotNull()?.firstOrNull()
+                        categoryResult.data?.movieCatData?.tags?.filterNotNull()
 
                     Timber.d("tag is$firstTag")
 
@@ -340,18 +371,34 @@ class HomeRepository @Inject constructor(private val api:HomeApiInterface):BaseA
                     if (!firstTag.isNullOrEmpty()) {
                         // Second API Call: Fetch Movies By Tag
                         val movieResult = safeApiCall {
-                            api.getMoviesByQueryParams(
+                            /*api.getMoviesByQueryParams(
 
                                 size = size,
-                                category = "SERIES",
+                                category = "",
                                 tags = firstTag,
                                 offset = offset,
-                                token = "Bearer $USER_TOKEN",
-                                profileId = "10000840"
+                              ///  token = "Bearer $USER_TOKEN",
+                            //    profileId = "10000840"
 
 
 
-                            )
+                            )*/
+
+
+                                api.getMoviesForKids(
+                                    tags = firstTag
+
+                                )
+
+
+
+
+
+
+
+
+
+
                         }
                         when (movieResult) {
                             is NetworkResult.Success -> {
@@ -428,6 +475,7 @@ class HomeRepository @Inject constructor(private val api:HomeApiInterface):BaseA
                     size = 10,
                     category = "",
                     tags = tag,
+                    offset = 0
                    // token = "Bearer $USER_TOKEN",
                   //  profileId = "10000840"
 
@@ -490,8 +538,11 @@ class HomeRepository @Inject constructor(private val api:HomeApiInterface):BaseA
         val result = safeApiCall {
 
 
-            api.getMoviesWithPages(tags = tag,
-                category = categoty, size = size, offset = offset, countries = countries,
+            api.getMoviesForPaging(tags = tag,
+                category = categoty,
+                size = size,
+                offset = offset,
+                countries = countries,
                 name = name,
                 //token = "Bearer $USER_TOKEN",
                // profileId = "10000840"
@@ -519,6 +570,10 @@ class HomeRepository @Inject constructor(private val api:HomeApiInterface):BaseA
 
 
             api.getMoviesWithPages(tags = tagstring,
+                category = "",
+                size = 10,
+                offset = 10,
+
                    //token = "Bearer $USER_TOKEN",
                   //  profileId = "10000840"
 
@@ -750,6 +805,8 @@ data class MovieParams(
         val result: NetworkResult<MovieResult>
 
         result = safeApiCall { api.getMoviesWithPages(tags = tag,
+            offset = 0,
+            size = 10
               //  token = "Bearer $USER_TOKEN",
           //  profileId = "10000840"
 

@@ -2,7 +2,6 @@ package com.smcdeveloper.nobinoapp.navigation
 
 
 import OtpValidationRoute
-import OtpValidationScreen
 import RegisterScreen
 import SubscriptionSelectionPage
 import android.content.Context
@@ -12,9 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.hilt.navigation.compose.hiltViewModel
 
 import androidx.navigation.NavHostController
@@ -23,7 +19,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
-import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.ui.screens.Actors.ActorScreen
 import com.smcdeveloper.nobinoapp.ui.screens.bs.BoxScreen
 import com.smcdeveloper.nobinoapp.ui.screens.categories.Categories
@@ -34,6 +29,7 @@ import com.smcdeveloper.nobinoapp.ui.screens.home.HomeScreen
 import com.smcdeveloper.nobinoapp.ui.screens.home.KidsScreen
 import com.smcdeveloper.nobinoapp.ui.screens.login.LoginScreen
 import com.smcdeveloper.nobinoapp.ui.screens.movie.MovieScreen
+import com.smcdeveloper.nobinoapp.ui.screens.payment.PaymentResultProcess
 import com.smcdeveloper.nobinoapp.ui.screens.product.KidsAgeSection
 import com.smcdeveloper.nobinoapp.ui.screens.product.ProductDetailPage
 import com.smcdeveloper.nobinoapp.ui.screens.product.ProductScreen
@@ -42,7 +38,7 @@ import com.smcdeveloper.nobinoapp.ui.screens.profile.EditUserInfoPage
 import com.smcdeveloper.nobinoapp.ui.screens.profile.FaqScreen
 import com.smcdeveloper.nobinoapp.ui.screens.profile.NewMemberPage
 import com.smcdeveloper.nobinoapp.ui.screens.profile.PaymentHistoryPage
-import com.smcdeveloper.nobinoapp.ui.screens.profile.PaymentResultScreen
+import com.smcdeveloper.nobinoapp.ui.screens.payment.PaymentResultScreen
 import com.smcdeveloper.nobinoapp.ui.screens.profile.ProfilePictureSelectionPage
 import com.smcdeveloper.nobinoapp.ui.screens.profile.ProfileScreen
 import com.smcdeveloper.nobinoapp.ui.screens.profile.SubscriptionConfirmationPage
@@ -51,7 +47,6 @@ import com.smcdeveloper.nobinoapp.ui.screens.series.SeriesDetailPage
 import com.smcdeveloper.nobinoapp.ui.screens.series.SeriesScreen
 import com.smcdeveloper.nobinoapp.ui.screens.splash.SplashScreen
 import com.smcdeveloper.nobinoapp.ui.screens.training.TrainingScreen
-import com.smcdeveloper.nobinoapp.util.DigitHelper
 import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.LoginViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.ProfileAvatarViewModel
@@ -688,21 +683,37 @@ fun SetupNavGraph(
 
 
         composable(
-            route = Screen.PaymentResult.route + "/{planId}/{discountCode}/{id}",
+           // route = Screen.PaymentResult.route,
+            route = Screen.PaymentResult.route + "?id={id}&planId={planId}&discountCode={discountCode}",
+            //route = Screen.PaymentResult.route + "/{planId}/{discountCode}/{id}",
+
+
             deepLinks = listOf(
                 navDeepLink {
-                    uriPattern = "nobinoapp://payment_result_screen/{planId}/{discountCode}/{id}"
+                 //   uriPattern = "nobinoapp1://payment_result_screen/{planId}/{discountCode}/{id}"
+                   uriPattern = "nobinoapp://payment_result_screen/?id={id}&planId={planId}&discountCode={discountCode}"
                 }
             ),
             arguments = listOf(
                 navArgument("planId")
                 {
                     type = NavType.IntType
+                  //  nullable = true
+
+                    defaultValue = 31
+                },
+                navArgument("id") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
                 },
 
                 navArgument("discountCode")
                 {
                     type = NavType.StringType
+                    nullable=true
+                    defaultValue = ""
+
                 }
 
             )
@@ -714,16 +725,77 @@ fun SetupNavGraph(
         {
 
                 backStackEntry ->
-            val planId = backStackEntry.arguments?.getInt("planId") ?: 1
+            val planId = backStackEntry.arguments?.getInt("planId") ?:1
             val discountCode = backStackEntry.arguments?.getString("discountCode") ?: ""
             val id = backStackEntry.arguments?.getString("id") ?: ""
 
 
 
-            PaymentResultScreen(planId = planId, discountCode = discountCode, id = id)
+            PaymentResultScreen(planId = planId,
+                discountCode = discountCode, id = id,
+                navController = navController,
+
+            )
 
 
         }
+
+
+
+
+        composable(
+            route = Screen.PaymentResult.route + "?success={success}&paymentId={paymentId}",
+            arguments = listOf(
+                navArgument("success") {
+                    type = NavType.BoolType
+                    defaultValue = false // Default to failure if not provided
+                },
+                navArgument("paymentId") {
+                    type = NavType.StringType
+                    nullable = true // The paymentId might not always be present
+                    defaultValue = null
+                }
+            ),
+
+            // 3. Define the deep link URI structure. This must match your link exactly.
+            deepLinks = listOf(
+                navDeepLink {
+                    uriPattern = "nobinoapp://payment_result_screen?success={success}&paymentId={paymentId}"
+                }
+            )
+        )
+
+
+        {
+                backStackEntry ->
+            // 4. Extract the strongly-typed values from the arguments.
+            val isSuccess = backStackEntry.arguments?.getBoolean("success") ?: false
+            val paymentId = backStackEntry.arguments?.getString("paymentId")
+
+
+           PaymentResultProcess(
+               navController = navController,
+               isSuccess = isSuccess,
+               paymentId = paymentId
+
+           )
+
+
+
+
+        }
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1128,7 +1200,15 @@ fun SetupNavGraph(
 
 
 
-            SubscriptionConfirmationPage(navController = navController, planid = id.toString())
+            SubscriptionConfirmationPage(
+                navController = navController,
+                planid = id.toString(),
+             //   onDiscountCode = sharedProfileViewModel::getUserDiscount
+
+
+
+
+            )
 
 
         }

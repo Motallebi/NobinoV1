@@ -13,6 +13,7 @@ abstract class BaseApiResponse {
                 val response = apiCall()
                 if (response.isSuccessful) {
                     val body = response.body()
+
                     // Log.d(LOG_TAG,"SafeApiCall:"+body.toString())
 
                     body?.let {

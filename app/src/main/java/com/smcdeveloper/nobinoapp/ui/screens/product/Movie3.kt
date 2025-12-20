@@ -3,21 +3,16 @@ package com.smcdeveloper.nobinoapp.ui.screens.product
 
 
 import android.util.Log
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.magnifier
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -28,24 +23,21 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
+import coil3.compose.AsyncImage
 import com.smcdeveloper.nobinoapp.data.model.specialSerriesBanner
 import com.smcdeveloper.nobinoapp.data.model.specialSerriesProduct
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.navigation.Screen
 import com.smcdeveloper.nobinoapp.ui.component.NobinoSpecialRow
-import com.smcdeveloper.nobinoapp.ui.screens.home.CustomSlider
+import com.smcdeveloper.nobinoapp.ui.component.ShimmerMovieRowPlaceholder
 import com.smcdeveloper.nobinoapp.ui.screens.home.HomeBannerSlider
-import com.smcdeveloper.nobinoapp.ui.screens.home.NobinoSectionSlider3
 import com.smcdeveloper.nobinoapp.ui.screens.home.ShowError
 import com.smcdeveloper.nobinoapp.ui.screens.home.ShowLoading
 import com.smcdeveloper.nobinoapp.ui.screens.home.SliderByMoveTag
-import com.smcdeveloper.nobinoapp.ui.screens.home.SliderItemByTags
-import com.smcdeveloper.nobinoapp.ui.screens.home.SpecialSlider
+import com.smcdeveloper.nobinoapp.util.Constants.IMAGE_BASE_URL
 import com.smcdeveloper.nobinoapp.viewmodel.HomeViewModel
 import kotlinx.coroutines.launch
 
@@ -240,14 +232,14 @@ Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.pro
 
 
           LazyColumn(
-              modifier = Modifier.fillMaxSize()
-                  .padding(vertical = 20.dp)
-                  //.background(Color.DarkGray)
-              ,
-           //   verticalArrangement = Arrangement.Center,
-            //  horizontalAlignment = Alignment.CenterHorizontally,
+              modifier = Modifier
+                  .fillMaxSize()
+                  .padding(vertical = 20.dp),
+              //.background(Color.DarkGray)
+              //   verticalArrangement = Arrangement.Center,
+              //  horizontalAlignment = Alignment.CenterHorizontally,
 
-           //  padding(horizontal = 30.dp),
+              //  padding(horizontal = 30.dp),
               //  contentPadding = PaddingValues(10.dp)
 
           )
@@ -280,7 +272,7 @@ Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.pro
 
 
                       item {
-                          ShowLoading()
+                         // ShowLoading()
                       }
                   }
 
@@ -439,6 +431,26 @@ Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.pro
 
                       }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
                       // Show movies after the slider
                       movies.forEachIndexed { index, displayData ->
                           val data = displayData.movieItems
@@ -450,8 +462,9 @@ Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.pro
 
 
                               Row(
-                                  modifier = Modifier.fillMaxWidth()
-                                   //   .background(Color.Red)
+                                  modifier = Modifier
+                                      .fillMaxWidth()
+                                      //   .background(Color.Red)
                                      .padding(start = 5.dp),
                                   verticalAlignment = Alignment.CenterVertically,
                                   //   horizontalArrangement = Arrangement.Center
@@ -508,12 +521,14 @@ Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.pro
                               val specialproducs = listOf(
                                   specialSerriesProduct(
                                       productImagesPath =imagePath1   ,
-                                      productId = product1?.id.toString()
+                                      productId = product1?.id.toString(),
+                                      productTitle = product1?.name.toString()
 
                                   ),
                                   specialSerriesProduct(
                                       productImagesPath =   imagePath2,
-                                      productId = product2?.id.toString()
+                                      productId = product2?.id.toString(),
+                                      productTitle = product2?.name.toString()
 
                                   )
                               )
@@ -567,7 +582,11 @@ Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.pro
 
 
                                   //SliderItemByTags(displayData.movieItems,navController)
-                                  SliderByMoveTag(items = data , navController = navController)
+                                 // SliderByMoveTag(items = data , navController = navController)
+
+                                  MovieSection(index+1, navController, viewModel)
+                                //  MovieSection(1, navController, viewModel)
+
 
 
 
@@ -610,6 +629,7 @@ Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.pro
                               val banner = specialSerriesBanner(
                                   products = specialproducs,
                                   mainBannerImagePath = specialBanner,
+
                                   numberOfImages = size)
 
 
@@ -653,12 +673,49 @@ Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.pro
 
                                       )*/
 
-                                  SliderByMoveTag(items = data , navController = navController)
+                                //  SliderByMoveTag(items = data , navController = navController)
+                                  MovieSection(index+1, navController, viewModel)
+
 
 
                               }
 
                           }
+
+                          if(index==4)
+                          {
+                              item{
+
+                                  BannerSection(1, navController, viewModel)
+
+                              }
+
+
+
+
+
+
+
+                          }
+
+
+                          if(index==6)
+                          {
+                              item{
+
+                                  BannerSection(2, navController, viewModel)
+
+                              }
+
+
+
+
+
+
+
+                          }
+
+
 
                           /*  item {
                             LazyRow(
@@ -729,6 +786,129 @@ fun SwipeRefreshSection(viewModel: HomeViewModel)
 
 
 }
+
+
+@Composable
+fun MovieSection(
+    tagId: Int, // It receives the ID it needs to fetch
+    navController: NavHostController,
+    viewModel: HomeViewModel // Receive the shared ViewModel
+) {
+    // This triggers the data fetch for THIS section when it first appears
+    LaunchedEffect(tagId) {
+        viewModel.fetchSectionMoviesByTagID(tagId)
+    }
+
+    // It collects the entire map from the ViewModel...
+    val moviesByTagState = viewModel.moviesByTagId.collectAsState()
+
+    // ...but it only cares about the state for its own tagId.
+    val movieState = moviesByTagState.value[tagId]
+
+    // It decides what to show based on its own state
+    when (movieState) {
+        is NetworkResult.Loading, null -> {
+            // While loading or before the first fetch, show the shimmer
+           ShimmerMovieRowPlaceholder() // Assuming you have this from previous answers
+        }
+        is NetworkResult.Error -> {
+            // On error, show an error message for just this row
+            // (You can create a UI for this)
+        }
+        is NetworkResult.Success -> {
+            // On success, show the actual movie slider
+            val movies = movieState.data ?: emptyList()
+            if (movies.isNotEmpty()) {
+                SliderByMoveTag( // Assuming you have this "dumb" composable
+                    items = movies,
+                    navController = navController,
+                   // onItemClick = { /* You would pass a click handler from the parent */ }
+                )
+            }
+        }
+    }
+}
+
+
+
+
+@Composable
+fun BannerSection(
+    delimiterId: Int, // It receives the ID it needs to fetch
+    navController: NavHostController,
+    viewModel: HomeViewModel // Receive the shared ViewModel
+) {
+    // This triggers the data fetch for THIS section when it first appears
+    LaunchedEffect(delimiterId) {
+        viewModel.getBigDelimiter(delimiterId)
+    }
+
+    // It collects the entire map from the ViewModel...
+    val delimiterState by viewModel.delimiter.collectAsState()
+
+    // ...but it only cares about the state for its own tagId.
+   // val movieState = delimiterState.value[]
+
+    // It decides what to show based on its own state
+
+
+
+
+
+
+    when ( delimiterState) {
+        is NetworkResult.Loading, null -> {
+            // While loading or before the first fetch, show the shimmer
+            //ShimmerMovieRowPlaceholder() // Assuming you have this from previous answers
+        }
+        is NetworkResult.Error -> {
+            // On error, show an error message for just this row
+            // (You can create a UI for this)
+        }
+        is NetworkResult.Success -> {
+            // On success, show the actual movie slider
+            val banner = delimiterState.data!!.imageData.rightImagePath
+
+
+            val imagePath =
+                IMAGE_BASE_URL + banner
+            AsyncImage(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)
+                    .clickable {
+
+
+                      //  onEpisodeClicked(kidsBanner.data?.get(0)?.data!!.buttonLink!!)
+
+
+                    }
+                // .padding(horizontal = 16.dp)
+                ,
+                model = imagePath,
+                contentDescription = null,
+                contentScale = ContentScale.FillWidth
+
+
+            )
+
+
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+        }
+    }
 
 
 

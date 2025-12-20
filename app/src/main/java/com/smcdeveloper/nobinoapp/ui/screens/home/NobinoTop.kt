@@ -230,13 +230,15 @@ fun NobinoTop1(
             IconButton(onClick = {
                 navController.navigate(Screen.Home.route)
             },
-                modifier = Modifier.width(50.dp)
+                modifier = Modifier.width(90.dp)
+                    .padding(start = 15.dp)
+
 
                 ) {
                 Image (
                     painterResource(R.drawable.topbar_logo), // Replace with your desired icon
                     contentDescription = "Menu",
-                    Modifier.size(200.dp)
+                    Modifier.size(300.dp)
                     //tint = Color.White
                 )
 
@@ -256,7 +258,8 @@ fun NobinoTop1(
 
 
             LazyRow (
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth()
+                    .padding(start = 40.dp),
                   //  .background(backgroundDark),
 
 

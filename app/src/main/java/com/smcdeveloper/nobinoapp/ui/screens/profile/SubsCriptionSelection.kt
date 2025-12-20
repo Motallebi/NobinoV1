@@ -209,11 +209,11 @@ fun ShowPlans(viewModel: SubsCriptionViewModel,
 
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color(0xFFF5F5F5))
-                    .padding(16.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                  //  .fillMaxSize()
+                 //   .background(color = MaterialTheme.colorScheme.onBackground)
+                  //  .padding(16.dp),
+                 //   .verticalScroll(rememberScrollState()),
+               // verticalArrangement = Arrangement.spacedBy(16.dp)
             )
 
 
@@ -225,70 +225,69 @@ fun ShowPlans(viewModel: SubsCriptionViewModel,
                         fontWeight = FontWeight.Bold,
                         color = Color.Black
                     ),
-                    modifier = Modifier.align(Alignment.CenterHorizontally))
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                )
 
-            }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            LazyColumn() {
-
-
-                items(plans.data!!.subData!!)
-                { plan->
-
-                    val discountAmount= (plan?.price?.discountAmount)?.times((0.1))?.toInt()
-
-
-
-
-                    SubscriptionCard3(
-
-                        title =plan?.name.toString(),
-                        duration =  plan?.description.toString(),
-                        originalPrice = if (discountAmount==0)  0 else  (plan?.price?.amount)?.times((0.1))?.toInt(), // Original price (optional)
-                        discountedPrice = if (discountAmount==0) (plan.price.amount)?.times((0.1))?.toInt() else  (plan?.price?.totalAmount)?.times((0.1))?.toInt(),  // Discounted price (mandatory)
-                        imagePath = IMAGE_BASE_URL+plan?.logo,
-                        discountPercentage = plan?.price?.discount?.value?.toInt(), // Show
-
-
+                LazyColumn(
+                    modifier = Modifier,
+                    //  .fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                  //  contentPadding = PaddingValues(16.dp),
 
 
 
 
                     )
-                    {
-                        navController.navigate(Screen.SubscriptionConfirmation.withArgs(plan?.id.toString()))
+                {
+
+
+                    items(plans.data!!.subData!!)
+                    { plan->
+
+                        val discountAmount= (plan?.price?.discountAmount)?.times((0.1))?.toInt()
+
+
+
+
+                        SubscriptionCard3(
+
+                            title =plan?.name.toString(),
+                            duration =  plan?.description.toString(),
+                            originalPrice = if (discountAmount==0)  0 else  (plan?.price?.amount)?.times((0.1))?.toInt(), // Original price (optional)
+                            discountedPrice = if (discountAmount==0) (plan.price.amount)?.times((0.1))?.toInt() else  (plan?.price?.totalAmount)?.times((0.1))?.toInt(),  // Discounted price (mandatory)
+                            imagePath = IMAGE_BASE_URL+plan?.logo,
+                            discountPercentage = plan?.price?.discount?.value?.toInt(), // Show
+
+
+
+
+
+
+                        )
+                        {
+                            navController.navigate(Screen.SubscriptionConfirmation.withArgs(plan?.id.toString()))
+
+
+                        }
+
+
+
+
+
+
+
+
+
 
 
                     }
+
+                    // item{ BronzeSubscriptionCard()}
+
+
+
+
+
 
 
 
@@ -302,24 +301,42 @@ fun ShowPlans(viewModel: SubsCriptionViewModel,
 
                 }
 
-               // item{ BronzeSubscriptionCard()}
-
-
-
-
-
-
-
-
-
-
-
 
 
 
 
 
             }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

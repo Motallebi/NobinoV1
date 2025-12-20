@@ -3,19 +3,26 @@ package com.smcdeveloper.nobinoapp.data.remote
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import retrofit2.Response
 
 abstract class BaseApiResponse2 {
 
-    suspend fun <T> safeApiCall(apiCall: suspend () -> Response<T>): NetworkResult<T> =
+    suspend fun <T> safeApiCall(
+        apiCall: suspend () -> Response<T>
+
+
+    ): NetworkResult<T> =
         withContext(Dispatchers.IO) {
             try {
                 val response = apiCall()
+
 
                 Log.d(
                     "SafeApiCall",
                     "Response Code: ${response.code()}, Message: ${response.message()}"
                 )
+
                 if (response.isSuccessful) {
                     Log.d("SAFE_API_CALL", "API call successful. Response: ${response.body()}")
                     val body = response.body()
@@ -34,7 +41,22 @@ abstract class BaseApiResponse2 {
                     }
                 }
                 else {
-                    Log.d("SAFE_API_CALL1", "API call Not Successful. Response: ${response.errorBody().toString()}")
+                    val errorJsonString = response.errorBody()?.string()
+                    Log.d("SAFE_API_CALL1", "API call Not Successful. Response: ${response.errorBody()?.string()}")
+                    Log.d("SAFE_API_CALL1", "API call Not Successful. Response: ${response.body()}")
+
+                    val userFriendlyMessage = try {
+                        val jsonObject = JSONObject(errorJsonString ?: "")
+                        // Extract the "userMessage" field from your JSON
+                        jsonObject.getString("userMessage")
+                    } catch (e: Exception) {
+                        // Fallback to the generic HTTP message if parsing fails
+                        response.message()
+                    }
+
+
+
+
 
 
 
@@ -51,8 +73,11 @@ abstract class BaseApiResponse2 {
 
                         else -> {
                             return@withContext NetworkResult.Error(
-                                message = "Code: ${response.code()}, Message: ${response.message()} ${response.errorBody()}",
-                                code = response.code()
+                                message = "$userFriendlyMessage" ,
+
+                                code = response.code(),
+
+
                             )
 
                         }
