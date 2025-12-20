@@ -14,6 +14,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
@@ -32,7 +35,13 @@ class SeriesViewModel @Inject constructor(
     // Holds the movies grouped by section tags
     private val _moviesByTags =
         MutableStateFlow<NetworkResult<Map<String, List<MovieResult.DataMovie.Item>>>>(NetworkResult.Loading())
-    val moviesByTags: StateFlow<NetworkResult<Map<String, List<MovieResult.DataMovie.Item>>>> = _moviesByTags
+    val moviesByTags: StateFlow<NetworkResult<Map<String,List<MovieResult.DataMovie.Item>>>> = _moviesByTags
+
+    private val _moviesBySectionName =
+        MutableStateFlow<Map<String, NetworkResult<List<MovieResult.DataMovie.Item>>>>(emptyMap())
+    val moviesBySectionName: StateFlow<Map<String, NetworkResult<List<MovieResult.DataMovie.Item>>>> = _moviesBySectionName.asStateFlow()
+
+
 
 
     private val _series = MutableStateFlow<NetworkResult<MovieResult>>(NetworkResult.Loading())
@@ -279,6 +288,67 @@ class SeriesViewModel @Inject constructor(
     }
 
 
+    fun fetchMoviesForSection(section:Section.Data) {
+        if (section.tags.isEmpty()) return
+
+        val sectionTitle = section.title  // Create a unique key for this set of tags
+
+        // If we are already loading or have successfully loaded data, don't fetch again.
+        val currentState = _moviesBySectionName.value[sectionTitle]
+        if (currentState is NetworkResult.Loading || currentState is NetworkResult.Success) {
+            Timber.d("Skipping fetch for tags: $sectionTitle, data already present or loading.")
+            return
+        }
+
+
+
+        // Set loading state for this specific tag group
+        _moviesBySectionName.update { currentMap ->
+            currentMap + (sectionTitle to NetworkResult.Loading())
+        }
+        Timber.d("🚀 Fetching movies for tags: $sectionTitle")
+
+        repository.fetchMoviesByTag(section.tags)
+            .onEach { result ->
+                // Update the map with the final result (Success or Error)
+                var items: List<MovieResult.DataMovie.Item> = emptyList()
+
+                repository.fetchMoviesByTag(tags = section.tags).collect { result ->
+                    when (result) {
+                        is NetworkResult.Loading -> {
+                            Timber.d("Loading movies for section: $sectionTitle...")
+                        }
+                        is NetworkResult.Success -> {
+                            items = result.data?.movieInfo?.items.orEmpty().filterNotNull()
+                            Timber.d(
+                                "Successfully fetched movies for section: $sectionTitle. Movies count: ${items.size}"
+
+                            )
+
+                            Timber.d(
+                                "Successfully fetched movies for section: $sectionTitle. Movies are: ${items.toString()}"
+
+                            )
+
+                            _moviesBySectionName.update { currentMap ->
+                                currentMap + (sectionTitle to NetworkResult.Success(items))
+                            }
+
+
+
+
+                        }
+                        is NetworkResult.Error -> {
+                            Timber.e(
+                                "Error fetching movies for section: $sectionTitle. Message: ${result.message}"
+                            )
+                        }
+                    }
+                }
+               // Timber.d("✅ Result for tags $tagsKey: ${result.javaClass.simpleName}")
+            }
+            .launchIn(viewModelScope)
+    }
 
 
 

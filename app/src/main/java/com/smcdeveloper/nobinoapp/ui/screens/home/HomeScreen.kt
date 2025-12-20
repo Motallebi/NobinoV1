@@ -2,7 +2,10 @@ package com.smcdeveloper.nobinoapp.ui.screens.home
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
@@ -27,6 +30,7 @@ import com.smcdeveloper.nobinoapp.util.Constants
 import com.smcdeveloper.nobinoapp.util.LocalelUtils
 import com.smcdeveloper.nobinoapp.util.NetworkConnectivityObserver
 import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
+import timber.log.Timber
 
 @Composable
 fun HomeScreen(
@@ -37,6 +41,7 @@ fun HomeScreen(
 
 
 {
+    val context = LocalContext.current
 
 
     Home(
@@ -44,7 +49,53 @@ fun HomeScreen(
         dataStoreViewModel = dataStoreViewModel,
         viewModel = homeViewModel,
 
-        onItemClick = homeViewModel::getProductCategoryById
+        onItemClick =
+
+
+                { url ->
+                   // homeViewModel::getProductCategoryById
+
+                    try {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                        context.startActivity(intent)
+                    } catch (e: Exception) {
+                        // Optional: Handle cases where the URL is invalid or no browser is available
+                        Timber.e(e, "Could not open browser for URL: $url")
+                        Toast.makeText(context, "Could not open link", Toast.LENGTH_SHORT).show()
+                    }
+                }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     )
 

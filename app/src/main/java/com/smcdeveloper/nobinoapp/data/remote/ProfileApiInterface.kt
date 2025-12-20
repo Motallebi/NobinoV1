@@ -4,8 +4,10 @@ import android.os.Build
 import com.smcdeveloper.nobinoapp.BuildConfig
 import com.smcdeveloper.nobinoapp.data.model.avatar.Avatar
 import com.smcdeveloper.nobinoapp.data.model.favorit.Favorite
+import com.smcdeveloper.nobinoapp.data.model.payment.DiscountResult
 import com.smcdeveloper.nobinoapp.data.model.payment.PaymentHistory
 import com.smcdeveloper.nobinoapp.data.model.payment.PaymentRequest
+import com.smcdeveloper.nobinoapp.data.model.payment.PaymentRequestWithoutDiscount
 import com.smcdeveloper.nobinoapp.data.model.payment.PaymentResponse
 import com.smcdeveloper.nobinoapp.data.model.prducts.ProductModel
 import com.smcdeveloper.nobinoapp.data.model.profile.ActiveUserProfile
@@ -93,6 +95,26 @@ interface ProfileApiInterface {
 
 
     ): Response<PaymentResponse>
+
+    @POST("api/subscriptions")
+    suspend fun postUserPaymentWithoutDiscount(
+        // @Header("Authorization") auth: String ="",
+        @Body paymentRequest: PaymentRequestWithoutDiscount
+
+
+
+
+
+
+    ): Response<PaymentResponse>
+
+    @GET("api/discounts/{code}?fetch=code")
+    suspend fun getDiscount(
+        @Path("code") code: String,
+      //  @Query("fetch") fetch: String = "code"
+    ): Response<DiscountResult>
+
+
 
 
 

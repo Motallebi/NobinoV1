@@ -57,6 +57,7 @@ import com.smcdeveloper.nobinoapp.ui.screens.home.CustomSlider
 import com.smcdeveloper.nobinoapp.ui.screens.home.NobinoSectionSlider3
 import com.smcdeveloper.nobinoapp.ui.screens.home.SliderByMoveTag
 import com.smcdeveloper.nobinoapp.ui.screens.home.SpecialPageSlider
+import com.smcdeveloper.nobinoapp.ui.screens.movie.MoviesBySection
 import com.smcdeveloper.nobinoapp.ui.screens.series.SliderItemByTags
 
 
@@ -237,7 +238,10 @@ fun SectionListScreen(
                     }
                     if(movies.size >3)
                     {
-                        SliderByMoveTag(items = movies, navController = navController)
+                       // SliderByMoveTag(items = movies, navController = navController)
+
+                        MoviesBySection(sectionsResult.data!![index], navController, viewModel)
+
                     }
 
 

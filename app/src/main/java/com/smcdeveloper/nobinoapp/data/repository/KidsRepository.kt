@@ -14,6 +14,8 @@ import com.smcdeveloper.nobinoapp.util.MovieDisplayData
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -181,6 +183,108 @@ class KidsRepository @Inject constructor(private val api:HomeApiInterface):BaseA
 
 
         }
+
+
+    fun fetchMoviesByCategory(
+        tagId: Int,
+        size: Int = 10,
+        offset: Int = 10
+    )
+            : Flow<NetworkResult<List<MovieResult.DataMovie.Item>>> =
+        flow {
+            emit(NetworkResult.Loading())
+
+            // First API Call: Fetch Category Tag
+            val categoryResult = safeApiCall { api.fetchMovieTags(tagId) }
+
+
+
+            when (categoryResult) {
+                is NetworkResult.Success -> {
+                    val firstTag =
+                        categoryResult.data?.movieCatData?.tags?.filterNotNull()
+
+                    Timber.d("tag is$firstTag")
+
+
+                    if (!firstTag.isNullOrEmpty()) {
+                        // Second API Call: Fetch Movies By Tag
+                        val movieResult = safeApiCall {
+                            /*api.getMoviesByQueryParams(
+
+                                size = size,
+                                category = "",
+                                tags = firstTag,
+                                offset = offset,
+                              ///  token = "Bearer $USER_TOKEN",
+                            //    profileId = "10000840"
+
+
+
+                            )*/
+
+
+                            api.getMoviesForKids(
+                                tags = firstTag
+
+                            )
+
+
+
+
+
+
+
+
+
+
+                        }
+                        when (movieResult) {
+                            is NetworkResult.Success -> {
+                                emit(
+                                    NetworkResult.Success(
+                                        movieResult.data?.movieInfo?.items?.filterNotNull()
+                                            ?: emptyList()
+                                    )
+                                )
+                            }
+
+                            is NetworkResult.Error -> emit(NetworkResult.Error(movieResult.message.toString()))
+                            is NetworkResult.Loading -> {}
+
+                        }
+                    } else {
+                        emit(NetworkResult.Error("No valid tags found in the category response"))
+                    }
+                }
+
+                is NetworkResult.Error -> emit(NetworkResult.Error(categoryResult.message.toString()))
+                is NetworkResult.Loading -> {
+
+                }
+
+
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

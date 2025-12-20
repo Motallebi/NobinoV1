@@ -1,5 +1,8 @@
 package com.smcdeveloper.nobinoapp.data.repository
 
+import com.smcdeveloper.nobinoapp.data.model.payment.DiscountResult
+import com.smcdeveloper.nobinoapp.data.model.payment.PaymentRequest
+import com.smcdeveloper.nobinoapp.data.model.payment.PaymentResponse
 import com.smcdeveloper.nobinoapp.data.model.plans.Plan
 import com.smcdeveloper.nobinoapp.data.model.plans.Plans
 import com.smcdeveloper.nobinoapp.data.remote.BaseApiResponse2
@@ -51,6 +54,27 @@ class SubsCriptioonRepository @Inject constructor(private val api:SubsCriptionIn
             }
         }
     }
+
+
+    suspend fun getUserDiscount(discountCode: String): NetworkResult<DiscountResult> =
+
+        safeApiCall {
+
+            api.getDiscount(code = discountCode)
+
+
+        }
+
+
+    suspend fun sendUserPayment(paymentRequest: PaymentRequest): NetworkResult<PaymentResponse> =
+
+        safeApiCall {
+
+            api.postUserPayment(paymentRequest)
+
+
+        }
+
 
 
 

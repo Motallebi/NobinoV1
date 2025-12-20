@@ -1,8 +1,10 @@
 package com.smcdeveloper.nobinoapp.ui.screens.profile
 
 import android.util.Log
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -10,6 +12,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -25,22 +28,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.res.painterResource
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import coil3.compose.AsyncImage
-import com.smcdeveloper.nobinoapp.data.model.payment.PaymentRequest
+import com.smcdeveloper.nobinoapp.data.model.profile.DiscountStatus
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.navigation.Screen
-import com.smcdeveloper.nobinoapp.util.Constants.IMAGE_BASE_URL
+import com.smcdeveloper.nobinoapp.ui.theme.nobinoVazir_14
+import com.smcdeveloper.nobinoapp.util.DigitHelper
 import com.smcdeveloper.nobinoapp.viewmodel.ProfileViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.SubsCriptionViewModel
 
@@ -50,7 +52,10 @@ fun SubscriptionConfirmationPage(
     navController: NavHostController,
     viewModel: SubsCriptionViewModel = hiltViewModel(),
     planid: String,
-    profileViewModel: ProfileViewModel= hiltViewModel()
+    profileViewModel: ProfileViewModel= hiltViewModel(),
+    //onDiscountCode: (String) -> Unit,
+
+
 
 
 )
@@ -59,6 +64,29 @@ fun SubscriptionConfirmationPage(
 
 
     val currentPlan by viewModel.currentPlan.collectAsState()
+    val planState by viewModel.paymentCardUiState.collectAsState()
+   // val disCountState by profileViewModel.discountUiState.collectAsState()
+    val context = LocalContext.current
+
+/*
+    if(planState.discountStatus.name=="INVALID")
+    {
+        Toast.makeText( context,
+              "Invalid Discount Code", Toast.LENGTH_SHORT).show()
+    }
+
+    else if(planState.discountStatus.name=="VALID"){
+
+        Toast.makeText( context,
+            "Valid Discount Code", Toast.LENGTH_SHORT).show()
+
+    }*/
+
+
+
+
+
+
 
     LaunchedEffect(Unit) {
 
@@ -69,6 +97,57 @@ fun SubscriptionConfirmationPage(
 
     }
 
+   /* if (planState.isLoading)
+    {
+        Log.d("plan","loading..")
+
+    }
+    else if (planState.error != null)
+    {
+        Log.d("plan","error..")
+
+    }*/
+   if (planState.isNetworkCallSuccessful)
+    {
+        Log.d("planstate","error..")
+
+        SubscriptionDetailsCard(
+            imagePath =  planState.imagePath,
+            subscriptionType = planState.subscriptionType,
+            actualPrice = planState.price,
+            totalPrice = planState.totalPrice,
+            vat =  planState.vat,
+            viewModel = viewModel,
+            navController=navController,
+            planId = planState.planId,
+           // onDiscountCodeChanged = viewModel::updateDiscountTextValue ,
+           // discountCode = planState.discountCode,
+          //  discountText = disCountState.discountText,
+
+
+
+            onApplyDiscount = viewModel::applyDiscount
+
+
+
+
+        )
+
+
+
+
+    }
+
+
+
+
+
+
+
+
+
+
+
 
     when (currentPlan) {
         is NetworkResult.Error -> {}
@@ -78,24 +157,26 @@ fun SubscriptionConfirmationPage(
 
             Log.d("plan", "current plan is..:" + currentPlan.data?.planData?.name.toString())
            // currentPlan.data.planData.name.toString()
-            Text("SUB>>>>>>")
 
-            SubscriptionDetailsCard(
+
+          /*  SubscriptionDetailsCard(
                 imagePath = IMAGE_BASE_URL + currentPlan.data?.planData?.logo.toString(),
                 subscriptionType = currentPlan.data?.planData?.name.toString(),
                 price = currentPlan.data?.planData?.price?.totalAmount.toString(),
                 vat =  currentPlan.data?.planData?.price?.vat.toString(),
                 viewModel = profileViewModel,
                 navController=navController,
-                planId = planid
+                planId = planid,
+                onDiscountCode = {},
+                onPurchase = {}
 
-            )
-            {
-                Log.d("discount",it)
+            )*/
 
 
 
-            }
+
+
+
 
 
          /*   SubscriptionDetailsCard(
@@ -271,20 +352,28 @@ fun SubscriptionConfirmationPage1(navController: NavHostController) {
 fun SubscriptionDetailsCard(
     imagePath: String,
     subscriptionType: String,
-    price: String,
+    actualPrice: String,
     vat: String,
-    viewModel: ProfileViewModel,
+    totalPrice: String,
+
+
+    viewModel: SubsCriptionViewModel,
     navController: NavHostController,
     planId:String,
-    //discountCode:String?=null,
+   // discountCode:String?=null,
+   // discountText:String?=null,
 
-    onDiscountCode:(String)->Unit
+  //  onDiscountCodeChanged:(String)->Unit,
+
+    onApplyDiscount: (String) -> Unit
 
 )
 
 {
-    var discountCode by remember { mutableStateOf(TextFieldValue("")) }
-    val paymentState by viewModel.paymentResponse.collectAsState()
+    var discountCode by remember { mutableStateOf("") }
+   // val paymentState by viewModel.paymentResponse.collectAsState(),
+    val discountUiState by viewModel.discountUiState.collectAsState()
+
 
     Card(
         shape = RoundedCornerShape(12.dp),
@@ -310,12 +399,57 @@ fun SubscriptionDetailsCard(
 
             // Subscription Details
             Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.End
+              //  modifier = Modifier.fillMaxWidth(),
+              //  horizontalAlignment = Alignment.End
             ) {
-                SubscriptionDetailItem(label = "نوع اشتراک:", value = subscriptionType)
-                SubscriptionDetailItem(label = "قیمت:", value = price)
-                SubscriptionDetailItem(label = "مالیات بر ارزش افزوده:", value = vat)
+
+                    SubscriptionDetailItem(
+                        label = "نوع اشتراک:", value = subscriptionType,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 10.dp)
+
+
+
+
+                    )
+
+
+
+                    SubscriptionDetailItem(label = "قیمت:",
+                        value = DigitHelper.formatWithCommas(actualPrice.toInt()),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 10.dp)
+
+
+
+                    )
+
+
+
+
+                   SubscriptionDetailItem(
+                       label = "مالیات بر ارزش افزوده:",
+                       DigitHelper.formatWithCommas(vat.toInt()),
+                               modifier = Modifier
+                                   .fillMaxWidth()
+                                   .padding(bottom = 10.dp)
+
+
+                   )
+                   SubscriptionDetailItem(label ="قیمت کل :" ,
+                       DigitHelper.formatWithCommas(totalPrice.toInt()),
+                       modifier = Modifier
+                           .fillMaxWidth()
+                           .padding(bottom = 10.dp)
+
+
+
+                   )
+
+
+
             }
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -326,12 +460,17 @@ fun SubscriptionDetailsCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color.DarkGray, shape = RoundedCornerShape(8.dp)),
+                    .background(Color.DarkGray, shape = RoundedCornerShape(8.dp))
+                    .padding(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 OutlinedTextField(
-                    value = discountCode,
-                    onValueChange = { discountCode = it },
+                    value = discountCode.toString(),
+                    onValueChange = {
+                        discountCode = it
+                        viewModel.updateDiscountTextValue(it)
+                                    //onDiscountCodeChanged(it)
+                    },
                     placeholder = {
                         Text(
                             text = "ثبت کد تخفیف:",
@@ -347,15 +486,30 @@ fun SubscriptionDetailsCard(
                 )
 
                 Button(
-                    onClick =
-                    { onDiscountCode(discountCode.text) }
+                    onClick ={
+                        viewModel.applyDiscount(discountCode.toString())
+
+                     //   onPurchase(discountCode.toString())
+                             Log.d("discountCode",discountCode.toString())
+
+
+
+                             }
+
+
+
+
+
+
+
+
 
 
 
 
                     ,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (discountCode.text.isNotEmpty()) Color.Green else Color.Gray
+                        containerColor = if (discountCode?.isNotEmpty()==true ) Color.Green else Color.Gray
                     ),
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier
@@ -372,27 +526,26 @@ fun SubscriptionDetailsCard(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                Button(
-                    onClick = { /* Cancel Action */ },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
-                    shape = RoundedCornerShape(8.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(text = "انصراف", color = Color.White, fontSize = 14.sp)
-                }
+            )
+            {
 
-                Spacer(modifier = Modifier.width(8.dp))
+
+
 
 
 
                 Button(
                     onClick = {
 
-                        navController.navigate(Screen.PaymentResult.withArgs(
+                        navController.navigate(
+                            Screen.PaymentResult.createRoute(
+                                id = "",
+                                planId = planId,
+                                discountCode = discountCode
 
 
-                           planId ,discountCode,""
+
+
 
 
 
@@ -407,23 +560,114 @@ fun SubscriptionDetailsCard(
 
 
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Green),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.Red),
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(text = "خرید اشتراک", color = Color.White, fontSize = 14.sp)
                 }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Button(
+                    onClick = {
+
+                        Log.d("discountCode",discountCode.toString())
+                        navController.popBackStack()
+
+
+
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.Transparent,
+
+
+
+                    ),
+                    shape = RoundedCornerShape(8.dp),
+                    border = BorderStroke(width = 1.dp,color = Color.Red),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(text = "انصراف", color = Color.White, fontSize = 14.sp)
+                }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             }
+
+            when (discountUiState.status) {
+                DiscountStatus.INVALID -> {
+                    Text(
+                        text = discountUiState.errorMessage ?: "کد نامعتبر",
+                        style = MaterialTheme.typography.nobinoVazir_14,
+                        // color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+                DiscountStatus.VALID -> {
+                    Text(
+                        text = "کد تخفیف اعمال شد!",
+                        style = MaterialTheme.typography.nobinoVazir_14,
+                        color = Color.Green,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+                else -> {
+
+
+
+                } // Do nothing for IDLE or VALIDATING
+            }
+
+
+
+
         }
     }
 }
 
 // Composable for Subscription Details
 @Composable
-fun SubscriptionDetailItem(label: String, value: String) {
+fun SubscriptionDetailItem(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier
+
+    ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.End
+        modifier = modifier
+            .fillMaxWidth()
+            //.background(Color.Gray)
+            .padding(bottom = 8.dp)
+            .padding(horizontal = 10.dp),
+
+       horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = label,
@@ -431,11 +675,13 @@ fun SubscriptionDetailItem(label: String, value: String) {
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold
         )
-        Spacer(modifier = Modifier.width(8.dp))
+      //  Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = value,
+            text =value  ,
             color = Color.White,
-            fontSize = 14.sp
+            fontSize = 14.sp,
+           // modifier= Modifier.weight(1f)
+
         )
     }
 }

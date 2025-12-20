@@ -124,6 +124,7 @@ object DigitHelper {
     }
 
     fun formatWithCommas(number: Int): String {
+
         val result = "%,d".format(number)
 
         return digitByLocate(result)

@@ -42,6 +42,7 @@ import com.smcdeveloper.nobinoapp.R
 import com.smcdeveloper.nobinoapp.data.model.search.PersonInfo
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.ui.component.HtmlText
+import com.smcdeveloper.nobinoapp.ui.theme.ageSelectedButton
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
 import com.smcdeveloper.nobinoapp.util.Constants.IMAGE_BASE_URL
@@ -259,8 +260,9 @@ fun ActorProfileCard(actor: PersonInfo) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp)
-            .background(Color.DarkGray, RoundedCornerShape(16.dp))
+            .height(500.dp)
+            .padding(start = 10.dp,top = 16.dp)
+            .background(MaterialTheme.colorScheme.ageSelectedButton, RoundedCornerShape(16.dp))
 
             .padding(
                 start = 16.dp,
@@ -356,12 +358,13 @@ fun ActorProfileCard(actor: PersonInfo) {
 
 
 
-                Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
                 // ✅ Biography Text
             HtmlText(
                 html = actor.description,
                 textColor = Color.White,
+                maxLine = 20
 
 
 
@@ -450,8 +453,11 @@ fun ActorProfileCard(actor: PersonInfo) {
 
 
             Icon(
-                painterResource(R.drawable.arrow_left), "",
-                tint = Color.White
+                painterResource(R.drawable.left), "",
+                tint = Color.White,
+                modifier = Modifier.size(32.dp)
+
+
 
 
             )

@@ -1,5 +1,6 @@
 package com.smcdeveloper.nobinoapp.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
@@ -200,9 +201,25 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
     val homeScreenState: StateFlow<HomeScreenState> get() = _homeScreenState.asStateFlow()
 
 
+////////
+
+    private val _moviesByTagId =
+        MutableStateFlow<Map<Int, NetworkResult<List<MovieResult.DataMovie.Item>>>>(emptyMap())
+    val moviesByTagId: StateFlow<Map<Int, NetworkResult<List<MovieResult.DataMovie.Item>>>> =
+        _moviesByTagId
 
 
 
+    // --- State for Paged Movie Data ---
+
+    // 1. A private StateFlow to hold the current category ID. This acts as the trigger.
+    private val _categoryIdFlow = MutableStateFlow<String?>(null)
+
+    /**
+     * 2. The single, stable Flow of paged data that the UI will collect.
+     * It uses `flatMapLatest` to automatically switch to a new Pager
+     * whenever the categoryId changes.
+     */
 
 
 
@@ -259,6 +276,10 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
     // Function to update the categoryId
     fun setCategoryId(categoryId: String) {
         currentCategoryId.value = categoryId
+        if (_categoryIdFlow.value != categoryId) {
+            _categoryIdFlow.value = categoryId
+        }
+
     }
 
 
@@ -481,7 +502,19 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
     }
 
 
-    fun getDelimiter() {
+    fun getBigDelimiter(id: Int) {
+
+        viewModelScope.launch {
+            _delimiter.value = NetworkResult.Loading()
+
+            val result = repository.getBigDelimiter(id)
+            _delimiter.value = result
+            _isLoading.value = false
+
+
+        }
+
+
 
 
     }
@@ -894,6 +927,51 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
             .launchIn(viewModelScope)
     }
 
+     fun fetchSectionMoviesByTagID(tagId: Int) {
+         // Indicate loading for the current tag
+
+         val currentState = _moviesByTagId.value[tagId]
+         if (currentState is NetworkResult.Loading || currentState is NetworkResult.Success) {
+             Timber.d("Skipping fetch for tagId $tagId, data already present or loading.")
+             Log.d("sectionmovie", "Result for tagId $tagId")
+
+
+             return
+         }
+
+
+
+
+
+
+
+         _moviesByTagId.update { currentMap ->
+             currentMap + (tagId to NetworkResult.Loading())
+         }
+
+        repository.fetchMoviesByCategory(tagId)
+            .onEach {
+                result ->
+                Log.d("sectionmovie", "Result for tagId ${result.data.toString()}")
+                _moviesByTagId.update { currentMap ->
+
+                    currentMap + (tagId to result)
+                }
+
+         // Update the map with the result for the tag
+
+
+                 // Timber.d("Result for tagId $tagId: ${data.javaClass.simpleName}")
+                 // Log.d("sectionmovie", "Result for tagId $tagId: ${data.}")
+
+
+
+         }.launchIn(viewModelScope)
+     }
+
+
+
+
 
     /*  fun fetchTags() {
         repository.fetchTags()
@@ -986,7 +1064,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                 ),
                 pagingSourceFactory = {
                     Timber.d("Creating new MoviePagingSource with tag: $tag")
-                    ProductBySpecialCategoryDataSource(repository, tag, categoryName, countries, name, size)
+                    ProductBySpecialCategoryDataSource(repository, tag, categoryName, countries, name)
                 }
             ).flow
                 .cachedIn(viewModelScope)
@@ -1039,8 +1117,8 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
         return Pager(
             config = PagingConfig(
-                pageSize =20, // Page size
-                initialLoadSize = 20,
+                pageSize =28, // Page size
+                initialLoadSize = 28,
                 enablePlaceholders = false
             ),
 
@@ -1049,12 +1127,51 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
                 Timber.d("Creating new MoviePagingSource with categoryId: ${tag.toString()}")
 
-                ProductBySpecialCategoryDataSource(repository, tagName =tag,categoryName= categoryName, countries =countries, name = name, size = size )
+                ProductBySpecialCategoryDataSource(
+                    repository,
+                    tagName =tag,
+                    categoryName= categoryName,
+                    countries =countries, name = name,
+                    )
 
 
             }
         ).flow.cachedIn(viewModelScope)
     }
+
+
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val moviesPageFlow: Flow<PagingData<MovieResult.DataMovie.Item>> = _categoryIdFlow
+        .flatMapLatest { categoryId ->
+            if (categoryId.isNullOrBlank()) {
+                // If there's no category, return an empty flow to show nothing.
+                flowOf(PagingData.empty())
+            } else {
+                // Otherwise, create and return the Pager's flow for the new category.
+                Pager(
+                    config = PagingConfig(
+                        pageSize = 28,
+                        initialLoadSize = 28,
+                        enablePlaceholders = false
+                    ),
+                    pagingSourceFactory = {
+                        Timber.d("Creating new PagingSource for categoryId: $categoryId")
+                        ProductBySpecialCategoryDataSource(
+                            repository,
+                            tagName = categoryId,
+                            categoryName = "",
+                            countries = "",
+                            name = "",
+                          //  size = 20
+                        )
+                    }
+                ).flow
+            }
+        }
+        .cachedIn(viewModelScope) // Cache the results within the ViewModel's lifecycle.
+
+
 
 
 
@@ -1111,7 +1228,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
             ),
             pagingSourceFactory = {
                 Timber.d("📡 Creating new PagingSource for tag=$tag")
-                ProductBySpecialCategoryDataSource(repository, tag, categoryName, countries, name, size)
+                ProductBySpecialCategoryDataSource(repository, tag, categoryName, countries, name,)
             }
         ).flow
             .cachedIn(viewModelScope)
@@ -1422,7 +1539,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
             ),
             pagingSourceFactory = {
                 Timber.d("Creating new MoviePagingSource with tag: $tag")
-                ProductBySpecialCategoryDataSource(repository, tag, categoryName, countries, name, size)
+                ProductBySpecialCategoryDataSource(repository, tag, categoryName, countries, name)
             }
         ).flow
             .onStart {

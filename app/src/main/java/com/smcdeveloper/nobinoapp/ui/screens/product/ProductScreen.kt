@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,6 +36,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
@@ -45,11 +47,13 @@ import com.smcdeveloper.nobinoapp.navigation.BottomNavigationBar
 import com.smcdeveloper.nobinoapp.navigation.Screen
 import com.smcdeveloper.nobinoapp.ui.component.LayeredImageBackgroundCard
 import com.smcdeveloper.nobinoapp.ui.component.SeriesCardWithAnimation
+import com.smcdeveloper.nobinoapp.ui.component.ShimmerProductGrid
 import com.smcdeveloper.nobinoapp.ui.screens.home.NobinoTop
 import com.smcdeveloper.nobinoapp.ui.theme.backgroundDark
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoLarge
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoSmall
 import com.smcdeveloper.nobinoapp.viewmodel.HomeViewModel
+import timber.log.Timber
 
 @Composable
 fun ProductScreen(
@@ -122,112 +126,92 @@ fun Product(navController: NavHostController,
 
 
 
-)
-
-{
+) {
 
     // Log.d(LOG_TAG,"the tag is ${tag}" )
-    LaunchedEffect(true) {
+    LaunchedEffect(tag) {
 
 
         //  viewModel.getProductsBySpecialTag(tag)
         viewModel.setCategoryId(tag)
 
 
-
-
-
-
-
-
     }
 
-    val products = viewModel.getMoviesByCategory(tag=tag,categoryName=categoryName, countries = "", name = "", size = 20).collectAsLazyPagingItems()
+   /* val products1 = viewModel.getMoviesByCategory(
+        tag = tag,
+        categoryName = categoryName,
+        countries = "",
+        name = "",
+        size = 28
+    ).collectAsLazyPagingItems()*/
 
 
+    val products =viewModel.moviesPageFlow.collectAsLazyPagingItems()
 
 
+    //  Text(categoryName)
 
 
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            // .wrapContentSize(unbounded = true)
+            //   .background(Color.Yellow)
+            .padding(top = 10.dp)
+            .height(700.dp)
+            .background(MaterialTheme.colorScheme.primary),
 
-
-
-
-
-  //  Text(categoryName)
-
-
-    Box(modifier = Modifier.fillMaxSize()
-       // .wrapContentSize(unbounded = true)
-     //   .background(Color.Yellow)
-        .padding(top = 10.dp)
-        .height(700.dp)
-        .background(MaterialTheme.colorScheme.primary)
-        ,
-
-      //  contentAlignment = Alignment.TopStart
+        //  contentAlignment = Alignment.TopStart
 
 
     )
     {
 
 
-        Row( modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 30.dp)
-           // .background(Color.Red)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 30.dp)
+            // .background(Color.Red)
             ,
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
 
 
-
         )
 
         {
-            Text(categoryTitle,
+            Text(
+                categoryTitle,
                 style = MaterialTheme.typography.nobinoLarge,
                 modifier = Modifier.padding(top = 5.dp)
                 // .background(Color.Red)
 
 
-
             )
 
-            Icon(painterResource(R.drawable.left),"",
+            Icon(
+                painterResource(R.drawable.left), "",
                 tint = Color.White,
 
-                modifier = Modifier.clickable {
+                modifier = Modifier
+                    .clickable {
 
-                    navController.navigateUp()
-
-
-
+                        navController.navigateUp()
 
 
-                }
+                    }
                     .size(32.dp)
 
 
-
-
-
             )
-
-
-
-
-
-
 
 
         }
 
 
-
-
-      //  Text("Product Screen..........")
-
+        //  Text("Product Screen..........")
 
 
         /*Column {
@@ -242,56 +226,66 @@ fun Product(navController: NavHostController,
 
 
 
-        DynamicMoviesGrid(
-            products = products,
-            modifier = Modifier.padding(top = 20.dp),
-
-            onMovieClick = { movie->
-                Log.d("category", "Clicked movie: ${movie.name}")
-
-                val movieId= movie.id
-                Log.d("category", "Clicked movie: $movieId")
-
-                     if(movie.category.toString() == "SERIES" )
-                     {
-                         Log.d("Catis","cat is .... ${movie.category.toString()}")
-
-
-
-
-                         navController.navigate(Screen.SeriesDetailScreen.withArgs("$movieId"))
-                     }
-                     else if(movie.category.toString() == "MOVIE")
-                     {
-                         Log.d("Catis","cat is .... MOVIE Or Other")
-                         Log.d("Catis","cat is .... ${movie.category.toString()}")
-                         Log.d("Catis","cat is .... MovieId$movieId")
-                         navController.navigate(Screen.ProductDetails.withArgs("$movieId"))
-
-
-                     }
 
 
 
 
 
-
-
+        when(products.loadState.refresh) {
+            is LoadState.Error -> {}
+            LoadState.Loading -> {
+                Timber.d("Loding page data ......TTT")
+                ShimmerProductGrid()
 
 
 
             }
+            is LoadState.NotLoading -> {
+                DynamicMoviesGrid(
+                    products = products,
+                    modifier = Modifier.padding(top = 20.dp),
+
+                    onMovieClick = { movie ->
+                        Log.d("category", "Clicked movie: ${movie.name}")
+
+                        val movieId = movie.id
+                        Log.d("category", "Clicked movie: $movieId")
+
+                        if (movie.category.toString() == "SERIES") {
+                            Log.d("Catis", "cat is .... ${movie.category.toString()}")
 
 
 
 
-        )
+                            navController.navigate(Screen.SeriesDetailScreen.withArgs("$movieId"))
+                        } else if (movie.category.toString() == "MOVIE") {
+                            Log.d("Catis", "cat is .... MOVIE Or Other")
+                            Log.d("Catis", "cat is .... ${movie.category.toString()}")
+                            Log.d("Catis", "cat is .... MovieId$movieId")
+                            navController.navigate(Screen.ProductDetails.withArgs("$movieId"))
+
+
+                        }
+
+
+                    }
+
+
+                )
+
+            }
+
+        }
+
+
+////
 
 
 
 
 
-     /*   LazyColumn {
+
+        /*   LazyColumn {
             items(
                 count = movies.itemCount,
                 key = movies.itemKey{movie-> movie.id.toString() },
@@ -316,13 +310,13 @@ fun Product(navController: NavHostController,
             }*/
 
 
-        }
-
-
-
-
-
     }
+
+
+
+
+}
+
 
 
 
@@ -341,7 +335,8 @@ fun ShowContent1()
 
 
 
-    Box(modifier = Modifier.fillMaxSize(0.5f)
+    Box(modifier = Modifier
+        .fillMaxSize(0.5f)
         // .wrapContentSize(unbounded = true)
         // .background(Color.Red)
         .padding(top = 60.dp)
@@ -396,7 +391,8 @@ fun ShowContent(navController: NavHostController) {
             paddingValues ->
 
         Box(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .fillMaxSize()
                 .padding(paddingValues)
                 // .wrapContentSize(unbounded = true)
                 // .background(Color.Red)
@@ -498,7 +494,8 @@ fun DynamicMoviesGrid(
 {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2), // Adjust to your desired grid layout
-        modifier = modifier.fillMaxSize()
+        modifier = modifier
+            .fillMaxSize()
             .padding(16.dp)
         ,
         contentPadding = PaddingValues(16.dp),
@@ -586,9 +583,9 @@ fun MovieCard(movie: MovieResult.DataMovie.Item, onClick: () -> Unit) {
         modifier = Modifier
             .width(100.dp)
             .height(200.dp)
-           // .padding(8.dp)
+            // .padding(8.dp)
            .clip(RoundedCornerShape(15.dp))
-           // .background(Color.Red, shape = MaterialTheme.shapes.medium)
+            // .background(Color.Red, shape = MaterialTheme.shapes.medium)
             .clickable { onClick() }
 
             //.fillMaxWidth()
@@ -615,14 +612,15 @@ fun MovieCard(movie: MovieResult.DataMovie.Item, onClick: () -> Unit) {
             contentDescription = movie.shortDescription,
             modifier = Modifier
                 .fillMaxSize()
-               // .aspectRatio(1f) // Ensures square aspect ratio for images
+                // .aspectRatio(1f) // Ensures square aspect ratio for images
                 .clip(RoundedCornerShape(15.dp)),
             contentScale = ContentScale.FillBounds
         )
     //    Spacer(modifier = Modifier.height(8.dp))
 
         Box(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(Color.Transparent, Color.Black.copy(0.7f)),
@@ -645,16 +643,14 @@ fun MovieCard(movie: MovieResult.DataMovie.Item, onClick: () -> Unit) {
 
 
         Box(
-            modifier = Modifier.fillMaxSize()
-                .padding(bottom = 5.dp)
-                //.background(Color.Red)
-            ,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = 5.dp),
+            //.background(Color.Red)
             contentAlignment = Alignment.BottomStart,
 
 
-
-
-        )
+            )
 
 
 

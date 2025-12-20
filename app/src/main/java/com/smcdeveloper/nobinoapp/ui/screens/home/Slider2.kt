@@ -702,8 +702,10 @@ fun SpecialPageSlider(
                     .alpha(
                         scaleFactor.coerceIn(0f, 1f)
                     )
+                    .aspectRatio(5.0f/6.0f)
                     .width(202.dp)
                     .height(300.dp)
+
                     .padding(5.dp)
                     .clip(RoundedCornerShape(imageCornerRadius))) {
                     val data = sliderList?.get(page)?.imagePath.toString()
@@ -1070,6 +1072,7 @@ fun HomeBannerSlider(
                     .alpha(
                         scaleFactor.coerceIn(0f, 1f)
                     )
+                    .aspectRatio(5.0f/6.0f)
                     .width(202.dp)
                     .height(300.dp)
                     .padding(5.dp)
@@ -1095,11 +1098,15 @@ fun HomeBannerSlider(
 
                     Box(Modifier.fillMaxSize()
                         .clickable {
+                            onItemClick(sliderList?.get(page)?.link.toString())
+
+                         /**
+                          *  it should open a web page
                             if(sliderList?.get(page)?.product!=null)
                             onItemClick(sliderList.get(page)?.product?.id.toString())
                             else
                             onItemClick(sliderList?.get(page)?.link.toString())
-
+                    */
 
 
 

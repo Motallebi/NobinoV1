@@ -14,6 +14,8 @@ data class specialSerriesBanner(
 data class specialSerriesProduct(
     val productImagesPath: String,
     val productId:String,
+    val productTitle: String = "",
+
 
 
 
