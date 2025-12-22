@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -446,7 +447,7 @@ fun VideoPlayerScreen(productId: String) {
             Surface() {
                 Box(
                     modifier = Modifier.fillMaxSize()
-                        .background(Color.LightGray),
+                        .background(Color.Black),
 
                   //  modifier = Modifier.aspectRatio(playerUiModel.videoAspectRatio),
                    contentAlignment = Alignment.Center
@@ -457,8 +458,8 @@ fun VideoPlayerScreen(productId: String) {
                     VideoPlayer1(
                         modifier =
 
-                            Modifier.fillMaxSize()
-                                .aspectRatio(playerUiModel.videoAspectRatio),
+                            Modifier.wrapContentSize(),
+                             //   .aspectRatio(playerUiModel.videoAspectRatio),
                         playerViewModel = viewModel,
 
 
