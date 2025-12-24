@@ -19,6 +19,7 @@ import com.smcdeveloper.nobinoapp.data.repository.HomeRepository
 import com.smcdeveloper.nobinoapp.data.source.ProductBySpecialCategoryDataSource
 import com.smcdeveloper.nobinoapp.ui.screens.home.HomeScreenState
 import com.smcdeveloper.nobinoapp.util.MovieDisplayData
+import com.smcdeveloper.nobinoapp.util.MovieSectionByTitle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -77,9 +78,20 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
     val delimiter: StateFlow<NetworkResult<Delimiter>> get() = _delimiter.asStateFlow()
 
 
-    private val _movieDisplayData2 =
+    private val _movieDisplayData3 =
         MutableStateFlow<NetworkResult<List<MovieDisplayData>?>>(NetworkResult.Loading())
-    val movieDisplayData2: StateFlow<NetworkResult<List<MovieDisplayData>?>> get() = _movieDisplayData2.asStateFlow()
+    val movieDisplayData3: StateFlow<NetworkResult<List<MovieDisplayData>?>> get() = _movieDisplayData3.asStateFlow()
+
+
+
+    private val _movieDisplayData2 =
+        MutableStateFlow<NetworkResult<List<MovieSectionByTitle>?>>(NetworkResult.Loading())
+    val movieDisplayData2: StateFlow<NetworkResult<List<MovieSectionByTitle>?>> get() = _movieDisplayData2.asStateFlow()
+
+
+
+
+
 
 
     private val _product = MutableStateFlow<NetworkResult<SpecialBanner>>(NetworkResult.Loading())
@@ -594,7 +606,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                 val productResponse = productFlow.await()
 
                 _slider2.emit(sliderResponse)
-                _movieDisplayData2.emit(moviesResponse)
+               // _movieDisplayData2.emit(moviesResponse)
 
 
                 // If product is fetched successfully, fetch related products using productId
@@ -733,6 +745,99 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                         repository.fetchMovieDisplayDataForKids(
                             tagIds) // Returns List<MovieDisplayData>
                     NetworkResult.Success(data) as NetworkResult<List<MovieDisplayData>?> // Explicitly match required type
+
+
+                }
+
+                // Wait for both responses
+                val sliderResponse = sliderFlow.await()
+                val moviesResponse = moviesFlow.await()
+                // val delimiterResponse = delimiterFlow.await()
+                val productResponse = productFlow.await()
+
+                Timber.d("response "+productResponse.toString())
+                Timber.d("response "+productResponse.data?.bannerData)
+
+
+                _slider2.emit(sliderResponse)
+
+                _movieDisplayData3.emit(moviesResponse)
+
+
+                // If product is fetched successfully, fetch related products using productId
+                if (productResponse is NetworkResult.Success && productResponse.data?.bannerData?.size!=0 ) {
+                    Timber.d("response banner "+productResponse.data?.bannerData.toString())
+
+
+                    _product.emit(productResponse)
+
+                    val id = productResponse.data?.bannerData?.get(0)?.product?.id
+
+
+                    val relatedProductsResponse = id?.let { repository.getRelatedEpisode(it) }
+
+                    if (relatedProductsResponse != null) {
+                        _relatedProducts.emit(relatedProductsResponse)
+                    }
+                }
+                else if(productResponse.data?.bannerData?.size==0 )
+                {
+                    _product.emit(NetworkResult.Success(data = null,message = "AGE"))// Pass error state
+                    _relatedProducts.emit(NetworkResult.Success(data = null,message = "AGE"))
+
+
+                }
+
+
+                else {
+                    _product.emit(NetworkResult.Error("API_ERROR")) // Pass error state
+                    _relatedProducts.value=NetworkResult.Error("API_ERROR")
+
+                }
+            }
+
+            catch (e: Exception) {
+                Timber.e("Error fetching data: ${e.message}")
+
+                _product.value= NetworkResult.Error("API_ERROR")
+
+
+
+            }
+
+
+            // Emit values after both responses are received
+
+            //  _delimiter.emit(delimiterResponse)
+        }
+
+
+    }
+
+
+
+
+    fun fetchAllMovieSection(tagIds: List<Int>) {
+
+
+        viewModelScope.launch {
+
+
+            try {
+
+                // Run both API calls in parallel
+                val sliderFlow = async { repository.getSlider() } // Returns NetworkResult<Slider>
+                //   val delimiterFlow = async { repository.getDelimiter() }
+                val productFlow = async { repository.getSpecialBannerData() }
+
+
+                val moviesFlow = async {
+
+
+                    val data =
+                        repository.fetchMovieTitleSection(
+                            tagIds) // Returns List<MovieDisplayData>
+                    NetworkResult.Success(data) as NetworkResult<List<MovieSectionByTitle>?> // Explicitly match required type
 
 
                 }

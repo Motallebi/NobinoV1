@@ -55,7 +55,7 @@ fun MovieScreenHome(
 )
 {
     val sliderState by viewModel.slider2.collectAsState()
-    val movieDataState by viewModel.movieDisplayData2.collectAsState()
+   val movieDataState by viewModel.movieDisplayData2.collectAsState()
     val homeScreenState by viewModel.homeScreenState.collectAsState()
 
     val productState by viewModel.product.collectAsState()
@@ -102,7 +102,7 @@ Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.pro
 
     LaunchedEffect(Unit) {
         //viewModel.fetchAllDataforKids(tags)
-        viewModel.fetchAllMovieData(tags)
+        viewModel.fetchAllMovieSection(tags)
         viewModel.fetchSpecialBannerData()
 
 
@@ -262,11 +262,14 @@ Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.pro
 
               when {
                   // Show loading state if either slider or movies are still loading
-                  sliderState is NetworkResult.Loading ||
-                          movieDataState is NetworkResult.Loading ||
-                          productState is NetworkResult.Loading ||
-                          bannerData is NetworkResult.Loading ||
-                          relatedProductsState is NetworkResult.Loading -> {
+                          sliderState is NetworkResult.Loading ||
+                        //  movieDataState is NetworkResult.Loading ||
+                        //  productState is NetworkResult.Loading ||
+                               //   relatedProductsState is NetworkResult.Loading
+                          bannerData is NetworkResult.Loading
+                          ->
+
+                              {
 
 
 
@@ -453,7 +456,7 @@ Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.pro
 
                       // Show movies after the slider
                       movies.forEachIndexed { index, displayData ->
-                          val data = displayData.movieItems
+                          val data = displayData.movieCat
 
                           item {
 
@@ -474,7 +477,7 @@ Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.pro
 
                               {
                                   // Text("test")
-                                  NobinoSpecialRow(
+                               /*   NobinoSpecialRow(
                                       displayData.movieCat.title.toString(),
                                       navController = navController,
                                       displayData.movieCat,
@@ -484,7 +487,7 @@ Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.pro
                                       // modifier = Modifier
                                       //modifier = Modifier.padding(horizontal = 10.dp)
                                       // .fillMaxWidth()
-                                  )
+                                  )*/
 
 
                               }

@@ -12,3 +12,12 @@ data class MovieDisplayData(
 
 
 )
+
+
+data class MovieSectionByTitle(
+    val movieCat: MovieCat.MovieCatData,
+
+
+
+
+)

@@ -5,6 +5,8 @@ import com.smcdeveloper.nobinoapp.data.model.prducts.UserInteractionRequest
 import com.smcdeveloper.nobinoapp.data.model.prducts.UserInteractionResponse
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
 import com.smcdeveloper.nobinoapp.data.model.prducts.ProductModel
+import com.smcdeveloper.nobinoapp.data.model.prducts.UserViokationResponse
+import com.smcdeveloper.nobinoapp.data.model.prducts.UserViolation
 import com.smcdeveloper.nobinoapp.data.model.search.Actor
 import com.smcdeveloper.nobinoapp.data.remote.BaseApiResponse2
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
@@ -273,6 +275,17 @@ class ProductDetailsRepository @Inject constructor(
 
         }
 
+
+
+    suspend fun sendReport(report: UserViolation):NetworkResult<UserViokationResponse> =
+
+          safeApiCall {
+
+              api.saveUserReport(report)
+
+
+
+          }
 
 
 

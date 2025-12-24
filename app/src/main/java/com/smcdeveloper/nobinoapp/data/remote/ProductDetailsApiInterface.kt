@@ -6,6 +6,8 @@ import com.smcdeveloper.nobinoapp.data.model.prducts.UserInteractionResponse
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieCat
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
 import com.smcdeveloper.nobinoapp.data.model.prducts.ProductModel
+import com.smcdeveloper.nobinoapp.data.model.prducts.UserViokationResponse
+import com.smcdeveloper.nobinoapp.data.model.prducts.UserViolation
 import com.smcdeveloper.nobinoapp.data.model.search.Actor
 import com.smcdeveloper.nobinoapp.data.model.sliders.Slider
 import retrofit2.Response
@@ -136,6 +138,23 @@ interface ProductDetailsApiInterface {
        //@Header("Authorization") auth: String ="",
         @Body userInteraction: UserInteractionRequest
     ): Response<UserInteractionResponse>
+
+
+
+
+
+
+
+    @POST("/api/violations")
+    suspend fun saveUserReport(
+        //@Header("Authorization") auth: String ="",
+        @Body userReport: UserViolation
+    ): Response<UserViokationResponse>
+
+
+
+
+
 
 
 
