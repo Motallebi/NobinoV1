@@ -14,6 +14,7 @@ import com.smcdeveloper.nobinoapp.data.remote.HomeApiInterface
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.util.Constants.USER_TOKEN
 import com.smcdeveloper.nobinoapp.util.MovieDisplayData
+import com.smcdeveloper.nobinoapp.util.MovieSectionByTitle
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -796,6 +797,34 @@ data class MovieParams(
             }
         }.awaitAll().filterNotNull()
     }
+
+    suspend fun fetchMovieTitleSection(tagIds: List<Int>): List<MovieSectionByTitle> = coroutineScope {
+        tagIds.map { id ->
+            async {
+                // Use .let to safely handle the success case for getting category tags
+                (getMoviesTag(id) as? NetworkResult.Success)?.data?.movieCatData?.let { movieCatData ->
+                    val tags = movieCatData.tags?.filterNotNull()
+
+                    if (tags.isNullOrEmpty()) {
+                        Timber.d("No valid tags found for category ID: $id")
+                        return@let null
+                    }
+
+                    // Use .let to safely handle the success case for fetching movies
+                    (fetchMoviesByTagForkids(tags) as? NetworkResult.Success)?.data?.let { movieResultData ->
+                        MovieSectionByTitle(
+                            movieCat = movieCatData,
+
+                        )
+                    }
+                }
+            }
+        }.awaitAll().filterNotNull()
+    }
+
+
+
+
 
     suspend fun fetchMoviesByTag2(tag: String): NetworkResult<MovieResult> {
         val tagString = tag.substring(1, tag.length - 1) // Clean up tag format

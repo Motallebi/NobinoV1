@@ -37,6 +37,8 @@ import com.smcdeveloper.nobinoapp.data.model.prducts.MovieCat
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
 import com.smcdeveloper.nobinoapp.data.model.sliders.Slider
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
+import com.smcdeveloper.nobinoapp.navigation.Screen
+import com.smcdeveloper.nobinoapp.ui.component.MovieCard
 import com.smcdeveloper.nobinoapp.ui.component.MovieCardtest
 import com.smcdeveloper.nobinoapp.ui.component.MovieCardtestByTag
 import com.smcdeveloper.nobinoapp.ui.component.NobinoSpecialRow
@@ -134,7 +136,36 @@ fun SliderByMoveTag(items: List<MovieResult.DataMovie.Item?>,navController: NavH
              val movieInfo = items[index]
 
              // Log.d(LOG_TAG,"Slider PAth${sliderInfo?.imageHorizontalPath}")
-             SliderItemByTags(movieInfo!!, navController)
+            // SliderItemByTags(movieInfo!!, navController)
+
+             if (movieInfo != null) {
+                 MovieCard(
+                     movieInfo = movieInfo,
+                     modifier = Modifier.width(139.dp), // Set the width here
+                     onCardClick = { movie ->
+                         // Handle the navigation logic here, in the "smart" parent
+                         if (movie.category != "SERIES") {
+                             navController.navigate(Screen.ProductDetails.withArgs(movie.id.toString()))
+                         } else {
+                             navController.navigate(Screen.SeriesDetailScreen.withArgs(movie.id.toString()))
+                         }
+                     }
+                 )
+             }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
          }
      }
 
@@ -246,7 +277,17 @@ fun SliderItem1(sliderInfo: Slider.Sliderinfo?) {
 @Composable
 fun SliderItemByTags(movieInfo: MovieResult.DataMovie.Item,navController: NavHostController) {
 
-    MovieCardtestByTag(movieInfo, navController =navController )
+   // MovieCardtestByTag(movieInfo, navController =navController )
+   // MovieCard(movieInfo,navController) {
+
+
+
+
+
+
+
+
+
 
 
 

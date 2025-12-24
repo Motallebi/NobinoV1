@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -85,6 +86,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -1118,6 +1120,8 @@ fun MovieCardtestByTag(
     Box(
 
         modifier = Modifier
+            .aspectRatio(2.0f / 3.0f)
+            .background(Color.Red)
             .width(139.dp)
             .height(186.dp)
             // .padding(50.dp)
@@ -1174,11 +1178,12 @@ fun MovieCardtestByTag(
                 contentDescription = "Movie Poster",
                 modifier = Modifier
                     // .fillMaxSize(),
+                    .aspectRatio(2.0f / 3.0f)
                     .width(139.dp)
                     .height(186.dp),
 
 
-                contentScale = ContentScale.FillBounds,
+                contentScale = ContentScale.Fit,
 
 
                 //   clipToBounds = true
@@ -1278,6 +1283,124 @@ fun MovieCardtestByTag(
         }
     }
 }
+
+
+@Composable
+fun MovieCard(
+    movieInfo: MovieResult.DataMovie.Item,
+    modifier: Modifier = Modifier, // Allow passing a modifier from the outside
+    onCardClick: (movie: MovieResult.DataMovie.Item) -> Unit
+) {
+    Card(
+        // Use Card for elevation and shape, which is better than Box + clip
+        modifier = modifier
+            .aspectRatio(2.0f / 3.0f) // 1. The aspect ratio is the source of truth for the shape
+            .clickable { onCardClick(movieInfo) }, // 2. Report the click event up
+        shape = RoundedCornerShape(16.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Box(
+            // Use a Box to layer the image and the gradient/text overlay
+            modifier = Modifier.fillMaxSize()
+        ) {
+            // --- 3. Background Image ---
+            val posterImage = remember(movieInfo.images) {
+                // Safely find the first "POSTER" image, or take the first image if none is found.
+                movieInfo.images?.firstOrNull { it?.imageType == ImageType.POSTER.name }?.src
+                    ?: movieInfo.images?.firstOrNull()?.src
+            }
+
+            AsyncImage(
+                model = if (!posterImage.isNullOrBlank()) {
+                    "https://vod.nobino.ir/vod/$posterImage"
+                } else {
+                    DEFAULT_IMAGE_POSETR // A default placeholder image
+                },
+                contentDescription = movieInfo.name,
+                // 4. Use ContentScale.Crop to ensure the image fills the entire card
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+               // placeholder = painterResource(id = R.drawable.placeholder_image), // Add a placeholder
+               // error = painterResource(id = R.drawable.placeholder_image) // Show placeholder on error
+            )
+
+            // --- 5. Gradient Overlay ---
+            // This sits on top of the image to make the text readable
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(Color.Transparent, Color.Black),
+                            startY = 200f // Start the gradient about halfway down
+                        )
+                    )
+            )
+
+            // --- 6. Text and Icons Overlay ---
+            // This sits on top of the gradient at the bottom of the card
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomStart) // Align the content to the bottom
+                    .fillMaxWidth()
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp) // Space between text rows
+            ) {
+                // Movie Name
+                movieInfo.name?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.nobinoMedium, // Use your custom typography
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis // Add ellipsis if the name is too long
+                    )
+                }
+
+                // IMDB Rating and Feature Icons
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (movieInfo.imdbRating.isNotBlank()) {
+                        NobinoGradientCard(" ${movieInfo.imdbRating}")
+                    } else {
+                        // Add a Spacer to keep the feature icons on the right
+                        // if there is no IMDB rating.
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+
+                    // Assuming you have a way to determine these features
+                    FeatureIconsRow(isMicAvailable = true, isKeyboardAvailable = true)
+                }
+            }
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 @Composable

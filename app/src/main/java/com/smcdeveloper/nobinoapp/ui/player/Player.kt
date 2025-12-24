@@ -862,7 +862,9 @@ fun VideoOverlay(
 
         Subtitles(
             modifier =
-                Modifier.matchParentSize(),
+                Modifier.matchParentSize()
+                    .padding(bottom = 15.dp),
+
             cues = playerUiModel.currentSubtitles
         )
 

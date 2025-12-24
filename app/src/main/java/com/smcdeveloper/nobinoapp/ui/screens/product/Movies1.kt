@@ -53,7 +53,7 @@ fun MovieScreen1(viewModel: HomeViewModel = hiltViewModel(), tagIds: List<Int>,
 
 
 
-    MovieListByTag1(navController = navController, viewModel = viewModel, tags = tagIds)
+   // MovieListByTag1(navController = navController, viewModel = viewModel, tags = tagIds)
 
 
 
@@ -187,7 +187,7 @@ fun  MovieListByTag1(navController: NavHostController,
 )
 {
 
-        viewModel.fetchAllData(tags)
+       // viewModel.fetchAllData(tags)
 
 
 
@@ -261,12 +261,16 @@ fun  MovieListByTag1(navController: NavHostController,
 
                     // LazyRow for movie items
                     item {
-                        LazyRow(modifier = Modifier.fillMaxWidth()) {
-                            items(displayData.movieItems) { datamovie ->
+                        LazyRow(modifier = Modifier.fillMaxWidth())
+                        {
+                            /*items(displayData.movieItems) { datamovie ->
                                 datamovie?.let {
                                     SliderItemByTags(it,navController)
                                 }
-                            }
+                            }*/
+
+
+
                         }
                     }
                 }

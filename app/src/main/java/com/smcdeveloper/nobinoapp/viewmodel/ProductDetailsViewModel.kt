@@ -9,6 +9,7 @@ import com.smcdeveloper.nobinoapp.data.model.prducts.UserInteractionRequest
 import com.smcdeveloper.nobinoapp.data.model.prducts.UserInteractionResponse
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
 import com.smcdeveloper.nobinoapp.data.model.prducts.ProductModel
+import com.smcdeveloper.nobinoapp.data.model.prducts.UserViolation
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.data.repository.ProductDetailsRepository
 import com.smcdeveloper.nobinoapp.util.Constants.USER_LOGIN_STATUS
@@ -16,7 +17,6 @@ import com.smcdeveloper.nobinoapp.util.Constants.USER_TOKEN
 import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel.Companion.USER_TOKEN_KEY
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -77,17 +77,26 @@ class ProductDetailsViewModel @Inject constructor(
     private val _isUserLoging = MutableStateFlow(false)
     val isUserLoging: StateFlow<Boolean> = _isUserLoging.asStateFlow()
 
+    private val _likeStatus = MutableStateFlow(LikeStatus.NEUTRAL)
+    val likeStatus: StateFlow<LikeStatus> = _likeStatus.asStateFlow()
+
 
     data class UserInteractionState(
         val isBookmarked: Boolean = false,
-        val isLikeClicked: Boolean = false,
-        val isDislikeClicked: Boolean = false,
-        val isLikeSelected: Boolean = false,
-        val isDislikeSelected: Boolean = false,
+      //  val isLikeClicked: Boolean = false,
+       // val isDislikeClicked: Boolean = false,
+       // val isLikeSelected: Boolean = false,
+       // val isDislikeSelected: Boolean = false,
         val showUserReportDialog: Boolean = false,
-        val reportText: String = ""
+        val isSubmittingReport: Boolean = false,
+        val reportText: String = "",
+        val reportTextResult: String? = ""
 
     )
+
+    enum class LikeStatus {
+        LIKED, DISLIKED, NEUTRAL
+    }
 
 
     fun getProductAdv(productId: Int) {
@@ -102,6 +111,69 @@ class ProductDetailsViewModel @Inject constructor(
         }
 
     }
+
+
+    fun sendUserReport(report: UserViolation) {
+        if (_userInteractionState.value.isSubmittingReport) return
+        viewModelScope.launch {
+            _userInteractionState.update { it.copy(isSubmittingReport = true) }
+
+
+            val result = repository.sendReport(report)
+
+            when (result) {
+                is NetworkResult.Error -> {
+
+                    _userInteractionState.update {
+                        it.copy(
+
+                            reportTextResult = result.message.toString(),
+                            isSubmittingReport = false,
+                            //  reportText = ""
+
+
+                        )
+
+
+                    }
+
+                }
+
+                is NetworkResult.Loading -> {
+                    _userInteractionState.update { it.copy(isSubmittingReport = true) }
+
+
+                }
+
+                is NetworkResult.Success -> {
+                    _userInteractionState.update {
+                        it.copy(
+
+                            reportTextResult = "گزارش با موفقیت ارسال شد",
+                            isSubmittingReport = false,
+                            showUserReportDialog = false,
+                            reportText = ""
+
+
+                        )
+
+
+                    }
+
+
+                }
+            }
+
+
+        }
+
+    }
+
+
+    fun clearApiMessage() {
+        _userInteractionState.update { it.copy(reportTextResult = null) }
+    }
+
 
     fun saveEpisodeIds(episodeId: Int) {
         val currentList = _episodeIds.value.toMutableList()
@@ -141,20 +213,116 @@ class ProductDetailsViewModel @Inject constructor(
             if (USER_TOKEN_KEY.isNotBlank() && USER_LOGIN_STATUS) {
 
                 _product.value = repository.getProductDetails(productId, auth = "Bearer " + token)
+                _product.value.data?.data?.let { productData ->
+                    val initialLikeStatus = when {
+                        productData.liked -> LikeStatus.LIKED
+                        productData.disliked -> LikeStatus.DISLIKED
+                        else -> LikeStatus.NEUTRAL
+                    }
+                    _likeStatus.value = initialLikeStatus
+                }
+
+
+
                 _isBookmarked.value = _product.value.data?.data?.bookmarked!!
                 _userInteractionState.update {
                     it.copy(
-                       isLikeClicked = _product.value.data!!.data.liked,
-                       isDislikeClicked =_product.value.data!!.data.disliked
+                      //  isLikeClicked = _product.value.data!!.data.liked,
+                       //// isDislikeClicked = _product.value.data!!.data.disliked,
+                        isBookmarked = _product.value.data?.data?.bookmarked!!
+
                     )
 
 
+                }
+
+
+            }
+
+            else {
+
+                _product.value = repository.getProductDetails(productId)
+                _isBookmarked.value = _product.value.data?.data?.bookmarked!!
+
+                _product.value.data?.data?.let { productData ->
+                    val initialLikeStatus = when {
+                        productData.liked -> LikeStatus.LIKED
+                        productData.disliked -> LikeStatus.DISLIKED
+                        else -> LikeStatus.NEUTRAL
+                    }
+                    _likeStatus.value = initialLikeStatus
+                }
 
 
 
 
 
 
+
+                _userInteractionState.update {
+                    it.copy(
+                        //    isLikeClicked = _product.value.data!!.data.liked,
+                        //   isDislikeClicked = _product.value.data!!.data.disliked,
+                        //    isLikeSelected = !_userInteractionState.value.isLikeSelected,
+                        //  isDislikeSelected = !_userInteractionState.value.isDislikeSelected
+                    )
+                }
+            }
+
+
+            //_product.value = repository.getProductDetails(productId, auth = "")
+        }
+    }
+
+    fun onLikeDislikeClicked1(
+        productId: Int,
+        buttonClicked: LikeStatus,
+        //  userInteractionRequest: UserInteractionRequest
+
+
+    ) {
+        val currentStatus = _likeStatus.value
+
+        // Determine the new state. If the user clicks the same button again, it becomes neutral.
+        val newStatus = if (currentStatus == buttonClicked) LikeStatus.NEUTRAL else buttonClicked
+
+        // --- Optimistic UI Update ---
+        // Update the UI state immediately for a responsive feel.
+        _likeStatus.value = newStatus
+
+        // --- Trigger the API Call ---
+        viewModelScope.launch {
+            try {
+                val apiAction = when (newStatus) {
+                    LikeStatus.LIKED -> "LIKE"
+                    LikeStatus.DISLIKED -> "DISLIKE"
+                    LikeStatus.NEUTRAL -> {
+                        "NEUTRAL"
+                         if (currentStatus == LikeStatus.LIKED) "LIKE" else "DISLIKE" // Your API might need "UNLIKE" or "UNDISLIKE"
+                    }
+
+                }
+
+
+                val token = dataStoreRepository.getString(USER_TOKEN_KEY).toString()
+                val authHeader = if (token.isNotBlank()) "Bearer $token" else ""
+
+                // This assumes your repository function handles both adding and removing interactions
+                if (apiAction == "NEUTRAL") {
+                    repository.removeUserInteraction(
+                        UserInteractionRequest(productId = productId, type = apiAction),
+                        auth = authHeader
+                    )
+                    Timber.d("Successfully updated like status to %s", apiAction)
+                }
+                else  {
+
+
+                    repository.saveUserInteraction(
+                        UserInteractionRequest(productId = productId, type = apiAction),
+                        auth = authHeader
+                    )
+                    Timber.d("Successfully updated like status to %s", apiAction)
 
 
                 }
@@ -162,36 +330,127 @@ class ProductDetailsViewModel @Inject constructor(
 
 
 
-
-            } else
-
-                _product.value = repository.getProductDetails(productId)
-            _userInteractionState.update {
-                it.copy(
-                    isLikeClicked = _product.value.data!!.data.liked,
-                    isDislikeClicked = _product.value.data!!.data.disliked,
-                    isLikeSelected =!_userInteractionState.value.isLikeSelected,
-                    isDislikeSelected =!_userInteractionState.value.isDislikeSelected
-                )
             }
-
-
-
-
-
-
-
-
-
-            //_product.value = repository.getProductDetails(productId, auth = "")
+            catch (e: Exception) {
+                // If the API call fails, revert the UI to the original state
+                _likeStatus.value = currentStatus
+                Timber.e(e, "Failed to update like status.")
+                // You could also show a Snackbar error message here
+            }
         }
     }
 
 
+
+    fun onLikeDislikeClicked(productId: Int, buttonClicked: LikeStatus) {
+        val currentStatus = _likeStatus.value
+
+        // 1. Determine the new state for the UI
+        val newStatus = if (currentStatus == buttonClicked) {
+            // If the user clicks the currently active button, it becomes neutral.
+            LikeStatus.NEUTRAL
+        } else {
+            // Otherwise, the button they clicked becomes the new active state.
+            buttonClicked
+        }
+
+        // 2. --- OPTIMISTIC UI UPDATE ---
+        // Update the UI immediately for a responsive feel.
+        _likeStatus.value = newStatus
+
+        // 3. --- TRIGGER THE CORRECT API CALL ---
+        viewModelScope.launch {
+            try {
+                val token = dataStoreRepository.getString(USER_TOKEN_KEY).toString()
+                val authHeader = if (token.isNotBlank() && USER_LOGIN_STATUS) "Bearer $token" else ""
+
+                // This 'when' block now handles all cases cleanly.
+                when {
+                    // Case 1: The user is LIKING or DISLIKING something for the first time (or switching).
+                    (newStatus == LikeStatus.LIKED || newStatus == LikeStatus.DISLIKED) -> {
+                        val apiAction = if (newStatus == LikeStatus.LIKED) "LIKE" else "DISLIKE"
+                        Timber.d("Calling saveUserInteraction with type: %s", apiAction)
+                        repository.saveUserInteraction(
+                            UserInteractionRequest(productId = productId, type = apiAction),
+                            auth = authHeader
+                        )
+                    }
+
+                    // Case 2: The user is un-doing a previous LIKE.
+                    (newStatus == LikeStatus.NEUTRAL && currentStatus == LikeStatus.LIKED) -> {
+                        Timber.d("Calling removeUserInteraction with type: LIKE")
+                        repository.removeUserInteraction(
+                            UserInteractionRequest(productId = productId, type = "LIKE"), // The type to remove is "LIKE"
+                            auth = authHeader
+                        )
+                    }
+
+                    // Case 3: The user is un-doing a previous DISLIKE.
+                    (newStatus == LikeStatus.NEUTRAL && currentStatus == LikeStatus.DISLIKED) -> {
+                        Timber.d("Calling removeUserInteraction with type: DISLIKE")
+                        repository.removeUserInteraction(
+                            UserInteractionRequest(productId = productId, type = "DISLIKE"), // The type to remove is "DISLIKE"
+                            auth = authHeader
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                // If any API call fails, revert the UI to the original state to keep it consistent.
+                _likeStatus.value = currentStatus
+                Timber.e(e, "Failed to update like/dislike status.")
+                // Here you could also trigger a Snackbar to show an error message to the user.
+            }
+        }
+    }
+
+
+    fun onBookmarkClicked(productId: Int) {
+        val currentBookmarkStatus = _isBookmarked.value
+        val newBookmarkStatus = !currentBookmarkStatus
+
+        // Optimistic UI Update: Change the icon immediately
+        _isBookmarked.value = newBookmarkStatus
+
+        viewModelScope.launch {
+            try {
+                val token = dataStoreRepository.getString(USER_TOKEN_KEY).orEmpty()
+                val authHeader = if (token.isNotBlank()) "Bearer $token" else ""
+
+                if (newBookmarkStatus) {
+                    // Adding a bookmark
+                    repository.saveUserInteraction(UserInteractionRequest(productId, "BOOKMARK"), authHeader)
+                } else {
+                    // Removing a bookmark
+                    repository.removeUserInteraction(UserInteractionRequest(productId, "BOOKMARK"), authHeader)
+                }
+            } catch (e: Exception) {
+                // If API call fails, revert the UI to the original state
+                _isBookmarked.value = currentBookmarkStatus
+                Timber.e(e, "Failed to update bookmark status.")
+                // Here you could also trigger a Snackbar to show an error message
+            }
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     fun saveUserInteraction(
         userInteractionRequest: UserInteractionRequest,
-        auth: String = ""
-    ) {
+        auth: String = "",
+
+        ) {
 
         Timber.d("user interaction is called")
 
@@ -204,6 +463,14 @@ class ProductDetailsViewModel @Inject constructor(
 
 
             val result = repository.saveUserInteraction(userInteractionRequest, auth)
+
+
+
+
+
+
+
+
             when (result) {
                 is NetworkResult.Error -> {
 
@@ -213,19 +480,20 @@ class ProductDetailsViewModel @Inject constructor(
                 is NetworkResult.Loading -> TODO()
                 is NetworkResult.Success -> {
 
-                    val oldLikeState = _userInteractionState.value.isLikeClicked
-                    val oldDisLikeState = _userInteractionState.value.isDislikeClicked
-                    val oldBookmarkState = _userInteractionState.value.isBookmarked
+
+                    //val oldLikeState = _userInteractionState.value.isLikeClicked
+                  //  val oldDisLikeState = _userInteractionState.value.isDislikeClicked
+                //    val oldBookmarkState = _userInteractionState.value.isBookmarked
 
 
 
                     _userInteractionState.update { state ->
                         state.copy(
-                            isBookmarked = result.data?.data?.bookmarked!!,
-                            isDislikeClicked =  result.data.data.disliked!!,
-                            isLikeClicked = result.data.data.liked!!,
-                            isLikeSelected =!_userInteractionState.value.isLikeSelected,
-                            isDislikeSelected =!_userInteractionState.value.isDislikeSelected
+                          //  isBookmarked = result.data?.data?.bookmarked!!,
+                           // isDislikeClicked = result.data.data.disliked!!,
+                           // isLikeClicked = result.data.data.liked!!,
+                          //  isLikeSelected = !_userInteractionState.value.isLikeSelected,
+                          //  isDislikeSelected = !_userInteractionState.value.isDislikeSelected
                         )
                     }
                     _isBookmarked.value = result.data?.data?.bookmarked!!
@@ -259,8 +527,7 @@ class ProductDetailsViewModel @Inject constructor(
             )
 
             val result = repository.removeUserInteraction(userInteractionRequest, auth)
-            when(result)
-            {
+            when (result) {
                 is NetworkResult.Error -> TODO()
                 is NetworkResult.Loading -> TODO()
                 is NetworkResult.Success -> {
@@ -268,14 +535,12 @@ class ProductDetailsViewModel @Inject constructor(
                     _userInteractionState.update { state ->
                         state.copy(
                             isBookmarked = result.data?.data?.bookmarked!!,
-                            isDislikeClicked =  result.data.data.disliked!!,
-                            isLikeClicked = result.data.data.liked!!,
-                            isLikeSelected =!_userInteractionState.value.isLikeSelected
-                            ,isDislikeSelected =!_userInteractionState.value.isDislikeSelected
+                           // isDislikeClicked = result.data.data.disliked!!,
+                          //  isLikeClicked = result.data.data.liked!!,
+                         //   isLikeSelected = !_userInteractionState.value.isLikeSelected,
+                          //  isDislikeSelected = !_userInteractionState.value.isDislikeSelected
                         )
                     }
-
-
 
 
                 }
@@ -684,16 +949,24 @@ class ProductDetailsViewModel @Inject constructor(
     }
 
 
+    fun showUserReportDialog() {
 
-    fun showUserReportDialog(isShowDialog: Boolean) {
-
-        _userInteractionState.update {
-            it.copy(showUserReportDialog = isShowDialog)
-        }
-
+        _userInteractionState.value = _userInteractionState.value.copy(showUserReportDialog = true)
 
 
     }
+
+    fun hideUserReportDialog() {
+        if (!_userInteractionState.value.isSubmittingReport)
+
+            _userInteractionState.update {
+                it.copy(showUserReportDialog = false)
+
+
+            }
+
+    }
+
 
     fun updateUserReportText(reportText: String) {
         _userInteractionState.update {
@@ -702,32 +975,24 @@ class ProductDetailsViewModel @Inject constructor(
         }
 
 
-
-
-
-
     }
 
-    fun submitUserReport(productId: Int) {
+    fun submitUserReport(productId: Int, reportText: String) {
 
-        Log.d("report","user report is called ${productId}")
-        Log.d("report","user report is called  ${_userInteractionState.value.reportText}")
+        val report = UserViolation(productId, type = "PRODUCT", reason = reportText)
+
+        sendUserReport(report)
+
+
+
+        Log.d("report", "user report is called ${productId}")
+        Log.d("report", "user report is called  ${_userInteractionState.value.reportTextResult}")
 
         Timber.tag("report").d("product id is$productId")
-        Timber.tag("report").d("user report is ${_userInteractionState.value.reportText}")
-
-
-
+        Timber.tag("report").d("user report is ${_userInteractionState.value.reportTextResult}")
 
 
     }
-
-
-
-
-
-
-
 
 
     fun getSeriesFirstEpisode(seriesId: Int, seriesNum: Int) {

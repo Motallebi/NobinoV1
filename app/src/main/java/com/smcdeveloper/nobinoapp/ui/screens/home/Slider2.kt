@@ -1074,7 +1074,7 @@ fun HomeBannerSlider(
                     )
                     .aspectRatio(5.0f/6.0f)
                     .width(202.dp)
-                    .height(300.dp)
+                   // .height(300.dp)
                     .padding(5.dp)
                     .clip(RoundedCornerShape(imageCornerRadius))) {
                     val data = sliderList?.get(page)?.imageVerticalPath.toString()
@@ -1088,9 +1088,9 @@ fun HomeBannerSlider(
 
 
                         contentDescription = "Image",
-                        contentScale = ContentScale.FillBounds,
+                        contentScale = ContentScale.Crop,
                         // placeholder = painterResource(id = R.drawable.img),
-                        modifier = modifier.height(imageHeight),
+                        modifier = modifier.fillMaxSize()
 
 
 //                            .alpha(if (pagerState.currentPage == page) 1f else 0.5f)

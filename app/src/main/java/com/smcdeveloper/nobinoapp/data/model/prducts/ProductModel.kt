@@ -37,7 +37,9 @@ data class ProductModel(
         val videoLink: String,
         val bookmarked:Boolean,
         val liked:Boolean,
-        val disliked:Boolean
+        val disliked:Boolean,
+        val popularityRate:Int=0
+
 
 
 

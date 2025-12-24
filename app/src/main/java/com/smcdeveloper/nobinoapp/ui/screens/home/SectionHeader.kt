@@ -17,6 +17,7 @@ import com.smcdeveloper.nobinoapp.data.model.prducts.MovieCat
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.ui.component.NobinoSpecialRow
 import com.smcdeveloper.nobinoapp.util.MovieDisplayData
+import com.smcdeveloper.nobinoapp.util.MovieSectionByTitle
 import com.smcdeveloper.nobinoapp.viewmodel.HomeViewModel
 
 @Composable
@@ -33,7 +34,7 @@ fun ShowSectionHeader(
 {
     var isLoading by remember { mutableStateOf(false) }
     val movieDataState by viewModel.movieDisplayData2.collectAsState()
-    var movieList by remember { mutableStateOf<List<MovieDisplayData>>(emptyList()) }
+    var movieList by remember { mutableStateOf<List<MovieSectionByTitle>>(emptyList()) }
 
 
     when(movieDataState)

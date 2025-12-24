@@ -37,6 +37,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -46,6 +47,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -66,24 +70,23 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layoutId
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.DialogProperties
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.ConstraintSet
 import androidx.core.text.HtmlCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
-import coil3.request.crossfade
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import com.smcdeveloper.nobinoapp.R
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
@@ -107,7 +110,6 @@ import com.smcdeveloper.nobinoapp.util.DigitHelper
 import com.smcdeveloper.nobinoapp.util.ImageType
 import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.ProductDetailsViewModel
-import kotlinx.coroutines.delay
 import timber.log.Timber
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
@@ -123,11 +125,18 @@ fun ProductDetailPage(
     //loginViewModel: LoginViewModel
 
 
-) {
+)
+{
     val dataStoreViewModel: DataStoreViewModel = hiltViewModel()
     val productDetailsViewModel: ProductDetailsViewModel = hiltViewModel()
 
     val systemUiController = rememberSystemUiController()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+
+
+
+
     SideEffect {
         systemUiController.setStatusBarColor(
             Color.Transparent
@@ -150,12 +159,18 @@ fun ProductDetailPage(
     // Fetch related movies when "Related Movies" tab is selected
     val products by productDetailsViewModel.product.collectAsState()
     val relatedMovies by productDetailsViewModel.relatedMovies.collectAsState()
-    val bookmarked by productDetailsViewModel.isBookmarked.collectAsState()
+  //  val bookmarked by productDetailsViewModel.isBookmarked.collectAsState()
     //val isUserLogedIn = loginViewModel.isUserLogin.collectAsState()
     val isUserLogedIn = dataStoreViewModel.userLoginStatusFlow.collectAsState()
     val userInteraction by productDetailsViewModel.userInteraction.collectAsState()
     val userInteractionState by productDetailsViewModel.userInteractionState.collectAsState()
     var showUserReportDialog by remember { mutableStateOf(false) }
+    val likeStatus by productDetailsViewModel.likeStatus.collectAsState()
+
+    Timber.d("ProductDetailPage Fetching product details for ID: ${likeStatus.name}")
+
+
+
 
 
 
@@ -206,6 +221,23 @@ fun ProductDetailPage(
     }
 
 
+    LaunchedEffect(userInteractionState.reportTextResult) {
+        Timber.d("User Interaction: ${userInteractionState.reportTextResult}")
+        userInteractionState.reportTextResult?.let { message ->
+            // Show the snackbar with the message from the ViewModel
+            snackbarHostState.showSnackbar(
+                message = message,
+                duration = SnackbarDuration.Short
+            )
+            // IMPORTANT: Tell the ViewModel the message has been shown so it doesn't show again.
+            productDetailsViewModel.clearApiMessage()
+        }
+    }
+
+
+
+
+
     /*  val context = LocalContext.current
       SideEffect {
           (context as? Activity)?.let {
@@ -222,8 +254,49 @@ fun ProductDetailPage(
         modifier = Modifier.fillMaxSize(),
 
 
+           snackbarHost = {
+               if(!userInteractionState.reportTextResult.isNullOrEmpty())
+               SnackbarHost(hostState = snackbarHostState)
 
-    ) {
+           }
+
+
+
+
+    )
+
+
+    {
+
+        if (userInteractionState.showUserReportDialog) {
+            ReportDialog(
+                text = userInteractionState.reportText, // Use the correct state property
+                feedbackMessage = userInteractionState.reportTextResult,
+                isLoading = userInteractionState.isSubmittingReport,
+                onDismissRequest = {
+                    productDetailsViewModel.hideUserReportDialog()
+                },
+                onTextChanged = {
+                    productDetailsViewModel.updateUserReportText(it)
+                },
+                onSubmitted = { reportText ->
+                    productDetailsViewModel.submitUserReport(
+                        productId, reportText = reportText
+                    )
+                }
+            )
+        }
+
+
+
+
+
+
+
+
+
+
+
 
 
         Box(
@@ -306,6 +379,19 @@ fun ProductDetailPage(
 
                     }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
                     productData?.let { product ->
                     ShowOtherProductDetailWithTabs(
                     productTitle = product.name,
@@ -321,14 +407,21 @@ fun ProductDetailPage(
                     product = product, // Pass the entire ProductModel object
                     productId = productId,
                     viewModel = productDetailsViewModel,
-                    bookmark = bookmarked,
+                  //  bookmark = bookmarked,
                     tags = product.tags,
                     isUserLogedIn = isUserLogedIn.value,
                     isLiked = product.liked,
                     isDisliked = product.disliked,
+                    likeStatus = likeStatus,
 
                     onLikeClick = {
-                    if (!userInteractionState.isLikeSelected || userInteractionState.isDislikeClicked) {
+                        productDetailsViewModel.onLikeDislikeClicked(
+                            productId,
+                            ProductDetailsViewModel.LikeStatus.LIKED
+                        )
+                    },
+
+                    /*if (!userInteractionState.isLikeSelected || userInteractionState.isDislikeClicked) {
                     Timber.d("User Interaction: ${it.productId} ${it.type}")
                     productDetailsViewModel.saveUserInteraction(
 
@@ -351,10 +444,13 @@ fun ProductDetailPage(
                     }
 
 
-                    },
+                    },*/
                     onDislikeClick =
                     {
-                    if (!userInteractionState.isDislikeSelected || userInteractionState.isLikeClicked) {
+                        productDetailsViewModel.onLikeDislikeClicked(productId, ProductDetailsViewModel.LikeStatus.DISLIKED)
+
+
+                   /* if (!userInteractionState.isDislikeSelected || userInteractionState.isLikeClicked) {
                     productDetailsViewModel.saveUserInteraction(
 
                     userInteractionRequest = it,
@@ -374,19 +470,24 @@ fun ProductDetailPage(
                     )
 
                     }
-
+*/
 
                     },
 
                     state = userInteractionState,
                     onReportIconClick = {
-                    productDetailsViewModel.showUserReportDialog(true)
+                    productDetailsViewModel.showUserReportDialog()
 
                     },
                     onSubmitReport = {
 
-                    productDetailsViewModel.submitUserReport(product.id)
-                    productDetailsViewModel.showUserReportDialog(false)
+                    productDetailsViewModel.submitUserReport(
+                        product.id, reportText = it
+
+
+
+                    )
+                    productDetailsViewModel.hideUserReportDialog()
 
 
 
@@ -434,7 +535,7 @@ fun ShowOtherProductDetailWithTabs(
     product: ProductModel.MovieInfo,
     viewModel: ProductDetailsViewModel,
     productId: Int,
-    bookmark: Boolean,
+  //  bookmark: Boolean,
     tags: List<ProductModel.MovieInfo.Tag>,
     isUserLogedIn: Boolean,
     onLikeClick: (userInteractionRequest: UserInteractionRequest) -> Unit,
@@ -443,7 +544,10 @@ fun ShowOtherProductDetailWithTabs(
     isDisliked: Boolean = false,
     state: ProductDetailsViewModel.UserInteractionState,
     onReportIconClick: () -> Unit,
-    onSubmitReport: () -> Unit,
+    onSubmitReport: (report:String) -> Unit,
+    likeStatus: ProductDetailsViewModel.LikeStatus,
+    popularityRate:Int=0
+
 
 
 
@@ -463,12 +567,13 @@ fun ShowOtherProductDetailWithTabs(
     {
 
         ///Product Banner
-        item {
+       /* item {
             if (state.showUserReportDialog) {
                 ReportDialog(
                     text = state.reportText,
+                    feedbackMessage = state.reportTextResult,
                     onDismissRequest = {
-                        viewModel.showUserReportDialog(false)
+                        viewModel.hideUserReportDialog()
                     },
 
 
@@ -477,14 +582,15 @@ fun ShowOtherProductDetailWithTabs(
 
 
                     },
-                    onSubmitted = onSubmitReport
+                    onSubmitted = onSubmitReport,
+
 
 
                 )
 
 
             }
-        }
+        }*/
 
 
 
@@ -499,7 +605,7 @@ fun ShowOtherProductDetailWithTabs(
            navController = navController,
            viewModel = viewModel,
            productId = productId,
-           bookmark = bookmark,
+          // bookmark = bookmark,
            tags = tags,
            isUserLogedIn = isUserLogedIn,
            category = product.category,
@@ -510,7 +616,9 @@ fun ShowOtherProductDetailWithTabs(
            isLiked = isLiked,
            isDisliked = isDisliked,
            state = state,
-           onReportClick = onReportIconClick
+           onReportClick = onReportIconClick,
+           likeStatus = likeStatus,
+           popularityRate = popularityRate
 
 
        )
@@ -739,12 +847,24 @@ fun ProductDescriptionWithExtras(
 
 
 
+        val firstVideo = product.videos.firstOrNull()
+        val durationInSeconds = firstVideo?.duration
+        val formattedTime = if (durationInSeconds != null) {
+            DigitHelper.formatMsToString(durationInSeconds * 1000L)
+        } else {
+            // Provide a sensible default if there is no video or duration.
+            "00:00"
+        }
+
+
+
         MovieInfoRow(
 
 
             year = product.productionYear.toString(),
-            time = DigitHelper.formatMsToString(((product.videos[0].duration)!! * 1000L)),
-            rating = product.imdbRating.toString(),
+           // time = DigitHelper.formatMsToString(((product.videos[0].duration).let { it?.times(1000L) ?: 0 } )),
+            time = formattedTime,
+            rating = product.popularityRate.toString(),
             country = product.countries[0].name
 
 
@@ -1035,7 +1155,7 @@ fun RelatedMovieItem(
             modifier = Modifier
                 .size(96.dp, 120.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .clickable{
+                .clickable {
 
                     onItemClick()
 
@@ -1127,7 +1247,7 @@ fun MovieInfoRow(
     year: String,
     country: String,
     rating: String,
-    time: String
+    time: String?
 ) {
     Row(
         modifier = Modifier
@@ -1142,7 +1262,7 @@ fun MovieInfoRow(
     )
     {
 
-        MovieInfoItem(null, DigitHelper.digitByLocate(time))  // Duration
+        MovieInfoItem(null, DigitHelper.digitByLocate(time ?: "0")  )// Duration
         MovieInfoItem(Icons.Default.ThumbUp, DigitHelper.digitByLocate("$rating%"))  // Rating
         MovieInfoItem(Icons.Default.Public, country)  // Country
         MovieInfoItem(Icons.Default.DateRange, DigitHelper.digitByLocate(year), false)  // Year
@@ -1263,7 +1383,7 @@ fun ProductBanner(
     viewModel: ProductDetailsViewModel,
     //  episode: MovieResult.DataMovie.Item
     productId: Int,
-    bookmark: Boolean,
+   // bookmark: Boolean,
     tags: List<ProductModel.MovieInfo.Tag>,
     isUserLogedIn: Boolean,
     category: String,
@@ -1274,7 +1394,10 @@ fun ProductBanner(
     state: ProductDetailsViewModel.UserInteractionState,
     isLiked: Boolean = false,
     isDisliked: Boolean = false,
-    onReportClick: () -> Unit
+    onReportClick: () -> Unit,
+    likeStatus: ProductDetailsViewModel.LikeStatus,
+    popularityRate:Int=0
+
 
 
 ) {
@@ -1477,7 +1600,7 @@ fun ProductBanner(
     val isVideoAvailable = !videoUrl.isNullOrEmpty()
     val isUserLogin = isUserLogedIn
 
-    Log.d("banner", "Bookmarked is $bookmark")
+    //Log.d("banner", "Bookmarked is $bookmark")
 
 
 
@@ -1539,7 +1662,7 @@ fun ProductBanner(
             ,
             navController, viewModel,
             productId,
-            bookmark,
+           // bookmark,
             isUserLogedIn
         )
 
@@ -1665,7 +1788,8 @@ fun ProductBanner(
             state = state,
             isLiked = isLiked,
             isDisliked = isDisliked,
-            onReportClick = onReportClick
+            onReportClick = onReportClick,
+            likeStatus = likeStatus
 
 
         )
@@ -1780,7 +1904,7 @@ fun FloatingActionButtons(
     navController: NavHostController,
     viewModel: ProductDetailsViewModel,
     productId: Int,
-    bookmark: Boolean,
+  //  bookmark: Boolean,
     isUserLogedIn: Boolean
 ) {
 
@@ -1813,75 +1937,48 @@ fun FloatingActionButtons(
     {
         Row(
             horizontalArrangement = Arrangement.spacedBy(32.dp)
-        ) {
+        )
+        {
             TransparentBookmarkIconButton(
                 isBookmark = bookmarkStat,
-                icon =
-                    if (bookmarkStat) {
-
-                        painterResource(R.drawable.bookmark)
+                icon = painterResource(R.drawable.bookmark),
 
 
-                    } else
-                        painterResource(R.drawable.bookmark),
+
                 contentDescription = "Bookmark",
                 onClick = {
 
-
-                    Timber.d("Bookmark:${bookmark}")
-
-                    if (bookmarkStat) {
-
-
-                        Log.d("stat", "removing bookmark")
-                        viewModel.removeUserInteraction(
-                            auth = "Bearer $USER_TOKEN",
-
-                            userInteractionRequest = UserInteractionRequest(
-
-
-                                productId = productId,
-                                type = "BOOKMARK"
-
-
-                            )
-
-
-                        )
-                    } else {
-                        if (isUserLogedIn) {
-
-                            viewModel.saveUserInteraction(
-                                auth = "Bearer $USER_TOKEN",
-
-                                userInteractionRequest = UserInteractionRequest(
-
-
-                                    productId = productId,
-                                    type = "BOOKMARK"
-
-
-                                )
-
-
-                            )
-
-
-                        } else {
-
-                            navController.navigate(Screen.SignUp.route)
-
-
-                        }
-
-
+                    // 3. The onClick is now a single, clean call to the ViewModel's "smart" handler.
+                    //    All the complex logic (save vs. remove) is now inside the ViewModel.
+                    if (isUserLogedIn) {
+                        viewModel.onBookmarkClicked(productId)
                     }
+                    else {
+                        navController.navigate(Screen.SignUp.route)
+                    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
                     /* Handle bookmark action */
 
 
-                }
+                },
+
+
             )
 
 
@@ -1897,6 +1994,8 @@ fun FloatingActionButtons(
             // Bookmark button
 
         }
+
+
 
 
         // Back button
@@ -1919,20 +2018,20 @@ fun TransparentBookmarkIconButton(
     onClick: () -> Unit,
     isBookmark: Boolean = false
 ) {
-    var isSelected by remember { mutableStateOf(false) }
+   // var isSelected by remember { mutableStateOf(false) }
 
 
 
 
-    Log.d("stat", "Loading ... Bookmark:$isBookmark Selected $isSelected")
+    //Log.d("stat", "Loading ... Bookmark:$isBookmark Selected $isSelected")
 
     IconButton(
         onClick = {
-            isSelected = !isSelected // ✅ Toggle selection state
+           // isSelected = !isSelected // ✅ Toggle selection state
 
 
             onClick()
-            Log.d("stat", "Bookmark:$isBookmark Selected $isSelected")
+            //Log.d("stat", "Bookmark:$isBookmark Selected $isSelected")
         },
         modifier = Modifier
             .size(48.dp)
@@ -2079,6 +2178,7 @@ fun ShowLikeRow(
     onLikeClick: () -> Unit,
     onDislikeClick: () -> Unit,
     onReportClick: () -> Unit,
+    likeStatus: ProductDetailsViewModel.LikeStatus,
     state: ProductDetailsViewModel.UserInteractionState,
     isLiked: Boolean = false,
     isDisliked: Boolean = false,
@@ -2103,7 +2203,7 @@ fun ShowLikeRow(
 
             },
             color = Color.Green,
-            isSelected = state.isLikeClicked
+            isSelected = (likeStatus == ProductDetailsViewModel.LikeStatus.LIKED)
 
 
         )
@@ -2122,7 +2222,7 @@ fun ShowLikeRow(
 
 
             color = Color.Red,
-            isSelected = state.isDislikeClicked
+            isSelected =  (likeStatus == ProductDetailsViewModel.LikeStatus.DISLIKED)
 
 
         )
@@ -2162,76 +2262,261 @@ fun show() {
 fun ReportDialog(
     onDismissRequest: () -> Unit,
     onTextChanged: (String) -> Unit,
-    onSubmitted: () -> Unit,
-    text: String = "",
+    onSubmitted: (reportText: String) -> Unit,
+    text: String? = "",
+    isLoading: Boolean = false,
+    feedbackMessage: String?,
+    // viewModel: ProductDetailsViewModel
 
 
     ) {
+
+    //  val reportResult= viewModel.userInteractionState.collectAsState()
+
+
+
+   // val reportText by remember { mutableStateOf("") }
     BasicAlertDialog(
-        onDismissRequest = onDismissRequest,
+        onDismissRequest = {
+            // Only allow dismissing (e.g., by clicking outside) if not currently loading.
+            if (!isLoading) onDismissRequest()
+        }
+    ) {
+        // --- 1. CREATE THE DIALOG'S APPEARANCE ---
+        // We build the visual container for our content manually.
+        Column(
+            modifier = Modifier
+                .width(300.dp) // Control the size of the dialog
+                .background(
+                    color = MaterialTheme.colorScheme.surface, // Use a theme color for the background
+                    shape = RoundedCornerShape(16.dp) // Give it rounded corners
+                )
+                .padding(24.dp) // Add internal padding for the content
+        ) {
+            // --- 2. DIALOG CONTENT ---
+            // Title
+            Text(
+                text = "ثبت گزارش تخلف", // "Submit a Report"
+                style = MaterialTheme.typography.headlineSmall
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Body: Show EITHER the input field OR the feedback message.
+            if (!feedbackMessage.isNullOrBlank()) {
+                // If there's a feedback message, show it.
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(150.dp), // Give it a fixed height
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = feedbackMessage,
+                        style = MaterialTheme.typography.bodyLarge,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            } else {
+                // Otherwise, show the input TextField.
+                Column {
+                    Text(
+                        "پبام گزارش", // "Report Message"
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    TextField(
+                        value = text.toString(), // BIND to the ViewModel's state
+                        onValueChange = onTextChanged, // REPORT changes up to the ViewModel
+                        maxLines = 10,
+                        enabled = !isLoading, // Disable the text field while loading
+                        modifier = Modifier
+                            .height(150.dp)
+                            .fillMaxWidth(),
+                        textStyle = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // --- 3. ACTION BUTTON ---
+            // We align the button to the end (right side) manually.
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                // If there's feedback, the button's text and action change to "OK".
+                if (!feedbackMessage.isNullOrBlank()) {
+                    Button(onClick = onDismissRequest) {
+                        Text("باشه") // "OK"
+                    }
+                } else {
+                    // Otherwise, it's the "Submit" button.
+                    Button(
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = { onSubmitted(text.toString()) },
+                        enabled = !isLoading, // Disable button while loading
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                    ) {
+                        if (isLoading) {
+                            // Show a spinner on the button itself for excellent UX.
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(24.dp),
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                strokeWidth = 2.dp
+                            )
+                        } else {
+                            Text("تایید") // "Confirm"
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+
+
+
+
+
+
+
+
+    /**
+
+    BasicAlertDialog(
+
         modifier = Modifier
             .size(300.dp, 400.dp)
-            .background(MaterialTheme.colorScheme.ageSelectedButton)
+            .background(MaterialTheme.colorScheme.ageSelectedButton),
+        onDismissRequest =
+            {
+                  if(!isLoading)
+                      onDismissRequest()
+            },
+
+        // properties = DialogProperties(),
+        content =
 
 
-
-
-    )
-    {
-        Column(
-            modifier = Modifier.padding(16.dp)
-
-        ) {
-
-            Text("ثبت گزارش تخلف")
-            Text(
-                "پبام گزارش",
-                style = MaterialTheme.typography.nobinoVazir_14,
-
+            {
+                Column(
+                    modifier = Modifier.padding(16.dp)
 
                 )
-            TextField(
+                {
 
-                value = text,
-                onValueChange = onTextChanged,
-                maxLines = 20,
-                modifier = Modifier
-                    .height(200.dp)
-                    .padding(16.dp),
-                textStyle = MaterialTheme.typography.nobinoVazir_14,
+                    Text("ثبت گزارش تخلف")
+
+                    // Body: Show EITHER the input field OR the feedback message.
+                    if (!feedbackMessage.isNullOrBlank()) {
+                        // If there's a feedback message, show it.
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(150.dp), // Give it a fixed height
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = feedbackMessage,
+                                style = MaterialTheme.typography.bodyLarge,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                    else{
+
+                        Column {
+                            Text(
+                                "پبام گزارش",
+                                style = MaterialTheme.typography.nobinoVazir_14,
+
+
+                                )
+                            TextField(
+
+                                value = text.toString(),
+                                onValueChange = onTextChanged,
+                                maxLines = 20,
+                                modifier = Modifier
+                                    .height(200.dp)
+                                    .padding(16.dp),
+                                textStyle = MaterialTheme.typography.nobinoVazir_14,
+
+
+                                )
 
 
 
 
-            )
-            Row(modifier = Modifier.fillMaxWidth())
-            {
-                Button(
 
 
-                    onClick = onSubmitted,
-                    modifier = Modifier.weight(1f),
-                    shape = MaterialTheme.roundedShape.large,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.Red,
-                ))
+
+
+                        }
+
+
+
+
+
+
+
+
+
+
+                    }
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+
+
+
+
+
+
+
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    )
+
                     {
+                        Button(
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = {
+                                // Submit the current text from the ViewModel's state.
+                                onSubmitted(text.toString())
+                            },
+                            enabled = !isLoading, // Disable button while loading
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color.Red,
+                            )
+                        )
 
 
-                    Text("تایید")
+                        {
+                            if (isLoading) {
+                                // Show a spinner on the button itself for excellent UX.
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(24.dp),
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    strokeWidth = 2.dp
+                                )
+                            } else {
+                                Text("تایید") // "Confirm"
+                            }
+                        }
+
+
+                    }
+
+                    // Text("reportResult $text")
 
 
                 }
 
+            })
 
-            }
-
-
-
-        }
-
-
-    }
-
-
+    */
 }

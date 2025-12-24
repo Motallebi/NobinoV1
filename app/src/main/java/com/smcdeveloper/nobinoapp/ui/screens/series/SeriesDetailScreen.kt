@@ -99,6 +99,7 @@ import com.smcdeveloper.nobinoapp.util.ImageType
 import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.LoginViewModel
 import com.smcdeveloper.nobinoapp.viewmodel.ProductDetailsViewModel
+import timber.log.Timber
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
@@ -2227,6 +2228,9 @@ fun SessionDropdownMenu(
         episode: MovieResult.DataMovie.Item,
         navController: NavHostController
     ) {
+        Timber.d("EpisodeItem: ${episode.name}")
+
+
         androidx.compose.material3.Card  (
             modifier = Modifier
                 .fillMaxWidth()
@@ -2308,7 +2312,7 @@ fun SessionDropdownMenu(
 
 
                     Text(
-                        text = result ?: "Untitled Episode",
+                        text = result ?: input,
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp,
                         maxLines = 1,

@@ -49,7 +49,7 @@ fun FloatingActionButtons(
     viewModel: ProductDetailsViewModel,
     productId: Int,
     bookmark:Boolean,
-    isUserLogedIn: Boolean) {
+    isUserLoggedIn: Boolean) {
 
 
 
@@ -86,7 +86,7 @@ fun FloatingActionButtons(
             TransparentBookmarkIconButton(
                 isBookmark =bookmarkStat,
                 icon =
-                if(bookmarkStat) {
+
 
                     painterResource(R.drawable.bookmark)
 
@@ -94,75 +94,24 @@ fun FloatingActionButtons(
 
 
 
-                }
 
-                else
-                    painterResource(R.drawable.bookmark)
+
+
 
                 ,
                 contentDescription = "Bookmark",
                 onClick = {
 
-
-
-
-                    Log.d("stat", "Bookmark:${bookmark}")
-
-                    if (bookmarkStat) {
-
-
-                        Log.d("stat", "removing bookmark")
-                        viewModel.removeUserInteraction(
-                            auth = "Bearer $USER_TOKEN",
-
-                            userInteractionRequest = UserInteractionRequest(
-
-
-                                productId = productId,
-                                type = "BOOKMARK"
-
-
-                            )
-
-
-                        )
+                    // 3. The onClick is now a single, clean call to the ViewModel's "smart" handler.
+                    //    All the complex logic (save vs. remove) is now inside the ViewModel.
+                    if (isUserLoggedIn) {
+                        viewModel.onBookmarkClicked(productId)
+                    } else {
+                        navController.navigate(Screen.SignUp.route)
                     }
 
-                    else {
-                        if (isUserLogedIn) {
-
-                            viewModel.saveUserInteraction(
-                                auth = "Bearer $USER_TOKEN",
-
-                                userInteractionRequest = UserInteractionRequest(
 
 
-                                    productId = productId,
-                                    type = "BOOKMARK"
-
-
-                                )
-
-
-                            )
-
-
-                        }
-
-                        else{
-
-                            navController.navigate(Screen.SignUp.route)
-
-
-
-
-
-
-
-                        }
-
-
-                    }
 
 
                     /* Handle bookmark action */
@@ -225,7 +174,7 @@ fun TransparentBookmarkIconButton(
 
     IconButton(
         onClick = {
-            isSelected = !isSelected // ✅ Toggle selection state
+           // isSelected = !isSelected // ✅ Toggle selection state
 
 
             onClick()
