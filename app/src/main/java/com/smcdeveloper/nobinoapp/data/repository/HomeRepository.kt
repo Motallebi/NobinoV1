@@ -823,6 +823,32 @@ data class MovieParams(
     }
 
 
+    suspend fun fetchSectionTitleById(tagId: Int): MovieSectionByTitle = coroutineScope {
+
+                 val data= getMoviesTag(tagId)
+
+
+            MovieSectionByTitle(
+                movieCat = data.data?.movieCatData!!,
+
+                )
+
+
+
+
+
+
+
+
+
+
+
+
+                // Use .let to safely handle the success case for getting category tags
+
+    }
+
+
 
 
 

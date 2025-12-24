@@ -3,16 +3,24 @@ package com.smcdeveloper.nobinoapp.ui.screens.product
 
 
 import android.util.Log
+import androidx.compose.animation.core.copy
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -23,10 +31,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import coil3.compose.AsyncImage
+import com.smcdeveloper.nobinoapp.data.model.home.HomeScreenSection
 import com.smcdeveloper.nobinoapp.data.model.specialSerriesBanner
 import com.smcdeveloper.nobinoapp.data.model.specialSerriesProduct
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
@@ -43,7 +53,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterialApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun MovieScreenHome(
+fun MovieScreenHomeOrginal(
     viewModel: HomeViewModel,
     navController: NavHostController,
     tags:List<Int>,
@@ -792,44 +802,390 @@ fun SwipeRefreshSection(viewModel: HomeViewModel)
 
 
 @Composable
+fun MovieScreenHome2(
+    viewModel: HomeViewModel,
+    navController: NavHostController,
+    tags:List<Int>,
+    onBannerItemClick: (link: String) -> Unit
+
+
+
+
+)
+
+{
+    LazyColumn() {
+
+        item {
+            MainSlider(navController, viewModel)
+
+
+
+        }
+
+        item{
+            MovieSection(1, navController, viewModel)
+
+        }
+
+        item{
+            MovieSection(2, navController, viewModel)
+
+        }
+
+        item{
+            MovieSection(3, navController, viewModel)
+
+        }
+
+
+        item{
+            MovieSection(4, navController, viewModel)
+
+        }
+
+
+
+        item{
+
+            MovieSection(5, navController, viewModel)
+
+
+        }
+
+
+        item{
+
+            MovieSection(6, navController, viewModel)
+
+
+        }
+
+        item {
+
+            BannerSection(1, navController, viewModel)
+
+
+
+
+
+
+
+        }
+
+        item{
+
+            MovieSection(7, navController, viewModel)
+
+
+        }
+        item{
+
+            MovieSection(8, navController, viewModel)
+
+
+        }
+
+        item {
+
+            BannerSection(2, navController, viewModel)
+
+
+
+
+
+
+
+
+        }
+
+
+        item{
+
+            MovieSection(9, navController, viewModel)
+
+
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    }
+
+
+
+
+
+
+
+
+
+
+}
+
+@Composable
+fun MovieScreenHome(
+    viewModel: HomeViewModel,
+    navController: NavHostController,
+    tags:List<Int>,
+    onBannerItemClick: (link: String) -> Unit
+) {
+    // Build the screen layout once when the screen appears.
+    LaunchedEffect(key1 = Unit) {
+        viewModel.buildHomeScreenLayout()
+    }
+
+    val screenLayout by viewModel.screenLayout.collectAsState()
+
+     LazyColumn() {
+            items(
+                screenLayout,
+                key = { it.id } ,
+                contentType = { it::class.java.simpleName }
+
+
+
+
+
+            )
+            { section ->
+                // Use a 'when' block to render the correct stateful composable for each section type
+                when (section) {
+                    is HomeScreenSection.MainBanner -> {
+                        // This composable will internally call viewModel.fetchMainBannerSliderData()
+                        MainSlider(navController, viewModel)
+                    }
+                    is HomeScreenSection.MovieRow -> {
+                        // This composable will internally call fetchSectionName & fetchSectionMovies
+                        MovieSection(tagId = section.tagId, navController = navController, viewModel = viewModel)
+                    }
+                    is HomeScreenSection.StaticBanner -> {
+                        // This composable will internally call viewModel.getBigDelimiter()
+                        BannerSection(delimiterId = section.delimiterId, navController = navController, viewModel = viewModel)
+                    }
+                }
+            }
+
+
+
+
+
+
+
+
+
+
+     }
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// IN: Movie3.kt
+
+@Composable
 fun MovieSection(
+    tagId: Int, // It receives the ID it needs to fetch
+    navController: NavHostController,
+    viewModel: HomeViewModel // Receive the shared ViewModel
+) {
+    // --- 1. TRIGGER DATA FETCH ---
+    // This LaunchedEffect triggers the data fetching for THIS section's title AND movies.
+    LaunchedEffect(key1 = tagId) {
+        viewModel.fetchSectionNameBySectionId1(tagId)
+        viewModel.fetchSectionMoviesByTagID1(tagId)
+    }
+
+    // --- 2. COLLECT ONLY THE STATE YOU NEED ---
+    // Use `collectAsState` on flows that are specific to this section if possible.
+    // Since your ViewModel holds maps, we collect the maps...
+    val sectionTitles by viewModel.sectionTitles.collectAsState()
+    val moviesByTagId by viewModel.moviesByTagId3.collectAsState()
+
+    // ...and then derive the specific state for this section.
+    val titleState = sectionTitles[tagId]
+    val movieState = moviesByTagId[tagId]
+
+    // --- 3. RENDER UI BASED ON STATE ---
+    // Only show the title and content when the title has successfully loaded.
+    if (titleState is NetworkResult.Success) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            // A. The Section Header
+            titleState.data?.movieCat?.let { movieCat ->
+                NobinoSpecialRow(
+                    movieCat = movieCat,
+                    title = movieCat.title.orEmpty(),
+                    navController = navController,
+                    categoryName = titleState.data.movieCat.title.toString(),
+                    category = ""
+                    // Pass the whole data object
+                    // ... other parameters for NobinoSpecialRow
+                )
+            }
+
+            // B. The Movie Slider (with its own loading/success state)
+            when (movieState) {
+                is NetworkResult.Loading, null -> {
+                    // While loading movies, show the shimmer placeholder.
+                    ShimmerMovieRowPlaceholder()
+                }
+                is NetworkResult.Error -> {
+                    // On error, show a message for just this row.
+                    Box(modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp)
+                        .padding(16.dp), contentAlignment = Alignment.Center) {
+                        Text("Failed to load this section.", color = Color.Gray)
+                    }
+                }
+                is NetworkResult.Success -> {
+                    // On success, show the actual movie slider.
+                    val movies = movieState.data ?: emptyList()
+                    if (movies.isNotEmpty()) {
+                        SliderByMoveTag(
+                            items = movies,
+                            navController = navController,
+                          //  onItemClick = { /* Handle click */ }
+                        )
+                    }
+                }
+            }
+        }
+    } else {
+        // While the title is loading, you can show a placeholder for the whole section.
+        // This includes a placeholder for the title bar and the movie row.
+        Column(modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)) {
+            // Title placeholder
+            Spacer(modifier = Modifier
+                .height(30.dp)
+                .fillMaxWidth(0.5f)
+                .padding(start = 16.dp)
+                .background(
+                    Color.Gray.copy(0.2f)
+                ))
+            Spacer(modifier = Modifier.height(16.dp))
+            // Movie row placeholder
+            ShimmerMovieRowPlaceholder()
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+@Composable
+fun MovieSection1(
     tagId: Int, // It receives the ID it needs to fetch
     navController: NavHostController,
     viewModel: HomeViewModel // Receive the shared ViewModel
 ) {
     // This triggers the data fetch for THIS section when it first appears
     LaunchedEffect(tagId) {
-        viewModel.fetchSectionMoviesByTagID(tagId)
+        viewModel.fetchSectionMoviesByTagID1(tagId)
+        viewModel.fetchSectionNameBySectionId1(tagId)
     }
 
     // It collects the entire map from the ViewModel...
-    val moviesByTagState = viewModel.moviesByTagId.collectAsState()
+    val moviesByTagState = viewModel.moviesByTagId3.collectAsState()
+    val sectionTitleState = viewModel.sectionTitles.collectAsState()
 
     // ...but it only cares about the state for its own tagId.
     val movieState = moviesByTagState.value[tagId]
+    val titleState = sectionTitleState.value[tagId]
+
 
     // It decides what to show based on its own state
     when (movieState) {
         is NetworkResult.Loading, null -> {
             // While loading or before the first fetch, show the shimmer
-           ShimmerMovieRowPlaceholder() // Assuming you have this from previous answers
+            ShimmerMovieRowPlaceholder() // Assuming you have this from previous answers
         }
+
         is NetworkResult.Error -> {
             // On error, show an error message for just this row
             // (You can create a UI for this)
         }
+
         is NetworkResult.Success -> {
             // On success, show the actual movie slider
             val movies = movieState.data ?: emptyList()
             if (movies.isNotEmpty()) {
-                SliderByMoveTag( // Assuming you have this "dumb" composable
+
+
+                SliderByMoveTag(
+                    // Assuming you have this "dumb" composable
                     items = movies,
                     navController = navController,
-                   // onItemClick = { /* You would pass a click handler from the parent */ }
+                    // onItemClick = { /* You would pass a click handler from the parent */ }
                 )
             }
         }
     }
+
+
+      /*  NobinoSpecialRow(
+            sectionTitleState.value.data?.movieCat?.title.toString(),
+            navController = navController,
+            sectionTitleState.value.data!!.movieCat,
+
+            category = "",
+            categoryName = sectionTitleState.value.data?.movieCat?.title.toString(),
+            // modifier = Modifier
+            //modifier = Modifier.padding(horizontal = 10.dp)
+            // .fillMaxWidth()
+        )*/
+
+
 }
 
 
@@ -882,7 +1238,7 @@ fun BannerSection(
                     .clickable {
 
 
-                      //  onEpisodeClicked(kidsBanner.data?.get(0)?.data!!.buttonLink!!)
+                        //  onEpisodeClicked(kidsBanner.data?.get(0)?.data!!.buttonLink!!)
 
 
                     }
@@ -913,8 +1269,73 @@ fun BannerSection(
         }
     }
 
+@Composable
+fun MainSlider(
+
+    navController: NavHostController,
+    viewModel: HomeViewModel
+
+)
+
+{
+    LaunchedEffect(Unit) {
+
+        viewModel.fetchMianBannerSliderData()
 
 
+
+    }
+    val sliderState by viewModel.bannerData.collectAsState()
+
+    when(sliderState) {
+        is NetworkResult.Loading -> {
+            ShowLoading()
+        }
+
+        is NetworkResult.Error -> {
+            ShowError(sliderState.code ?: 0)
+        }
+
+        is NetworkResult.Success -> {
+
+            HomeBannerSlider (
+                modifier = Modifier.clickable{
+
+
+
+
+
+
+
+
+
+
+
+
+
+                }
+
+                ,
+                sliderList = sliderState.data?.data,
+                navController = navController,
+                // isClickble = true,
+                onItemClick = {}
+
+
+            )
+
+
+
+
+
+        }
+
+
+    }
+
+
+
+}
 
 
 

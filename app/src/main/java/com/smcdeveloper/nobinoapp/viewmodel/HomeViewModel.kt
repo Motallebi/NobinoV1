@@ -1,5 +1,6 @@
 package com.smcdeveloper.nobinoapp.viewmodel
 
+import android.R.id.message
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -7,6 +8,7 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import com.smcdeveloper.nobinoapp.data.model.home.HomeScreenSection
 import com.smcdeveloper.nobinoapp.data.model.prducts.Delimiter
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieCat
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
@@ -14,6 +16,7 @@ import com.smcdeveloper.nobinoapp.data.model.prducts.SpecialBanner
 import com.smcdeveloper.nobinoapp.data.model.search.Countries
 import com.smcdeveloper.nobinoapp.data.model.sliders.Slider
 import com.smcdeveloper.nobinoapp.data.model.sliders.SliderMain
+import com.smcdeveloper.nobinoapp.data.model.sliders.SpecialPageSlider
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.data.repository.HomeRepository
 import com.smcdeveloper.nobinoapp.data.source.ProductBySpecialCategoryDataSource
@@ -94,8 +97,8 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
 
 
-    private val _product = MutableStateFlow<NetworkResult<SpecialBanner>>(NetworkResult.Loading())
-    val product: StateFlow<NetworkResult<SpecialBanner>> get() = _product
+    private val _specialMainBanner = MutableStateFlow<NetworkResult<SpecialBanner>>(NetworkResult.Loading())
+    val product: StateFlow<NetworkResult<SpecialBanner>> get() = _specialMainBanner
 
     private val _bannerData = MutableStateFlow<NetworkResult<SliderMain>>(NetworkResult.Loading())
     val bannerData: StateFlow<NetworkResult<SliderMain>> get() = _bannerData
@@ -232,6 +235,108 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
      * It uses `flatMapLatest` to automatically switch to a new Pager
      * whenever the categoryId changes.
      */
+
+    private val _sectionTitle =
+        MutableStateFlow<NetworkResult<MovieSectionByTitle?>>(NetworkResult.Loading())
+      val sectionTitle: StateFlow<NetworkResult<MovieSectionByTitle?>> = _sectionTitle.asStateFlow()
+
+
+    ///////NewLayout Creation
+
+    private val _screenLayout = MutableStateFlow<List<HomeScreenSection>>(emptyList())
+    val screenLayout: StateFlow<List<HomeScreenSection>> = _screenLayout.asStateFlow()
+
+
+
+    // State for the main banner data.
+    private val _mainBannerState = MutableStateFlow<NetworkResult<SliderMain>>(NetworkResult.Loading())
+    val mainBannerState: StateFlow<NetworkResult<SliderMain>> = _mainBannerState.asStateFlow()
+
+    // State map for the titles of each movie section. Key: tagId (Int)
+    private val _sectionTitles = MutableStateFlow<Map<Int, NetworkResult<MovieSectionByTitle>>>(emptyMap())
+    val sectionTitles: StateFlow<Map<Int, NetworkResult<MovieSectionByTitle>>> = _sectionTitles.asStateFlow()
+
+
+    // State map for the movie lists of each section. Key: tagId (Int)
+    private val _moviesByTagId3 = MutableStateFlow<Map<Int, NetworkResult<List<MovieResult.DataMovie.Item>>>>(emptyMap())
+    val moviesByTagId3: StateFlow<Map<Int, NetworkResult<List<MovieResult.DataMovie.Item>>>> = _moviesByTagId3.asStateFlow()
+
+    // State map for the static banner images. Key: delimiterId (Int)
+    private val _delimiterBanners = MutableStateFlow<Map<Int, NetworkResult<Delimiter>>>(emptyMap())
+    val delimiterBanners: StateFlow<Map<Int, NetworkResult<Delimiter>>> = _delimiterBanners.asStateFlow()
+
+
+    fun fetchMainBannerSliderData() {
+        if (_mainBannerState.value !is NetworkResult.Loading) return
+        _mainBannerState.value = NetworkResult.Loading()
+        // As you correctly pointed out, we wrap the call in viewModelScope.
+        viewModelScope.launch {
+           val data= repository.getMainPageBanner()
+
+                 _mainBannerState.value = data
+        }
+    }
+
+
+    fun fetchSectionNameBySectionId1(tagId: Int) {
+        if (_sectionTitles.value[tagId] != null) return
+        _sectionTitles.update { it + (tagId to NetworkResult.Loading()) }
+        viewModelScope.launch {
+           val data= repository.fetchSectionTitleById(tagId)
+
+
+                 _sectionTitles.update {it+(tagId to NetworkResult.Success(data))}
+        }
+    }
+
+    fun fetchSectionMoviesByTagID1(tagId: Int) {
+        if (_moviesByTagId3.value[tagId] is NetworkResult.Loading || _moviesByTagId3.value[tagId] is NetworkResult.Success) return
+        _moviesByTagId3.update { it + (tagId to NetworkResult.Loading()) }
+        viewModelScope.launch {
+            repository.fetchMoviesByCategory(tagId)
+                .catch { e -> _moviesByTagId3.update { it + (tagId to NetworkResult.Error(message = "Error")) } }
+                .collect { result -> _moviesByTagId3.update { it + (tagId to result) } }
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    fun buildHomeScreenLayout() {
+        // This defines the structure of your home screen.
+        // You can fetch this from an API or define it locally.
+        _screenLayout.value = listOf(
+            HomeScreenSection.MainBanner(),
+            HomeScreenSection.MovieRow(id = "movie_row_1", tagId = 1),
+            HomeScreenSection.MovieRow(id = "movie_row_2", tagId = 2),
+            HomeScreenSection.MovieRow(id = "movie_row_3", tagId = 3),
+            HomeScreenSection.MovieRow(id = "movie_row_4", tagId = 4),
+            HomeScreenSection.StaticBanner(id = "delimiter_1", delimiterId = 1),
+            HomeScreenSection.MovieRow(id = "movie_row_5", tagId = 5),
+            HomeScreenSection.MovieRow(id = "movie_row_6", tagId = 6),
+            HomeScreenSection.StaticBanner(id = "delimiter_2", delimiterId = 2),
+            HomeScreenSection.MovieRow(id = "movie_row_7", tagId = 7),
+            HomeScreenSection.MovieRow(id = "movie_row_8", tagId = 8),
+            HomeScreenSection.MovieRow(id = "movie_row_9", tagId = 9),
+        )
+    }
+
+////////////////
+
+
 
 
 
@@ -618,7 +723,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
 
 
-                    _product.emit(productResponse)
+                    _specialMainBanner.emit(productResponse)
 
 
                     val id = productResponse.data?.bannerData?.get(0)?.product?.id
@@ -631,7 +736,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
                     }
                 } else {
-                    _product.emit(productResponse) // Pass error state
+                    _specialMainBanner.emit(productResponse) // Pass error state
 
                 }
             }
@@ -640,7 +745,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
                 Timber.e("Error fetching data: ${e.message}")
 
-                _product.value= NetworkResult.Error("API_ERROR")
+                _specialMainBanner.value= NetworkResult.Error("API_ERROR")
 
 
 
@@ -769,7 +874,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                     Timber.d("response banner "+productResponse.data?.bannerData.toString())
 
 
-                    _product.emit(productResponse)
+                    _specialMainBanner.emit(productResponse)
 
                     val id = productResponse.data?.bannerData?.get(0)?.product?.id
 
@@ -782,7 +887,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                 }
                 else if(productResponse.data?.bannerData?.size==0 )
                 {
-                    _product.emit(NetworkResult.Success(data = null,message = "AGE"))// Pass error state
+                    _specialMainBanner.emit(NetworkResult.Success(data = null,message = "AGE"))// Pass error state
                     _relatedProducts.emit(NetworkResult.Success(data = null,message = "AGE"))
 
 
@@ -790,7 +895,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
 
                 else {
-                    _product.emit(NetworkResult.Error("API_ERROR")) // Pass error state
+                    _specialMainBanner.emit(NetworkResult.Error("API_ERROR")) // Pass error state
                     _relatedProducts.value=NetworkResult.Error("API_ERROR")
 
                 }
@@ -799,7 +904,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
             catch (e: Exception) {
                 Timber.e("Error fetching data: ${e.message}")
 
-                _product.value= NetworkResult.Error("API_ERROR")
+                _specialMainBanner.value= NetworkResult.Error("API_ERROR")
 
 
 
@@ -817,7 +922,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
 
 
-    fun fetchAllMovieSection(tagIds: List<Int>) {
+    fun fetchAllMovieSection1(tagIds: List<Int>) {
 
 
         viewModelScope.launch {
@@ -862,7 +967,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                     Timber.d("response banner "+productResponse.data?.bannerData.toString())
 
 
-                    _product.emit(productResponse)
+                    _specialMainBanner.emit(productResponse)
 
                     val id = productResponse.data?.bannerData?.get(0)?.product?.id
 
@@ -875,7 +980,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
                 }
                 else if(productResponse.data?.bannerData?.size==0 )
                 {
-                    _product.emit(NetworkResult.Success(data = null,message = "AGE"))// Pass error state
+                    _specialMainBanner.emit(NetworkResult.Success(data = null,message = "AGE"))// Pass error state
                     _relatedProducts.emit(NetworkResult.Success(data = null,message = "AGE"))
 
 
@@ -883,7 +988,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
 
                 else {
-                    _product.emit(NetworkResult.Error("API_ERROR")) // Pass error state
+                    _specialMainBanner.emit(NetworkResult.Error("API_ERROR")) // Pass error state
                     _relatedProducts.value=NetworkResult.Error("API_ERROR")
 
                 }
@@ -892,7 +997,7 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
             catch (e: Exception) {
                 Timber.e("Error fetching data: ${e.message}")
 
-                _product.value= NetworkResult.Error("API_ERROR")
+                _specialMainBanner.value= NetworkResult.Error("API_ERROR")
 
 
 
@@ -906,6 +1011,120 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
 
     }
+
+
+
+    fun fetchMianBannerSliderData()
+    {
+
+        viewModelScope.launch {
+            val  mainSliderData =repository.getMainPageBanner()
+
+
+            _bannerData.emit(mainSliderData)
+
+        }
+
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    fun fetchSpecialMainBannerData()
+    {
+        viewModelScope.launch {
+          val bannerData=  repository.getSpecialBannerData()
+            _specialMainBanner.emit(bannerData)
+
+        }
+
+
+
+
+
+
+
+
+
+
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+    fun fetchAllMovieSection(tagIds: List<Int>)
+    {
+        viewModelScope.launch {
+            val data = repository.fetchMovieTitleSection(tagIds) // Returns List<MovieDisplayData>
+             // Explicitly match required type
+
+             _movieDisplayData2.emit(NetworkResult.Success(data))
+
+
+
+
+
+
+
+
+
+        }
+
+
+
+
+    }
+
+    fun fetchSectionNameBySectionId(sectionId:Int)
+    {
+        viewModelScope.launch {
+
+            val data=repository.fetchSectionTitleById(sectionId)
+            _sectionTitle.value=NetworkResult.Success(data)
+
+
+
+
+
+
+
+
+        }
+
+
+
+
+    }
+
+
+
+
+
 
 
 
