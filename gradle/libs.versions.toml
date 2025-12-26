@@ -37,12 +37,12 @@ pagingCommonAndroid = "3.3.5"
 material3 = "1.4.0"
 timber = "5.0.1"
 
-
+# Testing
+mockito = "5.7.0"
+mockitoKotlin = "5.2.1"
+coroutinesTest = "1.7.3"
 
 [libraries]
-
-
-
 
 accompanist-pager = { module = "com.google.accompanist:accompanist-pager", version.ref = "accompanistPager" }
 accompanist-pager-indicators = { module = "com.google.accompanist:accompanist-pager-indicators", version.ref = "accompanistPager" }
@@ -63,10 +63,6 @@ coil-svg = { module = "io.coil-kt.coil3:coil-svg", version.ref = "coilSvg" }
 hilt-android = { group = "com.google.dagger", name = "hilt-android" , version.ref = "hilt_ver"}
 hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler" , version.ref = "hilt_ver"}
 
-
-
-
-
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -77,38 +73,21 @@ androidx-activity-compose = { group = "androidx.activity", name = "activity-comp
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 androidx-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
-#androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 androidx-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 
 
-#Compose UI Util
-#Compose Navigation
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "androidx_Navigation_ver" }
-#androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "androidx_Compose_Material3_ver" }
-
-
-
-
-
-
 
 lottie-compose = { module = "com.airbnb.android:lottie-compose", version.ref = "lottieCompose" }
 retrofit = { group = "com.squareup.retrofit2", name = "retrofit" ,version.ref = "retrofit_ver" }
 retrofit-gson = { group = "com.squareup.retrofit2", name = "converter-gson" ,version.ref = "retrofit_ver" }
 intercepter= { group = "com.squareup.okhttp3", name = "logging-interceptor" ,version.ref = "intercepter_ver" }
 
-
-
-
 hilt-navcompose= { group ="androidx.hilt", name = "hilt-navigation-compose" ,version.ref = "hilt_navigation_compose_ver" }
 
 data-store={ group ="androidx.datastore", name = "datastore-preferences" ,version.ref = "datastore_version" }
-
-#Coil Image Library
-#implementation "io.coil-kt:coil-compose:2.0.0-rc01"
-##io.coil-kt.coil3:coil-compose:3.0.4
 
 coile-image={group ="io.coil.kt", name = "coil-compose" ,version.ref = "coil_ver" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coilNetworkOkhttp" }
@@ -117,15 +96,10 @@ androidx-paging-common-android = { group = "androidx.paging", name = "paging-com
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "material3" }
 timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
 
-
-
-#coil-kt-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
-
-
-
-
-
-
+# Testing
+mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito" }
+mockito-kotlin = { module = "org.mockito.kotlin:mockito-kotlin", version.ref = "mockitoKotlin" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutinesTest" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -133,7 +107,3 @@ kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlinAndroidKsp = { id = "com.google.devtools.ksp", version.ref ="ksp_ver" }
 hiltAndroid = { id = "com.google.dagger.hilt.android", version.ref ="hilt_ver" }
-
-
-
-

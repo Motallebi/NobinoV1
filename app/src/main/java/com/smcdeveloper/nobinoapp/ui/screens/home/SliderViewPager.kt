@@ -32,7 +32,7 @@ import coil3.size.Scale
 import com.google.accompanist.pager.HorizontalPager
 import com.google.accompanist.pager.HorizontalPagerIndicator
 import com.google.accompanist.pager.rememberPagerState
-import com.smcdeveloper.nobinoapp.data.model.sliders.Slider
+import com.smcdeveloper.nobinoapp.domain.model.Slider as DomainSlider
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.ui.theme.LocalShape
 import com.smcdeveloper.nobinoapp.ui.theme.LocalSpacing
@@ -46,7 +46,7 @@ fun ImageSlider(viewModel: HomeViewModel = hiltViewModel() )
  //   viewModel.slider.collectAsState()
 
     var sliderList by remember {
-        mutableStateOf<List<Slider.Sliderinfo>>(emptyList())
+        mutableStateOf<List<DomainSlider>>(emptyList())
 
     }
     var loading by remember {
@@ -60,8 +60,8 @@ fun ImageSlider(viewModel: HomeViewModel = hiltViewModel() )
     when (sliderResult) {
 
         is NetworkResult.Success-> {
-            val sliderInfo = (sliderResult as NetworkResult.Success<Slider>).data?.sliderData
-          sliderList = sliderInfo as List<Slider.Sliderinfo>
+            val sliderInfo = (sliderResult as NetworkResult.Success).data
+            sliderList = sliderInfo ?: emptyList()
 
             loading = false
         }

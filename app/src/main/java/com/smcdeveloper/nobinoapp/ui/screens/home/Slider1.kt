@@ -26,7 +26,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
-import com.smcdeveloper.nobinoapp.data.model.sliders.Slider
+import com.smcdeveloper.nobinoapp.domain.model.Slider as DomainSlider
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.ui.theme.nobinoMedium
 import com.smcdeveloper.nobinoapp.viewmodel.HomeViewModel
@@ -63,7 +63,7 @@ class Slider1 {
                 )
             }
             is NetworkResult.Success -> {
-                val sliderInfo = (sliderState as NetworkResult.Success).data?.sliderData
+                val sliderInfo = (sliderState as NetworkResult.Success).data
                 SliderList(sliderInfo ?: emptyList())
             }
         }
@@ -71,11 +71,12 @@ class Slider1 {
 
     private @Composable
     fun CircularProgressIndicator() {
-        TODO("Not yet implemented")
+        // Implementation or import from Material3
+        androidx.compose.material3.CircularProgressIndicator()
     }
 
     @Composable
-    fun SliderList(sliderInfoList: List<Slider.Sliderinfo?>) {
+    fun SliderList(sliderInfoList: List<DomainSlider>) {
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -88,7 +89,7 @@ class Slider1 {
     }
 
     @Composable
-    fun SliderItem(sliderInfo: Slider.Sliderinfo?) {
+    fun SliderItem(sliderInfo: DomainSlider) {
         Card(
             shape = RoundedCornerShape(8.dp),
             elevation = CardDefaults.cardElevation(4.dp),
@@ -97,7 +98,7 @@ class Slider1 {
                 .height(300.dp)
         ) {
             Column {
-                val imagePath = sliderInfo?.imageHorizontalPath.orEmpty()
+                val imagePath = sliderInfo.imageHorizontalPath
                 AsyncImage(
                     model = imagePath,
                     contentDescription = null,
@@ -107,7 +108,7 @@ class Slider1 {
                     contentScale = ContentScale.Crop
                 )
                 Text(
-                    text = sliderInfo?.product?.name.orEmpty(),
+                    text = sliderInfo.product?.name.orEmpty(),
                     style = MaterialTheme.typography.nobinoMedium,
                     modifier = Modifier.padding(8.dp)
                 )

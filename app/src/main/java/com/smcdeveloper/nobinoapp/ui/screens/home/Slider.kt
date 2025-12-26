@@ -36,6 +36,7 @@ import coil3.compose.AsyncImage
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieCat
 import com.smcdeveloper.nobinoapp.data.model.prducts.MovieResult
 import com.smcdeveloper.nobinoapp.data.model.sliders.Slider
+import com.smcdeveloper.nobinoapp.domain.model.Slider as DomainSlider
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.ui.component.MovieCardtest
 import com.smcdeveloper.nobinoapp.ui.component.MovieCardtestByTag
@@ -74,7 +75,7 @@ fun GetSlider(viewModel: HomeViewModel = hiltViewModel())
             )
         }
         is NetworkResult.Success -> {
-            val sliderInfo = (sliderState as NetworkResult.Success).data?.sliderData
+            val sliderInfo = (sliderState as NetworkResult.Success).data
             SliderList(sliderInfo ?: emptyList())
         }
     }
@@ -87,15 +88,15 @@ fun GetSlider(viewModel: HomeViewModel = hiltViewModel())
 
 
 @Composable
-fun SliderList(sliderInfoList: List<Slider.Sliderinfo?>) {
+fun SliderList(sliderInfoList: List<DomainSlider>) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         items(sliderInfoList.size) { index ->
             val sliderInfo = sliderInfoList[index]
-            Log.d(NOBINO_LOG_TAG,"Slider PAth${sliderInfo?.imageHorizontalPath}")
-            SliderItem1(sliderInfo)
+            Log.d(NOBINO_LOG_TAG,"Slider PAth${sliderInfo.imageHorizontalPath}")
+            SliderItem(sliderInfo)
         }
     }
 }
@@ -154,24 +155,16 @@ fun SliderByMoveTag(items: List<MovieResult.DataMovie.Item?>,navController: NavH
 
 
 @Composable
-fun SliderItem(sliderInfo: Slider.Sliderinfo?) {
+fun SliderItem(sliderInfo: DomainSlider) {
 
 
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
-
-
-
-
-
     )
     {
         Box()
         {
-
-
-
             Card(
                 shape = RoundedCornerShape(8.dp),
                 elevation = CardDefaults.cardElevation(4.dp),
@@ -181,7 +174,7 @@ fun SliderItem(sliderInfo: Slider.Sliderinfo?) {
             )
             {
                 Column {
-                    val imagePath = "https://vod.nobino.ir/vod/"+sliderInfo?.imageHorizontalPath.orEmpty()
+                    val imagePath = "https://vod.nobino.ir/vod/" + sliderInfo.imageHorizontalPath
                     Log.d(NOBINO_LOG_TAG,"Slider PAth-->:${imagePath}")
 
                     AsyncImage(
@@ -193,7 +186,7 @@ fun SliderItem(sliderInfo: Slider.Sliderinfo?) {
                         contentScale = ContentScale.Crop
                     )
                     Text(
-                        text = sliderInfo?.product?.name.orEmpty(),
+                        text = sliderInfo.product?.name.orEmpty(),
                         style = MaterialTheme.typography.nobinoMedium,
                         modifier = Modifier.padding(8.dp)
                     )

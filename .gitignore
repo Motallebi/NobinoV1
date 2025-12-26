@@ -13,11 +13,7 @@
 .externalNativeBuild
 .cxx
 local.properties
-
-.kotlin/errors/errors-1746683620993.log
-
 .idea/
-
 app/release/
-
 .kotlin/
+android-sdk/
