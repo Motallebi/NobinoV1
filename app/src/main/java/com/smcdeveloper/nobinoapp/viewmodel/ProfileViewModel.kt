@@ -27,6 +27,8 @@ import com.smcdeveloper.nobinoapp.data.model.profile.UpdateUserProfileRequest
 import com.smcdeveloper.nobinoapp.data.model.profile.UserInfo
 import com.smcdeveloper.nobinoapp.data.remote.NetworkResult
 import com.smcdeveloper.nobinoapp.data.repository.ProfileRepository
+import com.smcdeveloper.nobinoapp.domain.usecase.GetOtpUseCase
+import com.smcdeveloper.nobinoapp.domain.usecase.ValidateOtpUseCase
 import com.smcdeveloper.nobinoapp.navigation.Screen
 import com.smcdeveloper.nobinoapp.ui.screens.profile.OtpValidationState
 import com.smcdeveloper.nobinoapp.ui.screens.profile.ProfileScreenState
@@ -63,9 +65,9 @@ import javax.inject.Inject
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val repository: ProfileRepository,
-    private val dataStoreRepository: DataStoreRepository
-
-
+    private val dataStoreRepository: DataStoreRepository,
+    private val getOtpUseCase: GetOtpUseCase,
+    private val validateOtpUseCase: ValidateOtpUseCase
 ) : ViewModel() {
 
 
@@ -180,7 +182,7 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             _registerUiState.update { it.copy(isLoading = true) }
 
-            val result = repository.getOtp(mobile = currentPhoneNumber)
+            val result = getOtpUseCase(mobile = currentPhoneNumber)
 
             when (result) {
                 is NetworkResult.Success -> {
@@ -369,7 +371,7 @@ fun updateProfileAgeSelection(age: String)
             }
 
             // B. Handle the main Login/OTP Validation Flow
-            val loginResult = repository.validateOtp(ref_number = refNumber, otp = otp, mobile = mobile, token = "")
+            val loginResult = validateOtpUseCase(refNumber = refNumber, otp = otp, mobile = mobile)
 
             if (loginResult is NetworkResult.Success) {
                 val token = loginResult.data?.access_token
