@@ -20,6 +20,11 @@ sealed interface HomeScreenSection {
         val delimiterId: Int
     ) : HomeScreenSection
 
+    data class SpecialSeriesSection(
+        override val id: String,
+        val seriesId: Int
+
+    ): HomeScreenSection
 
 
 

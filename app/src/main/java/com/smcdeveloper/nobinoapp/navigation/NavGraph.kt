@@ -271,7 +271,15 @@ fun SetupNavGraph(
 
         ) {
             Log.d("navhost", "Home Screen")
-            HomeScreen(navController = navController, dataStoreViewModel = sharedDataStoreViewModel)
+            HomeScreen(
+                navController = navController,
+                dataStoreViewModel = sharedDataStoreViewModel,
+
+
+
+
+
+            )
 
 
         }

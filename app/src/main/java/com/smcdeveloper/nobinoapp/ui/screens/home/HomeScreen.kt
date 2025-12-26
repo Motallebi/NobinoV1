@@ -30,13 +30,16 @@ import com.smcdeveloper.nobinoapp.util.Constants
 import com.smcdeveloper.nobinoapp.util.LocalelUtils
 import com.smcdeveloper.nobinoapp.util.NetworkConnectivityObserver
 import com.smcdeveloper.nobinoapp.viewmodel.DataStoreViewModel
+import com.smcdeveloper.nobinoapp.viewmodel.MainViewModel
 import timber.log.Timber
 
 @Composable
 fun HomeScreen(
     navController: NavHostController,
     dataStoreViewModel: DataStoreViewModel,
-    homeViewModel: HomeViewModel = hiltViewModel()
+    homeViewModel: HomeViewModel = hiltViewModel(),
+    mainViewModel: MainViewModel=hiltViewModel()
+
 )
 
 
@@ -47,7 +50,8 @@ fun HomeScreen(
     Home(
         navController=navController,
         dataStoreViewModel = dataStoreViewModel,
-        viewModel = homeViewModel,
+       // viewModel = homeViewModel,
+        mainViewModel = mainViewModel,
 
         onItemClick =
 
@@ -104,7 +108,8 @@ fun HomeScreen(
 @Composable
 fun Home(
     navController: NavHostController,
-    viewModel: HomeViewModel,
+   // viewModel: HomeViewModel,
+    mainViewModel: MainViewModel,
     dataStoreViewModel: DataStoreViewModel,
     onItemClick: (String) -> Unit
 
@@ -114,7 +119,7 @@ fun Home(
 
 
 {
-      val apiError by viewModel.apiError.collectAsState()
+      //val apiError by viewModel.apiError.collectAsState()
       lateinit var connectivityObserver: ConnectivityObserver
 
 
@@ -302,7 +307,9 @@ fun Home(
 
    // GetSlider()
     MovieScreenHome(
-        viewModel,
+        mainViewModel,
+
+
         navController,
         preferredOrder,
          onBannerItemClick =  onItemClick

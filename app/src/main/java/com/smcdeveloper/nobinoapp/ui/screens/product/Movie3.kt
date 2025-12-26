@@ -49,6 +49,7 @@ import com.smcdeveloper.nobinoapp.ui.screens.home.ShowLoading
 import com.smcdeveloper.nobinoapp.ui.screens.home.SliderByMoveTag
 import com.smcdeveloper.nobinoapp.util.Constants.IMAGE_BASE_URL
 import com.smcdeveloper.nobinoapp.viewmodel.HomeViewModel
+import com.smcdeveloper.nobinoapp.viewmodel.MainViewModel
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterialApi::class, ExperimentalMaterial3Api::class)
@@ -597,7 +598,7 @@ Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.pro
                                   //SliderItemByTags(displayData.movieItems,navController)
                                  // SliderByMoveTag(items = data , navController = navController)
 
-                                  MovieSection(index+1, navController, viewModel)
+                                //  MovieSection(index+1, navController, viewModel)
                                 //  MovieSection(1, navController, viewModel)
 
 
@@ -687,7 +688,7 @@ Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.pro
                                       )*/
 
                                 //  SliderByMoveTag(items = data , navController = navController)
-                                  MovieSection(index+1, navController, viewModel)
+                               //   MovieSection(index+1, navController, viewModel)
 
 
 
@@ -699,7 +700,7 @@ Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.pro
                           {
                               item{
 
-                                  BannerSection(1, navController, viewModel)
+                                //  BannerSection(1, navController, viewModel)
 
                               }
 
@@ -716,7 +717,7 @@ Log.d("MovieScreenHome", "MovieScreenHome Banner Category: ${homeScreenState.pro
                           {
                               item{
 
-                                  BannerSection(2, navController, viewModel)
+                                //  BannerSection(2, navController, viewModel)
 
                               }
 
@@ -803,7 +804,7 @@ fun SwipeRefreshSection(viewModel: HomeViewModel)
 
 @Composable
 fun MovieScreenHome2(
-    viewModel: HomeViewModel,
+    viewModel: MainViewModel,
     navController: NavHostController,
     tags:List<Int>,
     onBannerItemClick: (link: String) -> Unit
@@ -944,7 +945,7 @@ fun MovieScreenHome2(
 
 @Composable
 fun MovieScreenHome(
-    viewModel: HomeViewModel,
+    viewModel: MainViewModel,
     navController: NavHostController,
     tags:List<Int>,
     onBannerItemClick: (link: String) -> Unit
@@ -982,6 +983,21 @@ fun MovieScreenHome(
                         // This composable will internally call viewModel.getBigDelimiter()
                         BannerSection(delimiterId = section.delimiterId, navController = navController, viewModel = viewModel)
                     }
+                    is HomeScreenSection.SpecialSeriesSection->
+                    {
+
+                        SpecialSeriesSection(navController = navController, viewModel = viewModel)
+
+
+
+
+
+
+
+
+
+                    }
+
                 }
             }
 
@@ -1024,24 +1040,26 @@ fun MovieScreenHome(
 fun MovieSection(
     tagId: Int, // It receives the ID it needs to fetch
     navController: NavHostController,
-    viewModel: HomeViewModel // Receive the shared ViewModel
+    viewModel: MainViewModel // Receive the shared ViewModel
 ) {
     // --- 1. TRIGGER DATA FETCH ---
     // This LaunchedEffect triggers the data fetching for THIS section's title AND movies.
     LaunchedEffect(key1 = tagId) {
-        viewModel.fetchSectionNameBySectionId1(tagId)
-        viewModel.fetchSectionMoviesByTagID1(tagId)
+        viewModel.fetchSectionNameBySectionId(tagId)
+        viewModel.fetchSectionMoviesByTagID(tagId)
     }
 
     // --- 2. COLLECT ONLY THE STATE YOU NEED ---
     // Use `collectAsState` on flows that are specific to this section if possible.
     // Since your ViewModel holds maps, we collect the maps...
-    val sectionTitles by viewModel.sectionTitles.collectAsState()
-    val moviesByTagId by viewModel.moviesByTagId3.collectAsState()
+    val movieState by remember(tagId) { viewModel.getSectionState(tagId) }
+        .collectAsState(initial = NetworkResult.Loading())
+
+    val titleState by remember(tagId) { viewModel.getTitleState(tagId) }
+        .collectAsState(initial = NetworkResult.Loading())
 
     // ...and then derive the specific state for this section.
-    val titleState = sectionTitles[tagId]
-    val movieState = moviesByTagId[tagId]
+
 
     // --- 3. RENDER UI BASED ON STATE ---
     // Only show the title and content when the title has successfully loaded.
@@ -1056,7 +1074,7 @@ fun MovieSection(
                     movieCat = movieCat,
                     title = movieCat.title.orEmpty(),
                     navController = navController,
-                    categoryName = titleState.data.movieCat.title.toString(),
+                    categoryName = titleState.data!!.movieCat.title.toString(),
                     category = ""
                     // Pass the whole data object
                     // ... other parameters for NobinoSpecialRow
@@ -1195,7 +1213,7 @@ fun MovieSection1(
 fun BannerSection(
     delimiterId: Int, // It receives the ID it needs to fetch
     navController: NavHostController,
-    viewModel: HomeViewModel // Receive the shared ViewModel
+    viewModel: MainViewModel // Receive the shared ViewModel
 ) {
     // This triggers the data fetch for THIS section when it first appears
     LaunchedEffect(delimiterId) {
@@ -1203,7 +1221,16 @@ fun BannerSection(
     }
 
     // It collects the entire map from the ViewModel...
-    val delimiterState by viewModel.delimiter.collectAsState()
+
+    val bannerState by remember(delimiterId) { viewModel.getDelimiterBannerState(delimiterId) }
+        .collectAsState(initial = NetworkResult.Loading())
+
+
+
+
+
+    val delimiterState by viewModel.delimiterBanners.collectAsState()
+   // val bannerState = delimiterState[delimiterId]
 
     // ...but it only cares about the state for its own tagId.
    // val movieState = delimiterState.value[]
@@ -1215,7 +1242,7 @@ fun BannerSection(
 
 
 
-    when ( delimiterState) {
+    when ( bannerState) {
         is NetworkResult.Loading, null -> {
             // While loading or before the first fetch, show the shimmer
             //ShimmerMovieRowPlaceholder() // Assuming you have this from previous answers
@@ -1226,7 +1253,7 @@ fun BannerSection(
         }
         is NetworkResult.Success -> {
             // On success, show the actual movie slider
-            val banner = delimiterState.data!!.imageData.rightImagePath
+            val banner = bannerState.data?.imageData?.rightImagePath
 
 
             val imagePath =
@@ -1273,19 +1300,21 @@ fun BannerSection(
 fun MainSlider(
 
     navController: NavHostController,
-    viewModel: HomeViewModel
+    viewModel: MainViewModel
 
 )
 
 {
     LaunchedEffect(Unit) {
 
-        viewModel.fetchMianBannerSliderData()
+        viewModel.fetchMainBannerSliderData()
 
 
 
     }
-    val sliderState by viewModel.bannerData.collectAsState()
+    val sliderState by viewModel.getMainBannerState()
+        .collectAsState(initial = NetworkResult.Loading())
+
 
     when(sliderState) {
         is NetworkResult.Loading -> {
@@ -1336,6 +1365,46 @@ fun MainSlider(
 
 
 }
+
+
+
+
+@Composable
+fun SpecialSeriesSection(
+    navController: NavHostController,
+    viewModel: MainViewModel) {
+    // 1. Trigger the data fetch for this specific section when it appears
+    LaunchedEffect(key1 = Unit) {
+        viewModel.fetchSpecialSeriesData()
+    }
+    val specialSeriesState by viewModel.getSpecialSeriesState()
+        .collectAsState(initial = NetworkResult.Loading())
+
+    // 2. Collect the state for this section
+
+
+    // 3. Render the UI based on the state
+    when (val result = specialSeriesState) {
+        is NetworkResult.Loading,  -> {
+            // Show a shimmer placeholder for this specific section
+          //  ShimmerForSpecialSeries() // You would create this shimmer composable
+        }
+        is NetworkResult.Error -> {
+            // Optionally show an error message for just this section
+            Text("Failed to load special series: ${result.message}", modifier = Modifier.padding(16.dp))
+        }
+        is NetworkResult.Success -> {
+            // On success, show the actual banner UI
+            result.data?.let { banner ->
+                SpecialRow(banner) { productId ->
+                    navController.navigate(Screen.ProductDetails.withArgs(productId))
+                }
+            }
+        }
+    }
+}
+
+
 
 
 
