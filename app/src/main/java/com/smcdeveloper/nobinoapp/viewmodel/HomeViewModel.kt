@@ -45,7 +45,10 @@ import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
-class HomeViewModel @Inject constructor(private val repository: HomeRepository):ViewModel() {
+class HomeViewModel @Inject constructor(
+    private val repository: HomeRepository,
+    private val getHomeSliderUseCase: com.smcdeveloper.nobinoapp.domain.usecase.GetHomeSliderUseCase
+):ViewModel() {
 
 
 
@@ -137,8 +140,9 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
     val productsListBySize = MutableStateFlow<NetworkResult<MovieResult>>(NetworkResult.Loading())
 
 
-    private val _sliders = MutableStateFlow<NetworkResult<Slider>>(NetworkResult.Loading())
-    val slider: StateFlow<NetworkResult<Slider>> get() = _sliders.asStateFlow()
+    // Changed to use Domain Model
+    private val _sliders = MutableStateFlow<NetworkResult<List<com.smcdeveloper.nobinoapp.domain.model.Slider>>>(NetworkResult.Loading())
+    val slider: StateFlow<NetworkResult<List<com.smcdeveloper.nobinoapp.domain.model.Slider>>> get() = _sliders.asStateFlow()
     // val slider = MutableStateFlow<NetworkResult<Slider>>(NetworkResult.Loading())
 
     private val _moviesByParameter =
@@ -488,17 +492,17 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository):
 
 
     fun getSlider() {
-
         viewModelScope.launch {
             _sliders.value = NetworkResult.Loading()
-            val result = repository.getSlider()
-            _sliders.value = result
+            val result = getHomeSliderUseCase()
+            if (result.isSuccess) {
+                val data = result.getOrDefault(emptyList())
+                _sliders.value = NetworkResult.Success(data)
+            } else {
+                _sliders.value = NetworkResult.Error(result.exceptionOrNull()?.message ?: "Unknown Error")
+            }
             _isLoading.value = false
-
-
         }
-
-
     }
 
 
